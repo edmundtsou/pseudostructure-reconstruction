@@ -231,9 +231,11 @@ paper may claim; 41–46 are corrections and chores.
     (item 15).
 30. **Figure S10a.** Draw the human distances at the confirmed pixel scale once item 1 is resolved, or
     state the units.
-31. **Fig. 4c tissue anatomy: stays in Fig. 4, diameter dropped (2026-12-07).** Distance to the nearest TAL/CCD
-    tubule is used to explain where the human switch sits, not to validate the coordinate, so it stays with the
-    mouse–human comparison. Recomputed on the Fig. 4 axis (pooled-mouse PT quantile `xq`), as the position after which
+31. **Fig. 4c tissue anatomy → validation figure as a map; diameter dropped (2026-12-07).** The Fig. 4 claim (two
+    mouse switch waves, one human) rests on expression alone and does not need tissue position. The map belongs in
+    Fig. 2 or its Extended Data: the late end of the axis sits in the medullary rays or next to the medulla in both
+    species, a check that uses no PT expression. Fig. 4 keeps at most one sentence on the human switch. The line plot
+    of distance is not needed. Recomputed on the Fig. 4 axis (pooled-mouse PT quantile `xq`), as the position after which
     the running median stays below halfway between plateau and floor (200 tubule bootstraps):
     - Mouse: 0.52 (0.50–0.58) and 0.56 (0.53–0.58); the drop is gradual through S2 and precedes the late wave (0.65)
       and the S2/S3 label boundary (0.69–0.70).
