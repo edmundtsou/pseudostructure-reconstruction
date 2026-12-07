@@ -1,4 +1,4 @@
-# Story freeze (2026-12-03)
+# Story freeze (2026-12-03; Fig. 4 updated 2026-12-07)
 
 The claims the manuscript makes, one block per main figure, each with its number and source. Writing and figure work
 run against this list. Anything not listed is not claimed. New figure numbers; script and folder names keep the old
@@ -40,17 +40,23 @@ Method in four steps (segment, aggregate, harmonise, fit a curve) and the downst
 
 ## Fig. 4 · Mouse PT switches twice, human once
 
+Rebuilt 2026-12-07 on COAST e2bd1d0 (`analysis/paper/fig5_mouse_human_inputs.py`, then `fig5_mouse_human_figure.py`;
+numbers in `paper_figures/fig5/mouse_human/fig4_summary.json`). The hvm fit is unchanged under e2bd1d0 (same units,
+labels and positions); the screen was rerun with the new NB fits. Mouse S2 is 0.324–0.677 on the pooled-mouse axis.
+
 | Claim | Number | Source |
 |---|---|---|
-| Positional gradients are more common in mouse | of 3,912 orthologs: 195 mouse only, 53 both, 30 human only | panel a |
-| Mouse switches in two waves bracketing S2; human in one | 48 shared genes: mouse 24 at 0.36 and 24 at 0.68; human median 0.63 | panel b, `switches.csv` (restricted to a's 53) |
-| The early wave is delayed in human; the late wave is kept | 29 of 48 moved ≥ 0.10; 16 delayed, 5 early in both | panel b |
-| Switch positions are precise | replicate difference 0.015 (mice), 0.025 (human) | recompute on the 48 |
-| Human transitions are also broader | width +0.08 (median, 63/93 wider); +0.13 for genes ≥ 2-fold in human; replicate 0.025 / 0.05 | `scratch/width/hvm_width.csv`; recompute on the 48 |
-| The two waves are decoupled in single mouse tubules, coupled in human, without using position | early − late score 0.69, 0.76 mouse; −0.03 human | panel c, `state_gaps.csv` |
-| The S2 state itself is missing in human, beyond weaker gradients | S2 peak 0.11× mouse vs median range 0.35× (0.24–0.44) | panel d |
-| Transporter handoffs move with the delayed wave | B0AT1→B0AT3 0.40–0.41 mouse, 0.66–0.68 human; OAT3→SVCT1 at S2–S3 in both | panel f |
-| Pathway members that carry species differences | *ASS1*/*ASL*; *ACADM*, *SLC27A2*, *EHHADH*; *DCXR* and *MME* reverse | panel e (hand-picked) |
+| Positional gradients are more common in mouse | of 3,912 orthologs ≥ 2-fold: 191 mouse only, 52 both, 30 human only | panel a |
+| Switches of genes graded the same way in both species move | 48 of 80 moved ≥ 0.10; mouse switches spread over two waves, human gather late | panel a |
+| Mouse tubules leave the straight S1→S3 path through S2; human stay near it (each species on its own, every ortholog, no labels) | bend 0.48 mouse (0.43, 0.55), 0.17 human (0.18, 0.16) | panel b |
+| Mouse S2-defining genes are flat or weak in human | 134 genes: C1 falls at S2 40, C2 S2 peak 34, C3 S2 trough 7, C4 on at S2 53 | panel c |
+| Early-PT transport is delayed in human | SGLT2→SGLT1 crossing 0.37–0.40 mouse, 0.65–0.67 human; of 27 early-falling mouse genes 15 delayed ≥ 0.10, 9 flat in human, 0 earlier; median switch 0.37 → 0.625; late genes shift 0.003 | panel d |
+| Examples of the delay; PAH is late and conserved | *SLC7A7*, *SLC7A8*, *PRODH2*; *PAH* | panel d |
+| Clinically relevant genes differ in shape (genes only; no pathway passes FDR) | renin–angiotensin *MME*, *ACE*, *AGT*; bicarbonate *CAR4*, *SLC4A4*, *PCK1*; phosphate *SLC34A1*, *SLC34A3*; urate *SLC17A1*, *SLC17A3*, *SLC16A9*, *SLC22A12*; amino acid *GPT*, *ASS1*; *SLC10A2*, *SLC22A8* | panel e (hand-picked) |
+
+Text only (no panel): prior studies on SGLT2/SGLT1 (Vrhovac 2015, Madunić 2017), staging (Lake 2019, Muto 2021,
+Hinze 2022), and the PCK1 mouse direction conflict; novelty verdicts in `literature-novelty-ledger.md` §5. Transcript
+level only; one human donor.
 
 ## Fig. 5 · Injury keeps the first transition and erodes the second
 
@@ -87,8 +93,7 @@ the second (iteration 34; 24 and 29 genes, modest).
 | Check | Gates | Status |
 |---|---|---|
 | Depth of IR tubules placed in early S3 vs control | Fig. 5 S3 wording | to run |
-| Human early-PT position vs mitochondrial fraction | Fig. 4 caveat | to run |
-| Lysosome genes vs neighbouring macrophages | Fig. 4e lysosome row | to run |
-| Cystine handoff: draft said none in human, new text 0.67–0.69 | Fig. 4f text and Methods 2-fold rule | to reconcile |
-| Panel c genes (35) vs panel b (48) | Fig. 4c legend | decide |
-| Replicate and width numbers on the 48 genes | Fig. 4 text | to recompute |
+| Human early-PT position vs mitochondrial fraction | Fig. 4 caveat | done: delays hold in the low-mito tertile and without human Leiden cluster 4 |
+| Lysosome genes vs neighbouring macrophages | Fig. 4e lysosome row | closed: row dropped (reversal carried by mouse-only NAPSA) |
+| Cystine handoff: draft said none in human, new text 0.67–0.69 | Fig. 4 text and Methods 2-fold rule | to reconcile (not in the figure) |
+| Fig. 3 and Fig. 5 screens on COAST e2bd1d0 | gene counts quoted as reproducible with COAST | to rerun (both predate the NB-fit change) |

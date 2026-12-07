@@ -11,11 +11,10 @@ pytest.importorskip('pandas')
 
 
 def test_control_quantile_maps_injured_units_through_the_controls():
-    from fig6_screen import control_quantile
+    from fig4_screen import quantile_axis
 
     mean = np.array([0.1, 0.2, 0.3, 0.4, 0.15, 0.35, 0.9])
-    sample = np.array(['Ctrl1A2', 'Ctrl1A4', 'Ctrl1A2', 'Ctrl1A4', 'IR2A2', 'IR2A4', 'IR2A2'])
-    x = control_quantile(mean, sample, np.ones(7, bool))
+    x = quantile_axis(mean, np.array([True] * 4 + [False] * 3))
     assert np.allclose(x[:4], [0.125, 0.375, 0.625, 0.875])          # Fig. 4's rank scale
     assert x[4] == pytest.approx(0.25) and x[5] == pytest.approx(0.75)  # interpolated between control ranks
     assert x[6] == pytest.approx(0.875)                               # beyond the last control unit: clipped

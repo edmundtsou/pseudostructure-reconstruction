@@ -1,8 +1,9 @@
-"""Fig. 5 screen: mouse against human along the PT, on the Fig. 4 axes of the human vs mouse fit.
+"""Fig. 5 screen: mouse against human along the PT, on COAST's coordinate of the human vs mouse fit.
 
-Each gene is placed on the mean of the five Fig. 3d gene-half axes of the human vs mouse fit built without it; x is
-the mouse quantile (human units are mapped through the mouse distribution). Per gene and section, NB GLMs give the
-curve, the label means and the bulk mean. From those:
+x is that coordinate as a quantile of the mouse PT units (human units are mapped through the mouse distribution), one
+axis for every gene. Per gene and section, COAST gives the curve
+(coast.tl.fit_curves, penalised, fitted with the other sections; 5th-95th percentile of x) and its NB GLM the label
+means and the bulk mean (2026-11-15; before, an unpenalised B-spline per section). From those:
  gradients    E = S3-core minus S1-core mean of each section's curve, and the raw label-in-core contrast R
  category R   gradients that reverse between species; category H: steeper in human (relabeling-calibrated)
  pathways     sets whose gradient departs from the genome-wide flattening line, against random sets
@@ -69,18 +70,6 @@ def split_pairs(q: dict, split: str):
     return np.stack([q[a] - q[b] for a in plus for b in minus])
 
 
-def mouse_quantile(mean, sample, ok):
-    """Mouse units: rank among the mouse PT units (Fig. 4's x); human units: mapped through that distribution."""
-    x = np.full(len(mean), np.nan)
-    ms = ok & np.isin(sample, MOUSE)
-    r = pd.Series(mean[ms]).rank(method='average').to_numpy()
-    x[ms] = (r - 0.5) / ms.sum()
-    order = np.argsort(mean[ms])
-    hu = ok & np.isin(sample, HUMAN)
-    x[hu] = np.interp(mean[hu], mean[ms][order], x[ms][order])
-    return x
-
-
 def end_contrast(curves: np.ndarray, b12, b23, xr) -> np.ndarray:
     """S3-core mean minus S1-core mean of curves on GRID (..., grid), over grid points inside the section's x range."""
     inside = (GRID >= xr[0]) & (GRID <= xr[1])
@@ -88,7 +77,9 @@ def end_contrast(curves: np.ndarray, b12, b23, xr) -> np.ndarray:
     s3 = inside & (GRID >= b23 + fs.MARGIN)
     if not s1.any() or not s3.any():
         return np.full(curves.shape[:-1], np.nan)
-    return curves[..., s3].mean(-1) - curves[..., s1].mean(-1)
+    with np.errstate(invalid='ignore'), __import__('warnings').catch_warnings():   # NaN outside COAST's 5-95 % range
+        __import__('warnings').simplefilter('ignore', RuntimeWarning)
+        return np.nanmean(curves[..., s3], -1) - np.nanmean(curves[..., s1], -1)
 
 
 def raw_contrast(counts, lib, x, label, b12, b23):
@@ -99,22 +90,6 @@ def raw_contrast(counts, lib, x, label, b12, b23):
         rates.append(np.log2(1e4 * (np.asarray(counts[k].sum(0)).ravel() + 0.5) / max(lib[k].sum(), 1.0)))
         n.append(int(k.sum()))
     return rates[1] - rates[0], n
-
-
-def fit_section(y, lib, x, label, knots, jobs):
-    from pseudospace.nb_gam import nb_fit
-
-    w, off = np.ones(len(x)), np.log(lib)
-    disp, curve, grid_curve = f6.fit_curves(y, lib, x, label, knots, jobs)
-    clusters = nb_fit(y, np.eye(3)[label], w, off, disp, n_jobs=jobs)
-    bulk = nb_fit(y, np.ones((len(x), 1)), w, off, disp, n_jobs=jobs)
-    order = np.argsort(x)
-    bins = np.array_split(order, fs.N_BINS)
-    with np.errstate(divide='ignore'):
-        bin_means = np.stack([np.log2(1e4 * y[b].sum(0) / lib[b].sum()) for b in bins], 1)
-    return {'alpha': disp['alpha'], 'curve': grid_curve, 'converged': curve['converged'] & clusters['converged'],
-            'clusters': fs.log2_cp10k(clusters['beta']), 'bulk': fs.log2_cp10k(bulk['beta'][:, 0]),
-            'bins': bin_means, 'bin_x': np.array([x[b].mean() for b in bins])}
 
 
 # ------------------------------------------------------------------------------------------------- rules
@@ -207,7 +182,6 @@ def main(argv=None):
     import anndata as ad
     from scipy import sparse
     from pseudospace.handoffs import crossing, scaled_profile
-    from pseudospace.stats_gam import gam_internal_knots
 
     global N_BOOT, N_RANDOM_SETS
     args = parse_args(argv)
@@ -257,71 +231,54 @@ def main(argv=None):
     fit_mask = universe.copy()
     fit_mask[[qc.var_names.get_loc(g) for g in handoff_genes]] = True
 
-    halves = fs.gene_halves(qc.var)
-    axes = {(k, h): pd.read_parquet(root / 'paper_figures/fig3/robustness/hvm/reruns' /
-                                    f'gene_half_s{k}_{h}.parquet')['t'].reindex(units).to_numpy(float)
-            for k in range(fs.N_SPLITS) for h in 'AB'}
     names = qc.var_names.to_numpy()
-    pattern = np.array([''.join('B' if g in halves[k] else 'A' for k in range(fs.N_SPLITS)) for g in names])
-
-    rows, store, axis_rows, boot_inputs, xranges = [], {}, [], {}, {}
-    patterns = sorted(set(pattern[fit_mask]))
-    if args.smoke:
-        patterns = patterns[:2]
-        fit_mask &= np.isin(pattern, patterns)
-        handoff_genes = [g for g in handoff_genes if fit_mask[qc.var_names.get_loc(g)]]
-    for pi, pat in enumerate(patterns):
-        pos = np.stack([axes[(k, pat[k])] for k in range(fs.N_SPLITS)], 1)
-        ok = np.isfinite(pos).sum(1) >= fs.MIN_AXES
-        mean = np.where(ok, np.nanmean(np.where(np.isfinite(pos), pos, np.nan), 1), np.nan)
-        x = mouse_quantile(mean, sample, ok)
-        ms = ok & np.isin(sample, MOUSE)
-        b12, b23 = fs.boundary(x[ms], label[ms], 0), fs.boundary(x[ms], label[ms], 1)
-        knots = gam_internal_knots(x[ms], fs.BASIS_DF)
-        lo_m, hi_m = mean[ms].min(), mean[ms].max()
-        xr = {m: tuple(np.quantile(x[ok & (sample == m)], [0.025, 0.975])) for m in SECTIONS}
-        xranges[pat] = xr
-        axis_rows.append({'pattern': pat, 'b12': b12, 'b23': b23,
-                          **{f'n_{m}': int((ok & (sample == m)).sum()) for m in SECTIONS},
-                          **{f'x_lo_{m}': xr[m][0] for m in SECTIONS}, **{f'x_hi_{m}': xr[m][1] for m in SECTIONS},
-                          **{f'clipped_low_{m}': float((mean[ok & (sample == m)] < lo_m).mean()) for m in HUMAN},
-                          **{f'clipped_high_{m}': float((mean[ok & (sample == m)] > hi_m).mean()) for m in HUMAN}})
-        gi = np.flatnonzero(fit_mask & (pattern == pat))
-        sub = counts[:, gi]
-        fits, raw, nraw, zero = {}, {}, {}, {}
+    if args.smoke:   # a few hundred genes plus the handoff genes
+        fit_mask[np.flatnonzero(fit_mask)[300:]] = False
+        fit_mask[[qc.var_names.get_loc(g) for g in handoff_genes]] = True
+    t = pt['pseudospace'].to_numpy(float)
+    ms = np.isin(sample, MOUSE)
+    x = fs.quantile_axis(t, ms)
+    b12, b23 = fs.boundary(x[ms], label[ms], 0), fs.boundary(x[ms], label[ms], 1)
+    lo_m, hi_m = t[ms].min(), t[ms].max()
+    xr = {m: tuple(np.quantile(x[sample == m], [0.025, 0.975])) for m in SECTIONS}
+    axis_row = {'b12': b12, 'b23': b23, **{f'n_{m}': int((sample == m).sum()) for m in SECTIONS},
+                **{f'x_lo_{m}': xr[m][0] for m in SECTIONS}, **{f'x_hi_{m}': xr[m][1] for m in SECTIONS},
+                **{f'clipped_low_{m}': float((t[sample == m] < lo_m).mean()) for m in HUMAN},
+                **{f'clipped_high_{m}': float((t[sample == m] > hi_m).mean()) for m in HUMAN}}
+    gi = np.flatnonzero(fit_mask)
+    sub = counts[:, gi]
+    fits = f6.fit_sections(sub.toarray(), lib, x, label, sample, names[gi], SECTIONS, args.jobs)
+    raw, nraw, zero, boot_inputs = {}, {}, {}, {}
+    hk = np.isin(names[gi], handoff_genes)
+    for m in SECTIONS:
+        k = sample == m
+        raw[m], nraw[m] = raw_contrast(sub[k], lib[k], x[k], label[k], b12, b23)
+        zero[m] = f6.core_zero(sub[k], x[k], b12, b23)[:, [0, 2]].any(1)
+        # the lowest-mito tertile of each human section (named cell-state check)
+        if m in HUMAN:
+            lowm = mito[k] <= np.quantile(mito[k], 1 / 3)
+            raw[f'{m}|lowmito'], _ = raw_contrast(sub[k][lowm], lib[k][lowm], x[k][lowm], label[k][lowm], b12, b23)
+        boot_inputs[m] = {'x': x[k], 'lib': lib[k], 'y': sub[k][:, np.flatnonzero(hk)].toarray(), 'genes': names[gi][hk]}
+    support = all(min(nraw[m]) >= MIN_SUPPORT for m in SECTIONS)
+    rows, store = [], {}
+    for j, g in enumerate(names[gi]):
+        store[g] = {m: (fits[m]['curve'][j], fits[m]['clusters'][j], fits[m]['bulk'][j], fits[m]['bins'][j],
+                        fits[m]['bin_x']) for m in SECTIONS}
+        row = {'gene': g, 'b12': b12, 'b23': b23, 'universe': bool(universe[gi[j]]),
+               'neighbour_ok': bool(neighbour_ok[gi[j]]), 'neighbour_ratio_mouse': ratio['mouse'][gi[j]],
+               'neighbour_ratio_human': ratio['human'][gi[j]],
+               'converged': bool(np.all([fits[m]['converged'][j] for m in SECTIONS])), 'support': support,
+               'unsupported': bool(np.any([zero[m][j] for m in SECTIONS])),
+               **{f'detected_{m}': det[m][gi[j]] for m in SECTIONS}}
         for m in SECTIONS:
-            k = ok & (sample == m)
-            y = sub[k].toarray()
-            fits[m] = fit_section(y, lib[k], x[k], label[k], knots, args.jobs)
-            raw[m], nraw[m] = raw_contrast(sub[k], lib[k], x[k], label[k], b12, b23)
-            zero[m] = f6.core_zero(sub[k], x[k], b12, b23)[:, [0, 2]].any(1)
-            # the lowest-mito tertile of each human section (named cell-state check)
+            row[f'E_{m}'] = float(end_contrast(fits[m]['curve'][j], b12, b23, xr[m]))
+            row[f'R_{m}'] = raw[m][j]
+            row[f'bulk_{m}'] = fits[m]['bulk'][j]
+            row.update({f'cluster_S{s + 1}_{m}': fits[m]['clusters'][j, s] for s in range(3)})
             if m in HUMAN:
-                lowm = mito[k] <= np.quantile(mito[k], 1 / 3)
-                raw[f'{m}|lowmito'], _ = raw_contrast(sub[k][lowm], lib[k][lowm], x[k][lowm], label[k][lowm], b12, b23)
-            hk = np.isin(names[gi], handoff_genes)
-            if hk.any():
-                boot_inputs.setdefault(pat, {})[m] = {'x': x[k], 'lib': lib[k], 'y': y[:, hk], 'genes': names[gi][hk],
-                                                      'alpha': fits[m]['alpha'][hk], 'knots': knots}
-        support = all(min(nraw[m]) >= MIN_SUPPORT for m in SECTIONS)
-        for j, g in enumerate(names[gi]):
-            store[g] = {m: (fits[m]['curve'][j], fits[m]['clusters'][j], fits[m]['bulk'][j], fits[m]['bins'][j],
-                            fits[m]['bin_x']) for m in SECTIONS}
-            row = {'gene': g, 'pattern': pat, 'b12': b12, 'b23': b23, 'universe': bool(universe[gi[j]]),
-                   'neighbour_ok': bool(neighbour_ok[gi[j]]), 'neighbour_ratio_mouse': ratio['mouse'][gi[j]],
-                   'neighbour_ratio_human': ratio['human'][gi[j]],
-                   'converged': bool(np.all([fits[m]['converged'][j] for m in SECTIONS])), 'support': support,
-                   'unsupported': bool(np.any([zero[m][j] for m in SECTIONS])),
-                   **{f'detected_{m}': det[m][gi[j]] for m in SECTIONS}}
-            for m in SECTIONS:
-                row[f'E_{m}'] = float(end_contrast(fits[m]['curve'][j], b12, b23, xr[m]))
-                row[f'R_{m}'] = raw[m][j]
-                row[f'bulk_{m}'] = fits[m]['bulk'][j]
-                row.update({f'cluster_S{s + 1}_{m}': fits[m]['clusters'][j, s] for s in range(3)})
-                if m in HUMAN:
-                    row[f'R_lowmito_{m}'] = raw[f'{m}|lowmito'][j]
-            rows.append(row)
-        print(f'axis {pi + 1}/{len(patterns)}: {pat}  {len(gi)} genes  b12 {b12:.3f} b23 {b23:.3f}', flush=True)
+                row[f'R_lowmito_{m}'] = raw[f'{m}|lowmito'][j]
+        rows.append(row)
+    print(f'{len(gi)} genes  b12 {b12:.3f} b23 {b23:.3f}', flush=True)
 
     df = pd.DataFrame(rows).set_index('gene')
     genes = df.index.to_numpy()
@@ -363,7 +320,7 @@ def main(argv=None):
     for k, (a, b) in enumerate((a, b) for a in HUMAN for b in MOUSE):
         df[f'd_pair_{a}_{b}'] = gene_d[f'species|{k}']
 
-    sets = json.loads((root / 'pt_package_aki/tables/gene_sets.json').read_text())
+    sets = json.loads((root / 'paper_figures/gene_sets.json').read_text())
     pos_of = {g: i for i, g in enumerate(genes)}
     members = {}
     for name, mem in sets.items():
@@ -376,8 +333,7 @@ def main(argv=None):
     set_share = np.mean([n_set_calls['relabeling 1'], n_set_calls['relabeling 2']]) / max(n_set_calls['species'], 1)
 
     # ---------------------------------------------------------------------------------------------- handoffs
-    pat0 = pattern[qc.var_names.get_loc(handoff_genes[0])]
-    xrange_ = xranges[pat0]
+    xrange_ = xr
 
     def in_range(c, m):
         return np.where((GRID >= xrange_[m][0]) & (GRID <= xrange_[m][1]), c, np.nan)
@@ -401,24 +357,21 @@ def main(argv=None):
         return o
 
     xs_obs = pair_positions(lambda g, m: store[g][m][0])
-    from pseudospace.nb_gam import nb_fit
-    from pseudospace.stats_gam import make_gam_design
+    # bootstrap: resample units within each section, refit the handoff genes' curves with COAST (all sections together)
     brng = np.random.default_rng(5)
-    boot = np.full((N_BOOT, len(handoff_pairs), len(SECTIONS)), np.nan)
-    for b in range(N_BOOT):
-        bcurve = {}
-        draws = {m: brng.integers(0, 1 << 31) for m in SECTIONS}
-        for per in boot_inputs.values():
-            for m, d in per.items():
-                idx = np.random.default_rng(draws[m]).integers(0, len(d['x']), len(d['x']))
-                fit = nb_fit(d['y'][idx], make_gam_design(d['x'][idx], d['knots']), np.ones(len(idx)),
-                             np.log(d['lib'][idx]), d['alpha'])
-                cv = fs.log2_cp10k(fit['beta'] @ make_gam_design(GRID, d['knots']).T)
-                for j, g in enumerate(d['genes']):
-                    bcurve[(g, m)] = cv[j]
-        boot[b] = pair_positions(lambda g, m: bcurve[(g, m)])
-        if (b + 1) % 50 == 0:
-            print(f'bootstrap {b + 1}/{N_BOOT}', flush=True)
+    all_draws = [{m: brng.integers(0, 1 << 31) for m in SECTIONS} for _ in range(N_BOOT)]   # same draws as the serial loop
+
+    def one_boot(draws):
+        per = boot_inputs
+        idx = {m: np.random.default_rng(draws[m]).integers(0, len(d['x']), len(d['x'])) for m, d in per.items()}
+        cat = lambda key: np.concatenate([per[m][key][idx[m]] for m in per])  # noqa: E731
+        sm = np.concatenate([np.full(len(idx[m]), m) for m in per])
+        genes0 = per[SECTIONS[0]]['genes']
+        cv = f6.coast_curves(cat('y'), cat('lib'), cat('x'), sm, genes0, 1)
+        return pair_positions(lambda g, m: cv[m][list(genes0).index(g)])
+
+    from joblib import Parallel, delayed
+    boot = np.stack(Parallel(n_jobs=args.jobs, verbose=5)(delayed(one_boot)(d) for d in all_draws))
 
     # warp check: each section's switch points of the assessable genes graded there
     switch = {}
@@ -484,13 +437,13 @@ def main(argv=None):
 
     # ---------------------------------------------------------------------------------------------- save
     df.to_csv(out / 'genes.csv')
-    pd.DataFrame(axis_rows).to_csv(out / 'axes.csv', index=False)
+    pd.DataFrame([axis_row]).to_csv(out / 'axes.csv', index=False)
     np.savez_compressed(out / 'all_curves.npz', grid=GRID, genes=genes,
                         **{f'{part}|{m}': np.stack([store[g][m][i] for g in genes]).astype(np.float32)
                            for m in SECTIONS for i, part in enumerate(('curve', 'clusters', 'bulk', 'bins', 'bin_x'))})
     summary = {'n_units': {m: int((sample == m).sum()) for m in SECTIONS}, 'n_screened': int(screened.sum()),
                'n_assessable': int(assessable.sum()), 'n_neighbour_dropped': int((df.universe & ~df.neighbour_ok).sum()),
-               'n_axes': len(axis_rows), 'mito_fraction_median': {m: float(np.median(mito[sample == m])) for m in SECTIONS},
+               'mito_fraction_median': {m: float(np.median(mito[sample == m])) for m in SECTIONS},
                'category_R': calibration('R'), 'category_H': calibration('H'),
                'steeper_in_mouse_count': int(cat[('H reverse', 'species')].sum()),
                'steeper_reverse_relabeling_calls': [int(cat[('H reverse', s)].sum()) for s in ('relabeling 1', 'relabeling 2')],

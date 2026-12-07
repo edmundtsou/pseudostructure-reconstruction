@@ -11,11 +11,10 @@ pytest.importorskip('pandas')
 
 
 def test_mouse_quantile_maps_human_units_through_the_mice():
-    from fig5_screen import mouse_quantile
+    from fig4_screen import quantile_axis
 
     mean = np.array([0.1, 0.2, 0.3, 0.4, 0.15, 0.9])
-    sample = np.array(['Ctrl1A2', 'Ctrl1A4', 'Ctrl1A2', 'Ctrl1A4', 'HUK1_COR1', 'HUK1_MED1'])
-    x = mouse_quantile(mean, sample, np.ones(6, bool))
+    x = quantile_axis(mean, np.array([True] * 4 + [False] * 2))
     assert np.allclose(x[:4], [0.125, 0.375, 0.625, 0.875])
     assert x[4] == pytest.approx(0.25) and x[5] == pytest.approx(0.875)
 
@@ -153,3 +152,17 @@ def test_profile_center_separates_relocation_from_attenuation():
     x = np.linspace(0, 1, 21)
     profiles = np.vstack([x, 3 + .01 * x, 1 - x, np.ones_like(x)])
     np.testing.assert_allclose(position_centers(profiles, x), [2 / 3, 2 / 3, 1 / 3, np.nan], atol=.001)
+
+
+def test_mouse_human_switches_call_a_delayed_early_gene():
+    from fig5_mouse_human_inputs import halfway, switches
+
+    g = np.linspace(0.05, 0.95, 181)
+    step = lambda at: 3 / (1 + np.exp(-(g - at) / 0.02))  # noqa: E731
+    assert halfway(step(0.4)[None], g, np.array([True]))[0] == pytest.approx(0.4, abs=0.01)
+    early, late = step(0.35), step(0.75)
+    L = {'Ctrl1A2': np.stack([early, late]), 'Ctrl1A4': np.stack([early, late]),
+         'HUK1_COR1': np.stack([step(0.65), late]), 'HUK1_MED1': np.stack([step(0.66), late])}
+    t = switches(np.array(['early', 'late']), g, L, 0.32, 0.68)
+    assert t.loc['early', 'class'] == 'early in mouse, delayed in human'
+    assert t.loc['late', 'class'] == 'late in both'

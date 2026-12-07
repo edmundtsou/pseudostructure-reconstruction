@@ -1,10 +1,11 @@
 """Fig. 4 screen: genes whose pattern along PT the S1/S2/S3 means and the bulk mean cannot express.
 
-Control PT units of the control/AKI fit. Each gene is placed on the mean of the five Fig. 3d gene-half axes built
-without it, and fitted in each control mouse by NB GLMs: bulk, clusters (S1/S2/S3), clusters + curve, curve.
+Control PT units of the control/AKI fit, on COAST's coordinate as a quantile of these units (x). Every gene is
+fitted in each control mouse by NB GLMs: bulk, clusters (S1/S2/S3), clusters + curve, curve.
 Category 1 is a peak between segments, category 2 a change within a segment; both need the curve to beat the
 clusters in both mice at a decoy-calibrated 5% threshold. Tests and curves use COAST (coast.tl.test_genes, and the
-penalised NB GAM coast.tl.fit_curves, 2026-11-15; before, an unpenalised 6-df B-spline drew the curves). Protocol (frozen before this ran):
+penalised NB GAM coast.tl.fit_curves, 2026-11-15; before, an unpenalised 6-df B-spline drew the curves). Curves
+and bin means cover the 5th-95th percentile of x, COAST's range (2026-11-15). Protocol (frozen before this ran):
 docs/paper/fig4-continuous-vs-discrete.md.
 
   python analysis/paper/fig4_screen.py [--results-root <dir>] [--jobs 8]
@@ -32,7 +33,6 @@ MICE = ['Ctrl1A2', 'Ctrl1A4']
 PT = {'PT-S1': 0, 'PT-S2': 1, 'PT-S3': 2}
 NEIGHBOURS = {'mTAL': 'AL', 'cTAL': 'AL', 'Macula-densa': 'AL', 'DCT1': 'DCT', 'DCT2': 'DCT',
               'CCD': 'CD', 'OMCD': 'CD', 'IMCD': 'CD'}
-N_SPLITS, MIN_AXES = 5, 3
 MIN_DETECTED = 0.10        # share of PT units with a count, in each mouse
 MARGIN = 0.06              # cores lie further than this from a boundary; the transition window lies within it
 PEAK_LOG2, CHANGE_LOG2 = 0.5, 1.0
@@ -49,28 +49,14 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
-def gene_halves(var: pd.DataFrame) -> list[set]:
-    """Half A of each Fig. 3d split, drawn by the robustness script's own code."""
-    import anndata as ad
-    from fig3_robustness import EXCLUDE_COL, perturb
-
-    out = []
-    for k in range(N_SPLITS):
-        tmp, info = perturb(ad.AnnData(var=var.copy()), {'condition': 'gene_half', 'fraction': 0.5, 'seed': k,
-                                                         'half': 'A'}, 1e4)
-        out.append(set(tmp.var_names[~tmp.var[EXCLUDE_COL].to_numpy(bool)]))
-    return out
-
-
-def pattern_axis(axes: dict, pat: str):
-    """Rank-scaled mean of the half-axes that exclude a gene with this pattern; ok = units on >= MIN_AXES axes."""
-    pos = np.stack([axes[(k, pat[k])] for k in range(N_SPLITS)], 1)
-    ok = np.isfinite(pos).sum(1) >= MIN_AXES
-    mean = np.where(ok, np.nanmean(np.where(np.isfinite(pos), pos, np.nan), 1), np.nan)
-    x = np.full(len(pos), np.nan)
-    r = pd.Series(mean[ok]).rank(method='average').to_numpy()
-    x[ok] = (r - 0.5) / ok.sum()
-    return x, ok
+def quantile_axis(t: np.ndarray, reference: np.ndarray) -> np.ndarray:
+    """COAST's coordinate as a quantile of the reference units, (rank - 0.5) / n; the other units are mapped through
+    that distribution (as in the COAST tutorials)."""
+    x = np.empty(len(t))
+    x[reference] = (pd.Series(t[reference]).rank(method='average').to_numpy() - 0.5) / reference.sum()
+    order = np.argsort(t[reference])
+    x[~reference] = np.interp(t[~reference], t[reference][order], x[reference][order])
+    return x
 
 
 def boundary(x: np.ndarray, label: np.ndarray, lo: int) -> float:
@@ -97,14 +83,40 @@ def log2_cp10k(eta: np.ndarray) -> np.ndarray:
     return (eta + np.log(1e4)) / np.log(2)
 
 
-def fit_pattern(counts, lib, x, label, sample, genes, seed, jobs):
-    """COAST fits of one axis (github.com/edmundtsou/COAST): in each mouse, the likelihood ratio of clusters + spline
+def _glm_one(y, design, offset):
+    """COAST's NB model as in coast.tl._nb_lr: dispersion from coast.tl._nb_fit, coefficients from the NB GLM at it."""
+    import warnings
+
+    import statsmodels.api as sm
+    from coast.tl import _nb_fit
+
+    _, alpha, _ = _nb_fit(y, design, offset)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            fit = sm.GLM(y, design, family=sm.families.NegativeBinomial(alpha=alpha), offset=offset).fit()
+        return np.asarray(fit.params, float), bool(fit.converged)
+    except (ValueError, np.linalg.LinAlgError):
+        return np.full(design.shape[1], np.nan), False
+
+
+def glm_means(y, design, offset, jobs):
+    """Log rates of each design column per gene from COAST's NB model (dispersion by coast.tl._nb_fit, coefficients by
+    the GLM at that dispersion, as inside coast.tl.test_genes): {'beta': genes x columns, 'converged': genes}."""
+    from joblib import Parallel, delayed
+
+    fits = Parallel(n_jobs=jobs)(delayed(_glm_one)(y[:, j], design, offset) for j in range(y.shape[1]))
+    return {'beta': np.array([f[0] for f in fits], dtype=float).reshape(y.shape[1], design.shape[1]),
+            'converged': np.array([f[1] for f in fits], bool)}
+
+
+def fit_axis(counts, lib, x, label, sample, genes, seed, jobs):
+    """COAST fits (github.com/edmundtsou/COAST): in each mouse, the likelihood ratio of clusters + spline
     over clusters against a decoy shuffled within clusters (coast.tl.test_genes); the curve of both mice from the
-    penalised NB GAM (coast.tl.fit_curves, shared knots and smoothing); cluster and bulk means by NB GLM.
+    penalised NB GAM (coast.tl.fit_curves, shared knots and smoothing); cluster and bulk means by COAST's NB GLM.
     counts: units x genes (sparse)."""
     import anndata as ad
     import coast
-    from pseudospace.nb_gam import nb_dispersion, nb_fit
 
     a = ad.AnnData(counts.tocsr().astype(np.float32), obs=pd.DataFrame(
         {'x': x, 'label': pd.Categorical(label), 'sample': pd.Categorical(sample), 'lib': lib}))
@@ -112,23 +124,26 @@ def fit_pattern(counts, lib, x, label, sample, genes, seed, jobs):
     a.layers['counts'] = a.X
     curves = coast.tl.fit_curves(a, genes, x='x', sample_key='sample', library='lib', limits=(GRID[0], GRID[-1]),
                                  n_points=len(GRID), n_jobs=jobs)
+    # COAST's range (coast.tl.fit_curves default, coast.pl.genes): curves and bin means only between the 5th and 95th
+    # percentile of x over all units; evaluated on the fixed GRID so both mice share columns
+    lo, hi = np.percentile(x, [5, 95])
+    curves.loc[:, (GRID < lo) | (GRID > hi)] = np.nan
     out = {}
     for m in MICE:
         k = sample == m
-        test = coast.tl.test_genes(a[k], x='x', groupby='label', genes=genes, library='lib', df=BASIS_DF, seed=seed,
+        test = coast.tl.test_genes(a[k], x='x', groupby='label', genes=genes, library='lib', df=BASIS_DF, fdr=FDR, seed=seed,
                                    n_jobs=jobs)
         y = a.layers['counts'][k].toarray()
-        w, off, onehot = np.ones(k.sum()), np.log(lib[k]), np.eye(3)[label[k]]
-        disp = nb_dispersion(y, onehot, w, off, n_jobs=jobs)
-        clusters = nb_fit(y, onehot, w, off, disp, n_jobs=jobs)
-        bulk = nb_fit(y, np.ones((k.sum(), 1)), w, off, disp, n_jobs=jobs)
-        order = np.argsort(x[k])
-        bins = np.array_split(order, N_BINS)
+        off, onehot = np.log(lib[k]), np.eye(3)[label[k]]
+        clusters, bulk = glm_means(y, onehot, off, jobs), glm_means(y, np.ones((k.sum(), 1)), off, jobs)
+        inside = np.flatnonzero((x[k] >= lo) & (x[k] <= hi))
+        bins = np.array_split(inside[np.argsort(x[k][inside])], N_BINS)
         with np.errstate(divide='ignore'):
             bin_means = np.stack([np.log2(1e4 * y[b].sum(0) / lib[k][b].sum()) for b in bins], 1)
         out[m] = {'lr': test.lr.to_numpy(), 'decoy_lr': test.decoy_lr.to_numpy(),
+                  'significant': test.significant.to_numpy(bool), 'threshold': float(test.attrs['threshold']),
                   'converged': test.converged.to_numpy(bool) & clusters['converged']
-                  & np.isfinite(curves.loc[m].to_numpy()).any(1),
+                  & np.isfinite(curves.loc[m].reindex(genes).to_numpy(float)).any(1),
                   'curve': curves.loc[m].reindex(genes).to_numpy(float),
                   'clusters': log2_cp10k(clusters['beta']), 'bulk': log2_cp10k(bulk['beta'][:, 0]),
                   'bins': bin_means, 'bin_x': np.array([x[k][b].mean() for b in bins])}
@@ -157,7 +172,6 @@ def shape_calls(curve: np.ndarray, b12: float, b23: float) -> dict:
 
 def main(argv=None):
     import anndata as ad
-    import coast
     from scipy import sparse
     args = parse_args(argv)
     root = Path(args.results_root)
@@ -193,47 +207,25 @@ def main(argv=None):
     nb_rate = {g: np.asarray(nbc[group == g].sum(0)).ravel() / nblib[group == g].sum() for g in ('AL', 'DCT', 'CD')}
     neighbour_ratio = np.max(np.stack(list(nb_rate.values())), 0) / np.maximum(pt_rate, 1e-12)
 
-    # axes: each gene gets the mean of the five half-axes built without it
-    halves = gene_halves(qc.var)
-    axes = {}
-    for k in range(N_SPLITS):
-        for h in 'AB':
-            t = pd.read_parquet(root / 'paper_figures/fig3/robustness/aki/reruns' / f'gene_half_s{k}_{h}.parquet')['t']
-            axes[(k, h)] = t.reindex(units).to_numpy(float)
-    pattern = np.array([''.join('B' if g in halves[k] else 'A' for k in range(N_SPLITS)) for g in genes])
-    # pattern letter = the half whose axis excludes the gene
-
+    x = quantile_axis(pt['pseudospace'].to_numpy(float), np.ones(len(pt), bool))
+    b12, b23 = boundary(x, label, 0), boundary(x, label, 1)
+    fits = fit_axis(counts[:, np.flatnonzero(keep)], lib, x, label, sample, genes, 0, args.jobs)
     rows, store = [], {m: {} for m in MICE}
-    axis_rows = []
-    for pi, pat in enumerate(sorted(set(pattern))):
-        x, ok = pattern_axis(axes, pat)
-        b12, b23 = boundary(x[ok], label[ok], 0), boundary(x[ok], label[ok], 1)
-        axis_rows.append({'pattern': pat, 'n_units': int(ok.sum()), 'b12': b12, 'b23': b23})
-        gi = np.flatnonzero(pattern == pat)
-        sub = counts[:, np.flatnonzero(keep)[gi]]
-        fits = fit_pattern(sub[ok], lib[ok], x[ok], label[ok], sample[ok], genes[gi], pi, args.jobs)
-        for j, g in enumerate(genes[gi]):
-            row = {'gene': g, 'pattern': pat, 'b12': b12, 'b23': b23,
-                   'neighbour_ratio': float(neighbour_ratio[gi[j]])}
-            for m in MICE:
-                f = fits[m]
-                s = shape_calls(f['curve'][j], b12, b23)
-                row.update({f'lr_{m}': f['lr'][j], f'decoy_lr_{m}': f['decoy_lr'][j],
-                            f'converged_{m}': bool(f['converged'][j]), f'peak_x_{m}': s['peak_x'],
-                            f'peak_at_{m}': s['peak_at'], f'peak_height_{m}': s['peak_height'],
-                            f'change_segment_{m}': s['change_segment'], f'change_{m}': s['change'],
-                            f'bulk_{m}': f['bulk'][j]})
-                row.update({f'cluster_S{i + 1}_{m}': f['clusters'][j, i] for i in range(3)})
-                store[m][g] = (f['curve'][j], f['clusters'][j], f['bulk'][j], f['bins'][j], f['bin_x'])
-            rows.append(row)
-        print(f'axis {pi + 1}: {pat}  {len(gi)} genes  b12 {b12:.3f} b23 {b23:.3f}', flush=True)
+    for j, g in enumerate(genes):
+        row = {'gene': g, 'b12': b12, 'b23': b23, 'neighbour_ratio': float(neighbour_ratio[j])}
+        for m in MICE:
+            f = fits[m]
+            s = shape_calls(f['curve'][j], b12, b23)
+            row.update({f'lr_{m}': f['lr'][j], f'decoy_lr_{m}': f['decoy_lr'][j],
+                        f'converged_{m}': bool(f['converged'][j]), f'beyond_{m}': bool(f['converged'][j] & f['significant'][j]),
+                        f'peak_x_{m}': s['peak_x'], f'peak_at_{m}': s['peak_at'], f'peak_height_{m}': s['peak_height'],
+                        f'change_segment_{m}': s['change_segment'], f'change_{m}': s['change'], f'bulk_{m}': f['bulk'][j]})
+            row.update({f'cluster_S{i + 1}_{m}': f['clusters'][j, i] for i in range(3)})
+            store[m][g] = (f['curve'][j], f['clusters'][j], f['bulk'][j], f['bins'][j], f['bin_x'])
+        rows.append(row)
 
     df = pd.DataFrame(rows)
-    thresholds = {}
-    for m in MICE:
-        conv = df[f'converged_{m}']
-        thresholds[m] = coast.tl.decoy_threshold(df.loc[conv, f'lr_{m}'].to_numpy(), df.loc[conv, f'decoy_lr_{m}'].to_numpy(), FDR)
-        df[f'beyond_{m}'] = conv & (df[f'lr_{m}'] >= thresholds[m])
+    thresholds = {m: fits[m]['threshold'] for m in MICE}
     a, b = MICE
     df['beyond_both'] = df[f'beyond_{a}'] & df[f'beyond_{b}']
     df['neighbour_ok'] = df['neighbour_ratio'] <= NEIGHBOUR_RATIO
@@ -245,14 +237,14 @@ def main(argv=None):
     df['cat1_score'] = df[[f'peak_height_{a}', f'peak_height_{b}']].min(1)
     df['cat2_score'] = df[[f'change_{a}', f'change_{b}']].abs().min(1)
     df.to_csv(out / 'genes.csv', index=False)
-    pd.DataFrame(axis_rows).to_csv(out / 'axes.csv', index=False)
+    pd.DataFrame([{'n_units': len(x), 'b12': b12, 'b23': b23}]).to_csv(out / 'axes.csv', index=False)
 
     keep_genes = df.loc[df.cat1 | df.cat2 | df.beyond_both, 'gene'].tolist()
     np.savez_compressed(out / 'curves.npz', grid=GRID, genes=np.array(keep_genes), **{
         f'{part}|{m}': np.stack([store[m][g][i] for g in keep_genes]) if keep_genes else np.empty(0)
         for m in MICE for i, part in enumerate(('curve', 'clusters', 'bulk', 'bins', 'bin_x'))})
     summary = {'n_units': {m: int((sample == m).sum()) for m in MICE}, 'n_genes_screened': int(len(df)),
-               'n_axes': len(axis_rows), 'thresholds': thresholds,
+               'thresholds': thresholds,
                'n_beyond': {m: int(df[f'beyond_{m}'].sum()) for m in MICE}, 'n_beyond_both': int(df.beyond_both.sum()),
                'n_neighbour_dropped': int((df.beyond_both & ~df.neighbour_ok).sum()),
                'n_cat1': int(df.cat1.sum()), 'n_cat2': int((df.cat2 & ~df.cat1).sum()),
