@@ -1,6 +1,7 @@
 """Fig. 3 panels drawn from data, sized for the figure layout (make_fig3.py), plus the numbers behind them.
 
- a  each fit (control/AKI, control/human) on its UMAP with the elastic curve, by pseudostructure and by segment label
+ a  each fit (control/AKI, control/human) on its UMAP with the elastic curve, one image by pseudostructure and one
+    by segment label (figure panels a and b)
  r  per condition (control, AKI, human): marker heatmap along pseudostructure (b) with that condition's
     segment-label densities on the same rows and rho per section (c)
  b  segment labels along pseudostructure (mouse filled, human outline) and rho per section with a permutation null
@@ -38,7 +39,7 @@ SECTION_COLOURS = {'Ctrl1A2': '#2F6DB5', 'Ctrl1A4': '#7FA7D9', 'IR2A2': '#D9692B
                    'HUK1_COR1': '#C51B7D', 'HUK1_MED1': '#E58BBE'}
 INK, MUTED = '#222222', '#777777'
 # panel boxes of make_fig3.py in SVG units (1 unit = 0.01 inch here)
-SIZE = {'a': (1160, 290), 'row': (1160, 205), 'a_old': (760, 345), 'b': (360, 345), 'c': (640, 610), 'd': (480, 170), 'e': (480, 170), 'f': (480, 170)}
+SIZE = {'a': (1160, 290), 'a_half': (580, 290), 'cbar': (60, 205), 'row': (1160, 205), 'a_old': (760, 345), 'b': (360, 345), 'c': (640, 610), 'd': (480, 170), 'e': (480, 170), 'f': (480, 170)}
 
 
 def parse_args(argv=None):
@@ -90,17 +91,20 @@ def panel_a(args, plt, out):
                             for k in range(len(centres))])
         node_xy = node_xy[np.isfinite(node_xy[:, 0])]
         draw = np.random.default_rng(0).permutation(len(pos))
-        fig = figure(plt, 'a')
-        for i, mode in enumerate(('t', 'group')):
-            ax = fig.add_axes([0.035 + 0.49 * i, 0.02, 0.42, 0.96])
+        for mode in ('t', 'group'):                      # separate images: a (curve) and b (classes) of the figure
+            fig = figure(plt, 'a_half')
             if mode == 't':
+                ax = fig.add_axes([0.07, 0.02, 0.80, 0.96])
                 sc = ax.scatter(*umap[draw].T, c=pos.t.to_numpy()[draw], cmap='plasma', vmin=0, vmax=1, s=0.5, lw=0,
                                 rasterized=True)
-                cax = fig.add_axes([0.468, 0.25, 0.007, 0.5])
+                cax = fig.add_axes([0.90, 0.25, 0.014, 0.5])
                 cb = fig.colorbar(sc, cax=cax, ticks=[0, 0.5, 1])
                 cb.outline.set_linewidth(0)
                 cb.set_label('pseudostructure', color=MUTED)
+                fig.text(0.012, 0.5, FITS[run], rotation=90, ha='left', va='center', fontsize=8, weight='bold',
+                         color=INK)
             else:
+                ax = fig.add_axes([0.05, 0.02, 0.90, 0.96])
                 ax.scatter(*umap[draw].T, c=pos.group.map(COLOURS).to_numpy()[draw], s=0.5, lw=0, rasterized=True)
                 for g in GROUP_ORDER:
                     k = (pos.group == g).to_numpy()
@@ -115,9 +119,8 @@ def panel_a(args, plt, out):
                 ax.annotate(lab, node_xy[j], xytext=(6, -2), textcoords='offset points', fontsize=8, weight='bold')
             ax.set_aspect('equal', adjustable='datalim')
             ax.set_axis_off()
-        fig.text(0.008, 0.5, FITS[run], rotation=90, ha='left', va='center', fontsize=8, weight='bold', color=INK)
-        fig.savefig(out / f'f3_a_{run}.png', facecolor='white')
-        plt.close(fig)
+            fig.savefig(out / f'f3_a_{run}_{mode}.png', facecolor='white')
+            plt.close(fig)
         res[run] = int(len(pos))
     return res
 
@@ -418,6 +421,7 @@ CONDITIONS = [('Control', 'aki', ['Ctrl1A2', 'Ctrl1A4'], '#2F6DB5'),
 def panel_rows(args, plt, out):
     """b + c, one figure per condition: marker heatmap along pseudostructure, and beside it the density of
     pseudostructure for each segment label, drawn on the marker row of that segment."""
+    from matplotlib.cm import ScalarMappable
     from matplotlib.colors import ListedColormap, LinearSegmentedColormap
     from scipy.stats import gaussian_kde
 
@@ -457,11 +461,15 @@ def panel_rows(args, plt, out):
         hax.set_xlabel('pseudostructure', labelpad=1)
         fig.text(0.012, bottom + n * unit / 2, name, rotation=90, ha='left', va='center', fontsize=9, weight='bold',
                  color=colour)
-        if k == 0:
-            cax = fig.add_axes([0.645, bottom + 0.2 * n * unit, 0.006, 0.6 * n * unit])
-            cb = fig.colorbar(im, cax=cax, ticks=[-3, 0, 3])
+        if k == 0:                                       # one scale for all three heatmaps: a shared bar
+            cfig = figure(plt, 'cbar')
+            cax = cfig.add_axes([0.15, 0.1, 0.2, 0.8])
+            cb = cfig.colorbar(ScalarMappable(im.norm, cmap), cax=cax, ticks=[-3, 0, 3])
             cb.outline.set_linewidth(0)
-            cb.ax.tick_params(labelsize=5.5, length=2)
+            cb.ax.tick_params(labelsize=7, length=2)
+            cb.set_label('z-score', color=MUTED, fontsize=7)
+            cfig.savefig(out / 'f3_cbar.png', facecolor='white')
+            plt.close(cfig)
         # label densities on the same rows
         dax = fig.add_axes([0.72, bottom, 0.26, n * unit])
         for i, (_, seg) in enumerate(MARKERS):
@@ -482,7 +490,8 @@ def panel_rows(args, plt, out):
         dax.set_xticklabels(['0', '0.5', '1'])
         dax.set_xlabel('pseudostructure', labelpad=1)
         rho = '   '.join(f'{SECTION_NAMES[s]} {stats.loc[s, "rho"]:.2f}' for s in samples)
-        fig.text(0.85, top - unit / 2, f'ρ   {rho}', ha='center', va='center', fontsize=6.5, color=INK)
+        fig.text(0.85, top - unit / 2, f'Spearman ρ, position vs segment order\n{rho}', ha='center', va='center',
+                 fontsize=6.5, color=INK, linespacing=1.3)
         fig.savefig(out / f'f3_row_{name.lower()}.png', facecolor='white')
         plt.close(fig)
     return stats.reset_index()
