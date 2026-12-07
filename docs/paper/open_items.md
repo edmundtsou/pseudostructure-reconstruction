@@ -231,17 +231,25 @@ paper may claim; 41–46 are corrections and chores.
     (item 15).
 30. **Figure S10a.** Draw the human distances at the confirmed pixel scale once item 1 is resolved, or
     state the units.
-31. **Fig. 4c tissue anatomy → Fig. 2 (2026-12-07).** Distance to the medullary ray and tubule
-    diameter along the PT axis check the coordinate against anatomy, so they belong with the
-    validation in Fig. 2 or its Extended Data, not in the mouse–human figure.
-    - Ray distance halves at 0.58–0.62 (mouse) and 0.68 (human), at the late transition.
-    - Diameter shows a change only in human (one donor; no full-text source yet for a human
-      convoluted-vs-straight narrowing). The flat mouse curve is expected: Zhai 2003 (JASN 14:611)
-      and Letts 2017 (AJP Renal 312:F210), both read in full, find equal PCT and PST radius in
-      C57BL/6J mice.
-    - Fig. 4 keeps one Results sentence: the late transition sits at the convoluted-to-straight
-      change in both species, and the early mouse transition does not (Fig. 2x).
-    - Human distances need the pixel-scale fix (item 1).
+31. **Fig. 4c tissue anatomy: stays in Fig. 4, diameter dropped (2026-12-07).** Distance to the nearest TAL/CCD
+    tubule is used to explain where the human switch sits, not to validate the coordinate, so it stays with the
+    mouse–human comparison. Recomputed on the Fig. 4 axis (pooled-mouse PT quantile `xq`), as the position after which
+    the running median stays below halfway between plateau and floor (200 tubule bootstraps):
+    - Mouse: 0.52 (0.50–0.58) and 0.56 (0.53–0.58); the drop is gradual through S2 and precedes the late wave (0.65)
+      and the S2/S3 label boundary (0.69–0.70).
+    - Human: 0.66 (0.65–0.68) and 0.67 (0.66–0.68); a sharp drop at the S2/S3 label boundary (0.66–0.67), 0.03 after
+      the single switch wave (0.63). One donor, two sections.
+    - Plateau about 118 µm (human) and 115–143 µm (mouse); floor about 40 µm in all four. Not the 180–200 µm in an
+      earlier draft. µm values use 0.441 µm/px for both species and scale by 1.135 if item 1 resolves to 0.5 µm/px;
+      positions are unaffected.
+    - The mouse sections include outer stripe and medulla and the human sections are cortex only, so in mouse the
+      distance mixes medullary rays with the outer stripe.
+    - Supported sentence: in both species the PT reaches the ray/straight-segment neighbourhood late, sharply in
+      human at its single switch; the early mouse wave (0.36) happens inside the labyrinth.
+    - Diameter dropped: flat in mouse as already known (Zhai 2003; Letts 2017, read in full), human values depend on
+      item 1, no human full-text source, and equivalent diameter depends on cutting angle.
+    - Draft map: PT tubules coloured by axis position beside TAL/CCD tubules on Ctrl1A2 and HUK1_COR1
+      (`results/paper_figures/fig5/story_draft/ray/`); human rays are cut across and show as islands of late PT.
 
 ## E. Resolved since the earlier list
 
