@@ -192,3 +192,42 @@ study plus pre-1995 rat and rabbit work, and a 2026 paper finds most anti-SGLT2 
 non-specific against knockout controls. That is the context in which our own SGLT1 result was ruled
 untestable (human detection 0.061) — and it is an argument for the method rather than an
 embarrassment, provided we say which half of the scheme anyone has actually measured in human.
+
+## 5 · Fig. 4 claims, 2026-12-07 update
+
+A second full-text pass over the claims in the current Fig. 4 (staging, early-PT transport, urate, RAS and
+bicarbonate, phosphate and bile acid, metabolic genes). Six readers, then an adversarial prior-art hunt on
+every NEW or PARTIAL verdict. The hunt ran for staging, RAS/bicarbonate/PCK1 and phosphate/bile acid; it
+**did not run** for urate, early transport and metabolic genes (session limit), so those verdicts are
+first-pass only. Raw agent output, with quotes and access labels per source:
+`docs/paper/citation_checks/fig4_novelty_2026-12-07.jsonl`.
+
+| Claim | Verdict | What is new | Decisive sources (access) |
+|---|---|---|---|
+| Mouse two switch waves, human one | PARTIAL | Switch positions, wave count and per-gene species shifts are unpublished. Human atlases split PT into S1/S2 vs S3 (Muto 2021; Hinze/Konvalinka 2022), but Lake 2019, Lake 2023 snCv3 and Kloetzer 2025 report a human S2 cluster, so frame against them | all FULL TEXT |
+| Mouse S2 state absent in human; bend 3× smaller | PARTIAL | Lake 2019 raises "underlying differences in the human proximal tubule segments compared with lower mammals" without testing it; cite it as the precedent. No S2-peak class or curvature measure is published | FULL TEXT |
+| Fewer human positional gradients (195 vs 30) | NEW | No per-species count of graded PT genes exists | FULL TEXT |
+| Early-PT transporters switch off later in human as a group, late step conserved | NEW | Published material is per-transporter and per-segment, mostly rodent | FULL TEXT; first pass only |
+| SGLT2→SGLT1 later in human | PARTIAL | Segment-level species difference published: mouse SGLT1 in S2 (Madunić 2017), human SGLT1 only in S3 (Vrhovac 2015, read in full 2026-12-07). Continuous position is new | FULL TEXT |
+| B0AT1→B0AT3, y+LAT1, LAT2, 4F2hc later in human | PARTIAL | Rodent S1-restricted (Singer 2009 full text; Bauch 2003 abstract); no human segment data | mixed; first pass only |
+| PRODH2 early, later in human | NEW | No axial statement in either species | first pass only |
+| Urate: NPT1, NPT4, MCT9 reverse; URAT1 conserved | NEW (pattern) | Human directions of NPT1, NPT4 (fall) and URAT1 (rise) are published (Sakaguchi 2024); mouse directions, the reversal and URAT1 conservation are not. MCT9 has no segment data in either species | FULL TEXT; first pass only |
+| MME reverses | PARTIAL | Rodent rise toward the straight segment is rat-only and abstract-only (Kanazawa 1994; Ronco 1988); human only "to a certain extent" (Helbert 1997, abstract). Load-bearing-on-abstract | ABSTRACT ONLY |
+| ACE, AGT rise toward S3 in both | PARTIAL | Mouse published (Pohl 2010; Kamiyama 2012 mouse, full text); human rise into S3 unpublished | FULL TEXT |
+| CAR4 graded in mouse, flat in human | PARTIAL | Rat CA IV S2-high, S3-absent (Brown 1990, full text); mouse total CA S3-negative (Dobyan 1982, abstract); human flat is new | mixed |
+| **PCK1 reverses** | **PARTIAL, mouse half contested** | **Ledger correction:** Conjard 2001 (human flux, full text) and Drewnowska 2002 (rat mRNA, full text) do not report cross-species agreement. But rat PEPCK mRNA is S3-high (Drewnowska), and a mouse paper (Lee 2016, full text) restates "PEPCK mRNA expression increases axially along the PT" from Cre recombination, opposite to our mouse early peak. Rat and rabbit enzyme activity is PCT-high (abstracts), which agrees. **Do not feature PCK1 until the mouse direction is resolved** | FULL TEXT + abstracts |
+| NaPi-IIa late drop absent in human | PARTIAL | Mouse S1–S2 high, S3 low published (Ransick 2019); human flat unpublished; Cheval 2012 table shows human S3 ≈ half of S1 (vs ≈ 1/10 in mouse), so say "much weaker", not "flat". Rat protein declines gradually along the straight part (Custer 1994, abstract) | FULL TEXT |
+| NaPi-IIc early fall in both | PARTIAL | Rodent S1-restricted published; human unpublished | FULL TEXT |
+| ASBT (SLC10A2) reverses | PARTIAL | Rodent S2/S3 placement in data tables only; human segment unpublished | mixed |
+| OAT3 falls late in both | KNOWN_MATCHES | Published in both species at segment level (control) | FULL TEXT + abstract |
+| GPT rises only in human | NEW | No segment statement in any species | first pass only |
+| HPGD reverses | PARTIAL | Rat pars recta-high (abstracts); mouse IHC says PCT (Shiraya 2010, full text), partly against our mouse late rise | first pass only |
+| DCXR reverses (control) | PARTIAL | Human S3-high published (McEvoy 2022); mouse fall not stated in text — the earlier "known in both species" rested on Cheval's table | FULL TEXT |
+| UGT3A1 reverses | NEW | Nothing published since 2024; still no within-kidney localisation | FULL TEXT |
+
+**Consequences for Fig. 4.** Strongest new and citable-against-precedent: the two-wave versus one-wave staging
+(cite Lake 2019 and the S1/S2-merging atlases as precedent and counter-evidence), the group-wise delay of
+early transporters with a conserved late step, fewer human gradients, the urate secretion reversal with URAT1
+conserved, MCT9, GPT and UGT3A1. Controls that match the literature: OAT3, ACE/AGT (mouse), DCXR and SLC17A3
+(human side), SGLT1 placement. PCK1 should leave the main figure; MME and HPGD reversals rest on abstracts or
+partly conflicting rodent data and need wording, not headline status.
