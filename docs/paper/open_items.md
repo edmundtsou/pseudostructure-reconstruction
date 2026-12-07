@@ -231,6 +231,17 @@ paper may claim; 41–46 are corrections and chores.
     (item 15).
 30. **Figure S10a.** Draw the human distances at the confirmed pixel scale once item 1 is resolved, or
     state the units.
+31. **Fig. 4c tissue anatomy → Fig. 2 (2026-12-07).** Distance to the medullary ray and tubule
+    diameter along the PT axis check the coordinate against anatomy, so they belong with the
+    validation in Fig. 2 or its Extended Data, not in the mouse–human figure.
+    - Ray distance halves at 0.58–0.62 (mouse) and 0.68 (human), at the late transition.
+    - Diameter shows a change only in human (one donor; no full-text source yet for a human
+      convoluted-vs-straight narrowing). The flat mouse curve is expected: Zhai 2003 (JASN 14:611)
+      and Letts 2017 (AJP Renal 312:F210), both read in full, find equal PCT and PST radius in
+      C57BL/6J mice.
+    - Fig. 4 keeps one Results sentence: the late transition sits at the convoluted-to-straight
+      change in both species, and the early mouse transition does not (Fig. 2x).
+    - Human distances need the pixel-scale fix (item 1).
 
 ## E. Resolved since the earlier list
 
