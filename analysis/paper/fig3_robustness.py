@@ -255,11 +255,12 @@ def score(args, out: Path, root: Path) -> None:
                      'pt_limb_reversed': bool(med.get('PTS1', np.nan) > med.get('PTS3', np.nan)),
                      'rho_vs_full_rerun': (_rho(t[both], full[both]) if full is not None and len(both := t.index.intersection(full.index))
                                            else np.nan),
-                     'n_inversions': meta['n_inversions'], 'n_input_units': meta['n_input_units'],
-                     'n_integration_features_pass1': meta['n_integration_features_pass1'],
-                     'n_clusters_pass1': meta['fingerprint_pass1']['n_clusters'],
-                     'fingerprint_pass1': meta['fingerprint_pass1']['membership_sha1'],
-                     'fingerprint_pass2': meta['fingerprint_pass2']['membership_sha1'], 'root_unit': meta['root_unit'],
+                     'n_inversions': meta.get('n_inversions', np.nan), 'n_input_units': meta.get('n_input_units', np.nan),
+                     'n_integration_features_pass1': meta.get('n_integration_features_pass1', np.nan),
+                     'n_clusters_pass1': meta.get('fingerprint_pass1', {}).get('n_clusters', np.nan),
+                     'fingerprint_pass1': meta.get('fingerprint_pass1', {}).get('membership_sha1', ''),
+                     'fingerprint_pass2': meta.get('fingerprint_pass2', {}).get('membership_sha1', ''),
+                     'root_unit': meta.get('root_unit', ''),
                      'error': ''})
     table = pd.DataFrame(rows)
     table.to_csv(root / 'robustness.csv', index=False)
