@@ -2,14 +2,12 @@
 
 Cells are the bin2cell reconstructions of the mouse bundle with its cell-type annotation; a cell belongs to the tubule
 polygon (v4fix) that contains it (cell_to_tubule.parquet, feature_index = unit number of the aki COAST run). Each PT
-tubule carries its COAST position, ranked within its section. Cells of the bundle's 'Plvap_positive_capillary_endothelium'
-annotation that sit inside PT tubules carry PT transcripts and no more endothelial transcript than PT cells (panel d), so
-they are drawn as their own group, 'transitional PT'.
+tubule carries its COAST position, ranked within its section. Cells keep the bundle's annotation; its
+'Plvap_positive_capillary_endothelium' cluster is drawn on its own because many of its cells sit inside PT tubules.
 
   a  example tubules of one control section ordered by position, cells coloured by type
   b  cell-type composition of PT tubules along the axis (20 position bins), every section
-  c  within-tubule mixing of the S1/S2/S3 labels (Gini-Simpson, tubules with >= 4 PT cells) against labels shuffled
-     among cells of the same position bin in other tubules (50 shuffles)
+  c  within-tubule mixing of the S1/S2/S3 labels (Gini-Simpson, tubules with >= 4 PT cells), every section
   d  marker expression (mean log1p CP10k) of the control cells at positions 0.55-0.8, with endothelium outside tubules
 
   python analysis/paper/supp_tubule_cells.py [--data-root <dir>] [--results-root <dir>]
@@ -35,10 +33,10 @@ REPO = next(p for p in Path(__file__).resolve().parents if (p / 'pseudospace').i
 BUNDLE = 'bin2cell/mouse_bundle/02_qc_integration_annotation_composition/checkpoints'
 SECTIONS = {'Ctrl_1A2': 'Ctrl1A2', 'Ctrl_1A4': 'Ctrl1A4', 'IR_2A2': 'IR2A2', 'IR_2A4': 'IR2A4'}
 EC = 'Plvap_positive_capillary_endothelium'
-GROUPS = {'PT_S1': 'S1', 'PT_S2': 'S2', EC: 'transitional PT', 'PT_S3': 'S3'}
-COLORS = {'S1': '#9ecae1', 'S2': '#3182bd', 'transitional PT': '#e6550d', 'S3': '#08306b', 'other': '#bdbdbd'}
+GROUPS = {'PT_S1': 'S1', 'PT_S2': 'S2', EC: 'Plvap+ capillary EC', 'PT_S3': 'S3'}
+COLORS = {'S1': '#9ecae1', 'S2': '#3182bd', 'Plvap+ capillary EC': '#e6550d', 'S3': '#08306b', 'other': '#bdbdbd'}
 MARKERS = ['Lrp2', 'Plvap', 'Emcn', 'Kdr', 'Slc34a1', 'Slc7a13', 'Slc22a7', 'Pigr']
-NBIN, MIN_PT, NSHUF, GALLERY = 20, 4, 50, (0.05, 0.2, 0.35, 0.5, 0.62, 0.68, 0.75, 0.9)
+NBIN, MIN_PT, GALLERY = 20, 4, (0.05, 0.2, 0.35, 0.5, 0.62, 0.68, 0.75, 0.9)
 
 
 def cells_in_pt(data_root: Path, results_root: Path) -> pd.DataFrame:
@@ -59,25 +57,13 @@ def cells_in_pt(data_root: Path, results_root: Path) -> pd.DataFrame:
     return c
 
 
-def mixing(c: pd.DataFrame, rng) -> pd.DataFrame:
-    rows = []
-    for s, d in c[c.group.isin(['S1', 'S2', 'S3'])].groupby('section'):
-        n = d.groupby('unit').size()
-        d = d[d.unit.isin(n[n >= MIN_PT].index)].reset_index(drop=True)
-        gs = lambda lab: d.assign(l=lab).groupby('unit').l.agg(lambda v: 1 - (v.value_counts(normalize=True) ** 2).sum())  # noqa: E731
-        obs, ub = gs(d.group.to_numpy()), d.groupby('unit').bin.first()
-        idx = d.groupby('bin').indices
-        null = []
-        for _ in range(NSHUF):
-            lab = d.group.to_numpy().copy()
-            for ix in idx.values():
-                lab[ix] = rng.permutation(lab[ix])
-            null.append(gs(lab))
-        null = pd.concat(null, axis=1).mean(1)
-        for b in range(NBIN):
-            u = ub[ub == b].index
-            rows.append(dict(section=s, bin=b, n_tubules=len(u), observed=obs[u].mean(), shuffled=null[u].mean()))
-    return pd.DataFrame(rows)
+def mixing(c: pd.DataFrame) -> pd.DataFrame:
+    """Mean Gini-Simpson of the S1/S2/S3 labels within a tubule, per section and position bin."""
+    d = c[c.group.isin(['S1', 'S2', 'S3'])]
+    d = d[d.groupby('unit').group.transform('size') >= MIN_PT]
+    t = d.groupby('unit').agg(section=('section', 'first'), bin=('bin', 'first'),
+                              mix=('group', lambda v: 1 - (v.value_counts(normalize=True) ** 2).sum()))
+    return t.groupby(['section', 'bin']).mix.agg(observed='mean', n_tubules='size').reset_index()
 
 
 def markers(c: pd.DataFrame, data_root: Path) -> pd.DataFrame:
@@ -86,8 +72,8 @@ def markers(c: pd.DataFrame, data_root: Path) -> pd.DataFrame:
     for raw in ['Ctrl_1A2', 'Ctrl_1A4']:
         a = ad.read_h5ad(data_root / BUNDLE / f'{raw}_filtered.h5ad', backed='r')
         d = c[(c['sample'] == raw) & c.x.between(0.55, 0.8)]
-        sets = {g: d[d.group == g].cell_uid for g in ['S2', 'transitional PT', 'S3']}
-        sets['endothelium outside tubules'] = meta[(meta['sample'] == raw) & (meta.cell_type == EC)
+        sets = {g: d[d.group == g].cell_uid for g in ['S2', 'Plvap+ capillary EC', 'S3']}
+        sets['Plvap+ capillary EC, outside tubules'] = meta[(meta['sample'] == raw) & (meta.cell_type == EC)
                                                    & ~meta.cell_uid.isin(c.cell_uid)].cell_uid
         for g, uid in sets.items():
             ix = np.sort(a.obs_names.get_indexer(uid.str.rsplit('-', n=1).str[0]))
@@ -136,15 +122,15 @@ def main(argv=None):
     c = cells_in_pt(data_root, results_root)
     comp = c.groupby(['section', 'bin']).group.value_counts(normalize=True).unstack(fill_value=0)
     comp.to_csv(out / 'tubule_cells_composition.csv')
-    mix = mixing(c, np.random.default_rng(0))
+    mix = mixing(c)
     mk = markers(c, data_root)
-    print(c.groupby('section').unit.nunique().to_string(), len(c))
+    print(c.groupby('section').unit.agg(['nunique', 'size']).to_string())
     print(mix.round(3).to_string())
     print(mk.round(2).to_string())
 
     plt.rcParams.update({'font.size': 7, 'axes.spines.top': False, 'axes.spines.right': False})
-    fig = plt.figure(figsize=(7.2, 7.2))
-    gs = fig.add_gridspec(4, 4, height_ratios=[1.3, 1, 1, 1.1], hspace=0.7, wspace=0.35)
+    fig = plt.figure(figsize=(7.2, 6.6))
+    gs = fig.add_gridspec(4, 4, height_ratios=[1.3, 1, 1, 1.1], hspace=0.7, wspace=0.45)
     ax = fig.add_subplot(gs[0, :])
     gallery(ax, c, data_root)
     ax.text(-0.02, 1.0, 'a', transform=ax.transAxes, fontsize=10, fontweight='bold')
@@ -156,22 +142,19 @@ def main(argv=None):
         ax.set(xlim=(0, 1), ylim=(0, 1), xticks=[0, 0.5, 1], title=s)
         if j == 0:
             ax.set_ylabel('fraction of cells')
-            ax.text(-0.45, 1.12, 'b', transform=ax.transAxes, fontsize=10, fontweight='bold')
+            ax.text(-0.75, 1.12, 'b', transform=ax.transAxes, fontsize=10, fontweight='bold')
         if j == 3:
             ax.legend(fontsize=6, frameon=False, loc='center left', bbox_to_anchor=(1.0, 0.5))
         m = mix[mix.section == s].set_index('bin')
         m = m[m.n_tubules >= 30]
         ax = fig.add_subplot(gs[2, j])
         ax.plot((m.index + 0.5) / NBIN, m.observed, color='k', lw=1.2, label='observed')
-        ax.plot((m.index + 0.5) / NBIN, m.shuffled, color='0.6', lw=1.2, ls='--', label='shuffled')
         ax.set(xlim=(0, 1), ylim=(0, 0.5), xticks=[0, 0.5, 1], xlabel='PT position')
         if j == 0:
             ax.set_ylabel('within-tubule mixing')
-            ax.text(-0.45, 1.12, 'c', transform=ax.transAxes, fontsize=10, fontweight='bold')
-        if j == 3:
-            ax.legend(fontsize=6, frameon=False, loc='center left', bbox_to_anchor=(1.0, 0.5))
+            ax.text(-0.75, 1.12, 'c', transform=ax.transAxes, fontsize=10, fontweight='bold')
     ax = fig.add_subplot(gs[3, :3])
-    order = ['S2', 'transitional PT', 'S3', 'endothelium outside tubules']
+    order = ['S2', 'Plvap+ capillary EC', 'S3', 'Plvap+ capillary EC, outside tubules']
     mm = mk.groupby('group')[MARKERS].mean().loc[order]
     im = ax.imshow(mm.to_numpy(), cmap='Greys', aspect='auto', vmin=0)
     ax.set(xticks=range(len(MARKERS)), yticks=range(len(order)))
