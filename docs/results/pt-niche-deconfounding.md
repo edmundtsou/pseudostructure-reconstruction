@@ -1,5 +1,8 @@
 # PT niche associations: tubule labels vs COAST position (handoff, 2026-12-14)
 
+**Follow-up.** The [five-split screen and injury residual analysis](pt-residual-geography.md)
+supersede the single-split estimates and screen commands below. This page preserves the original exploration.
+
 Status: exploratory, healthy mouse only, **not in the manuscript**. Proposed for Extended Data. Do not
 edit the manuscript or results drafts without the user's approval.
 
