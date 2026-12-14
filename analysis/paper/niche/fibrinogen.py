@@ -31,15 +31,6 @@ def decompose(d):
     return d.assign(observed=observed, positional=observed - remaining, remaining=remaining)
 
 
-def neighbors(d, quartile):
-    """For each top-quartile anchor, give equal weight to its two partner groups."""
-    high = quartile.to_numpy() == 4
-    matched = rs.matched_partners(d, high)
-    eligible = matched.loc[high[matched.index]]
-    return dict(n=len(d), high=high.sum(), matched_high=len(eligible),
-                near=eligible.near.mean(), far=eligible.far.mean())
-
-
 def load(data, root, out):
     import anndata as ad
 
@@ -63,28 +54,20 @@ def load(data, root, out):
 
 
 def analyze(frame, out):
-    profiles, trends, spatial, detection = [], [], [], []
+    profiles, trends = [], []
     for sample in INJURED:
         d = decompose(frame[frame['sample'] == sample])
         profiles.append(d)
         bins = pd.cut(d.pseudospace, np.linspace(0, 1, 11), include_lowest=True)
         g = d.groupby(bins, observed=True)
-        trend = g[['pseudospace'] + CHANNELS].mean().assign(n=g.size(), sample=sample)
-        trends.append(trend)
-        for column in ['remaining', 'Fibrinogen_resid']:
-            quartile = pd.qcut(d[column], 4, labels=False) + 1
-            spatial.append(dict(sample=sample, model=column, **neighbors(d, quartile)))
-            rates = d.detected.groupby(quartile.rename('quartile')).agg(['size', 'sum', 'mean'])
-            detection.append(rates.assign(sample=sample, model=column))
+        trends.append(g[['pseudospace'] + CHANNELS].mean().assign(n=g.size(), sample=sample))
     profiles = pd.concat(profiles)
     trends = pd.concat(trends).reset_index(drop=True)
-    spatial = pd.DataFrame(spatial)
-    detection = pd.concat(detection).reset_index()
     profiles.to_parquet(out / 'fibrinogen_profiles.parquet')
-    for name, table in [('positions', trends), ('neighbors', spatial), ('lrg1', detection)]:
-        table.to_csv(out / f'fibrinogen_{name}.csv', index=False)
-    return (profiles[profiles['sample'] == DISPLAY], trends,
-            spatial[spatial.model == 'remaining'], detection[detection.model == 'remaining'])
+    trends.to_csv(out / 'fibrinogen_positions.csv', index=False)
+    # Written by patch_program.py: correlation of each gene with the fibrinogen left after the axis.
+    genes = pd.read_csv(out / 'patch_genes.csv', index_col=0)
+    return profiles[profiles['sample'] == DISPLAY], trends, genes
 
 
 def tissue(fig, axes, d, rings):
@@ -117,12 +100,13 @@ def tissue(fig, axes, d, rings):
     return key
 
 
-def figure(out, rings, d, trends, spatial, detection):
+def figure(out, rings, d, trends, genes):
     maps.plot_style()
     fig = plt.figure(figsize=tuple(np.array([183, 188]) / 25.4))
     outer = fig.add_gridspec(2, 2, left=.093, right=.966, bottom=.078, top=.903, wspace=.37, hspace=3.05,
                              height_ratios=[.89, 1.11])
-    a, b, f, g = [fig.add_subplot(cell) for cell in outer]
+    a, b = fig.add_subplot(outer[0, 0]), fig.add_subplot(outer[0, 1])
+    f, g = fig.add_subplot(outer[1, 0]), fig.add_subplot(outer[1, 1])
     strip = fig.add_gridspec(1, 3, left=.018, right=.982, top=.651, bottom=.374, wspace=.126)
     axes = [fig.add_subplot(cell) for cell in strip]
     for x, y, letter, title in [
@@ -131,8 +115,8 @@ def figure(out, rings, d, trends, spatial, detection):
             (.024, .672, 'c', 'Observed fibrinogen RNA'),
             (.354, .672, 'd', 'Expected from position'),
             (.684, .672, 'e', 'Remaining variation'),
-            (.024, .297, 'f', 'High fibrinogen is more common nearby'),
-            (.528, .297, 'g', r'$\it{Lrg1}$ detection rises with fibrinogen')]:
+            (.024, .297, 'f', 'Higher where fibrinogen remains'),
+            (.528, .297, 'g', 'Lower where fibrinogen remains')]:
         fig.text(x, y, letter, weight='bold', fontsize=10)
         fig.text(x + .031, y, title, weight='bold', fontsize=8.1)
     for ax in [a, b]:
@@ -145,19 +129,16 @@ def figure(out, rings, d, trends, spatial, detection):
         style = dict(**STYLES[i], ms=4.5, mec='white', mew=.45, lw=1.25, label=f'Injured mouse {i + 1}')
         for ax, field in [(a, 'observed'), (b, 'remaining')]:
             ax.plot(curve.pseudospace, curve[field], **style)
-        row = spatial[spatial['sample'] == sample].iloc[0]
-        rates = detection[detection['sample'] == sample]
-        f.plot([0, 1], [100 * row.near, 100 * row.far], **style)
-        for x, value in enumerate([row.near, row.far]):
-            f.text(x + (1 if x else -1) * .075, 100 * value, f'{value:.1%}', va='center',
-                   ha='left' if x else 'right', color=style['color'], fontsize=7)
-        g.plot(rates.quartile + (i - .5) * .07, 100 * rates['mean'], **style)
-    f.set(xlim=(-.43, 1.43), ylim=(24, 41), yticks=[25, 30, 35, 40],
-          ylabel='Also in the top quartile (%)', xlabel='Distance from a top-quartile profile')
-    f.set_xticks([0, 1], ['Nearby (75–150 µm)', 'Farther (300–500 µm)'])
-    g.set(xlim=(.73, 4.27), ylim=(0, 60), yticks=[0, 15, 30, 45, 60],
-          ylabel=r'Profiles with $\it{Lrg1}$ RNA (%)', xlabel='Fibrinogen RNA after position adjustment')
-    g.set_xticks(range(1, 5), ['Lowest 25%', 'Q2', 'Q3', 'Highest 25%'])
+    for ax, sign in [(f, 1), (g, -1)]:
+        top = genes.min_abs.mul(sign).nlargest(12).index
+        for i, sample in enumerate(INJURED):
+            ax.plot(genes.loc[top, sample], np.arange(len(top)), ls='none', ms=4.5, mec='white', mew=.45,
+                    **STYLES[i])
+        ax.set_yticks(np.arange(len(top)), top, style='italic', fontsize=7)
+        ax.invert_yaxis()
+        ax.axvline(0, color='#91a4b1', lw=.6, zorder=0)
+        ax.set(xlim=(0, .55) if sign > 0 else (-.22, 0), xlabel='Correlation with remaining fibrinogen',
+               xticks=[0, .1, .2, .3, .4, .5] if sign > 0 else [-.2, -.1, 0])
     fig.legend(*a.get_legend_handles_labels(), loc='upper center', bbox_to_anchor=(.5, 1),
                ncol=2, frameon=False, handlelength=2.3, fontsize=7.4)
     key = tissue(fig, axes, d, rings)

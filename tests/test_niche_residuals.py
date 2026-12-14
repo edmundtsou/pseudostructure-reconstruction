@@ -63,23 +63,15 @@ def test_position_only_and_local_patch():
     np.testing.assert_allclose(fixed, contrast(patch, edges))
 
 
-def test_fibrinogen_subtraction_and_matched_high_neighbors():
+def test_fibrinogen_subtraction():
     import pandas as pd
     pytest.importorskip("matplotlib")
-    from analysis.paper.niche.fibrinogen import decompose, neighbors
+    from analysis.paper.niche.fibrinogen import decompose
 
     t = np.linspace(0, 1, 100)
     curve = decompose(pd.DataFrame(dict(pseudospace=t, Fibrinogen=t**2)))
     np.testing.assert_allclose(curve.remaining, 0, atol=1e-12)
     np.testing.assert_allclose(curve.positional, zscore(t**2))
-
-    # Only the first two high anchors have both partner types. The high
-    # profile 400 µm away belongs to another segment and cannot contribute.
-    d = pd.DataFrame(dict(u=[0, 100, 200, 400, 450, 1200], v=0, diameter=40,
-                          segment_class=['S1'] * 3 + ['S2', 'S1', 'S1'],
-                          pseudospace=.1, depth=350, lib=500))
-    result = neighbors(d, pd.Series([4, 4, 1, 4, 1, 4]))
-    assert result == dict(n=6, high=4, matched_high=2, near=.75, far=0)
 
 
 def test_distance_gap_and_tile_deletion():

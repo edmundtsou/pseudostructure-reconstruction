@@ -8,9 +8,39 @@ I would change “ischemic injury reshapes the PT as one step” to “the domin
 
 The analysis is exploratory. The earlier [injury exploration](../paper/fig6-story-draft.md) examined a broader acute-phase score including *Lrg1* and *C3*. Here the three fibrinogen chains alone define the score. *Lrg1* is a separate, previously examined readout. Neither the program nor the distance bands were prospectively selected. Two mice per group limit condition-level claims. All comparisons below give mouse 1 followed by mouse 2 within each condition.
 
-### Proposed supplementary figure
+### Proposed supplementary figure (simplified 2026-12-14)
 
-**Supplementary Fig. Sx | Fibrinogen RNA remains spatially patterned after accounting for proximal tubule position in injured kidneys.** **a,b**, Mean fibrinogen RNA (mean log-normalized expression of *Fga*, *Fgb* and *Fgg*) across ten equal intervals of COAST position, before and after subtracting the smooth positional trend fitted separately in each injured mouse. The two sections contain 3,385 and 5,104 PT cross-sections. **c–e**, The same tissue from mouse 2 shows the observed signal, the component predicted by position and their difference. Red in e marks profiles with more fibrinogen RNA than expected at that position. Maps use a common scale and 125 µm averaging for display only. Scale bar, 1 mm. **f**, Among profiles in the highest quarter of remaining fibrinogen RNA, the fraction of matched partners also in the highest quarter was greater nearby (75–150 µm) than farther away (300–500 µm). **g**, The fraction of profiles with detectable *Lrg1* increased from 15% in the lowest quarter to 49% and 48% in the highest quarter. Each line represents one injured mouse. All numerical analyses used unaveraged profiles.
+The user asked for the basic idea only: remove the axis and look at what is left, with no stability
+batteries in the supplement. The checks further down remain as background and are not for the figure.
+
+**Supplementary Fig. Sx | What remains of fibrinogen RNA after removing the proximal tubule axis in injured kidneys.** **a,b**, Mean fibrinogen RNA (mean log-normalized *Fga*, *Fgb* and *Fgg*) across ten intervals of COAST position before (a) and after (b) subtracting the smooth positional trend, fitted separately in each injured mouse (3,385 and 5,104 PT cross-sections). **c–e**, Observed signal, the part predicted by position and their difference in injured mouse 2. Common scale; 125 µm averaging for display only. Scale bar, 1 mm. **f,g**, Genes whose position-adjusted expression correlates most positively (f) or negatively (g) with position-adjusted fibrinogen RNA in both injured mice. Each marker is one mouse. All genes detected in ≥5% of PT profiles in both mice were ranked (9,334 genes).
+
+**What is left (f,g).** After removing position (plus segment, capsule depth, library size and shape),
+the remaining fibrinogen is not noise. It splits injured PT at the same position into two opposite programmes, and both mice
+give the same lists:
+- Higher with fibrinogen: secreted acute-phase and complement genes (*Lrg1*, *C3*, *Cfh*, *Serpina10*,
+  *Selenop*, *Spp1*, *Lcn2*, *Cebpd*, *Xbp1*) together with retained mature PT transport and metabolism genes
+  (*Slc13a1*, *Slc34a2*, *Slc22a6*, *Acox1*, *Pck1*, *Fbp1*).
+- Lower with fibrinogen: dedifferentiation genes (*Krt8*, *Krt20*, *Anxa3*, *Lgals3*, *S100a6*, *Cryab*,
+  *Plau*, *Itgb6*) and DNA-replication genes (*Rrm2*, *Uhrf1*, *Tk1*, *Pcna*, *Mcm* genes, *Mki67*, *Top2a*).
+- *Havcr1* does not separate them (−0.03/−0.04); it is high everywhere.
+- In the controls none of these genes track fibrinogen. Only the three chains correlate with each other.
+
+**Story.** COAST removes where a profile sits along the PT. What remains in injured tissue is a second
+axis: profiles at the same position either keep their differentiated transport programme and add
+acute-phase/complement secretion, or lose differentiation and enter S phase. Panel e shows that this
+axis forms patches in the tissue. Without removing position the two are confounded, because fibrinogen
+itself falls from early to late PT (a). Hypotheses this raises, not shown here:
+- The patches mark regional injury severity: milder regions stay differentiated and secrete, while
+  severely injured regions dedifferentiate and regenerate.
+- Fibrinogen-high profiles lay modestly closer to labelled fibroblasts (200 µm counts, r ≈ 0.11–0.16).
+  Exploratory; not in the figure.
+
+Tests that follow from this: H&E injury scoring of the same patches, and a later time point to see
+which patches recover. With two mice and one time point the claim stays descriptive. Literature
+novelty is unchecked; read the IRI single-cell atlases in full before claiming novelty.
+
+Source: `analysis/paper/niche/patch_program.py` → `patch_genes.csv`; then `fibrinogen.py`.
 
 **Reading the subtraction.** The smooth positional fit accounts for 32.6% and 23.6% of variation across profiles in these two sections. This is an in-sample estimate. Each observed and fitted value is centered on the same section mean. All three terms in c–e are divided by the original section standard deviation, averaged over the same centroid neighborhoods including the center profile, and displayed at ±1.15 s.d. The subtraction precedes color clipping. The flatter curves in b are expected from the fit. Panels f and g test whether the remaining variation has spatial and biological structure.
 
@@ -119,6 +149,7 @@ python analysis/paper/niche/screen_summary.py
 python analysis/paper/niche/core_counts.py
 python analysis/paper/niche/external_counts.py
 python analysis/paper/niche/residuals.py
+python analysis/paper/niche/patch_program.py
 python analysis/paper/niche/fibrinogen.py
 python analysis/paper/niche/cell_check.py
 python analysis/paper/niche/figure.py
@@ -126,7 +157,7 @@ python analysis/paper/niche/axis_maps.py
 python -m pytest tests/test_niche_residuals.py tests/test_niche_screen.py
 ```
 
-Outputs stay under `paper_figures/supplementary/niche/` in the selected results root. Use `fibrinogen.pdf` for the single supplementary figure. It can be rendered directly after `residuals.py`. Source values are in `fibrinogen_profiles.parquet`, `fibrinogen_positions.csv`, `fibrinogen_neighbors.csv` and `fibrinogen_lrg1.csv`. The latter two include the sensitivity model.
+Outputs stay under `paper_figures/supplementary/niche/` in the selected results root. Use `fibrinogen.pdf` for the single supplementary figure; render it after `residuals.py` and `patch_program.py`. Source values are in `fibrinogen_profiles.parquet`, `fibrinogen_positions.csv` and `patch_genes.csv`.
 
 The earlier illustrations are `axis_maps_2` and `axis_utility_2`. The suffix `_1` selects the other sections and `_individual` on the maps shows unaveraged profiles at ±1.8 original standard deviations. Source values are in `axis_maps.parquet`, `axis_variance_remaining.csv`, `axis_peak_heldout.csv` and `screen_counts.csv`.
 
