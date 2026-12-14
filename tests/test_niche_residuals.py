@@ -6,6 +6,45 @@ pytest.importorskip("patsy")
 from analysis.paper.niche.residuals import contrast, drop_tiles, pairs, residual, shuffled, zscore
 
 
+def test_maps_preserve_scale_and_use_the_same_neighborhood_across_columns():
+    import pandas as pd
+    pytest.importorskip("matplotlib")
+    from analysis.paper.niche.axis_maps import compare, local_average
+
+    t = np.linspace(0, 1, 60)
+    d = pd.DataFrame(dict(pseudospace=t, segment_class=np.repeat(['S1', 'S2', 'S3'], 20)))
+    y = t ** 2
+    r = compare(d, y)
+    np.testing.assert_allclose(r.Before, zscore(y))
+    means = pd.Series(y).groupby(d.segment_class).transform('mean')
+    np.testing.assert_allclose(r.Segments, (y - means) / y.std())
+    np.testing.assert_allclose(r.COAST, 0, atol=1e-12)
+    nearby = local_average([[0, 0], [125, 0], [251, 0]], r.iloc[:3])
+    mean = r.iloc[:2].mean()
+    np.testing.assert_allclose(nearby, np.vstack([mean, mean, r.iloc[2]]))
+
+
+def test_peak_check_aligns_the_selected_gene_half_and_scores_spatial_holdouts(tmp_path):
+    import pandas as pd
+    pytest.importorskip("pyarrow")
+    pytest.importorskip("matplotlib")
+    from analysis.paper.niche.axis_maps import check_peak
+
+    reruns = tmp_path / 'paper_figures/fig3/robustness/aki/reruns'
+    reruns.mkdir(parents=True)
+    t = np.linspace(0, 1, 200)
+    profiles = pd.DataFrame(dict(target='Pigr', sample='control', expression=t**2, segment_class='S1',
+                                 u=np.arange(len(t)) % 25 * 500, v=0))
+    splits = pd.DataFrame(dict(gene='Pigr', seed=range(5), axis=list('ABAAB')))
+    splits.to_parquet(tmp_path / 'screen_splits.parquet')
+    for s in splits.itertuples():
+        pd.DataFrame({'t': t}).iloc[::-1].to_parquet(reruns / f'gene_half_s{s.seed}_{s.axis}.parquet')
+    result = check_peak(profiles, tmp_path, tmp_path)
+    assert result.axis.tolist() == list('ABAAB')
+    np.testing.assert_allclose(result.coast_r2, 1)
+    np.testing.assert_allclose(result.segment_r2, 0)
+
+
 def test_position_only_and_local_patch():
     rng = np.random.default_rng(71)
     xy = rng.uniform(0, 3000, size=(1500, 2))
