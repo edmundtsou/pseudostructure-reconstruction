@@ -8,37 +8,68 @@ I would change “ischemic injury reshapes the PT as one step” to “the domin
 
 The analysis is exploratory. The earlier [injury exploration](../paper/fig6-story-draft.md) examined a broader acute-phase score including *Lrg1* and *C3*. Here the three fibrinogen chains alone define the score. *Lrg1* is a separate, previously examined readout. Neither the program nor the distance bands were prospectively selected. Two mice per group limit condition-level claims. All comparisons below give mouse 1 followed by mouse 2 within each condition.
 
-### Proposed supplementary figure (simplified 2026-12-14)
+### Proposed supplementary figure (before and after, 2026-12-14)
 
-The user asked for the basic idea only: remove the axis and look at what is left, with no stability
-batteries in the supplement. The checks further down remain as background and are not for the figure.
+The user asked for the basic idea only: a clear before and after of removing the axis, and what that
+uncovers. Skip section differences, tiles and held-out tests in the supplement. The checks further down
+remain as background.
 
-**Supplementary Fig. Sx | What remains of fibrinogen RNA after removing the proximal tubule axis in injured kidneys.** **a,b**, Mean fibrinogen RNA (mean log-normalized *Fga*, *Fgb* and *Fgg*) across ten intervals of COAST position before (a) and after (b) subtracting the smooth positional trend, fitted separately in each injured mouse (3,385 and 5,104 PT cross-sections). **c–e**, Observed signal, the part predicted by position and their difference in injured mouse 2. Common scale; 125 µm averaging for display only. Scale bar, 1 mm. **f,g**, Genes whose position-adjusted expression correlates most positively (f) or negatively (g) with position-adjusted fibrinogen RNA in both injured mice. Each marker is one mouse. All genes detected in ≥5% of PT profiles in both mice were ranked (9,334 genes).
+**Supplementary Fig. Sx | Removing proximal tubule position separates two injury responses that position had hidden.** **a,b**, Mean fibrinogen RNA (mean log-normalized *Fga*, *Fgb* and *Fgg*) across ten intervals of COAST position before (a) and after (b) subtracting the smooth positional trend, in each injured mouse (3,385 and 5,104 PT cross-sections). **c–e**, Observed signal, the part expected from position and what remains, in injured mouse 2. Common scale; 125 µm averaging for display only. Scale bar, 1 mm. **f**, Correlation of each gene with fibrinogen across PT profiles before (x) and after (y) removing position from both, averaged over the two injured mice (9,334 genes detected in ≥5% of profiles). Grey: |r| > 0.25 before and < 0.06 after. Red: appear or flip after removal. Dark: |r| ≥ 0.1 with the same sign throughout. **g**, Selected genes from each group. Open circle, before; filled circle, after.
 
-**What is left (f,g).** After removing position (plus segment, capsule depth, library size and shape),
-the remaining fibrinogen is not noise. It splits injured PT at the same position into two opposite programmes, and both mice
-give the same lists:
-- Higher with fibrinogen: secreted acute-phase and complement genes (*Lrg1*, *C3*, *Cfh*, *Serpina10*,
-  *Selenop*, *Spp1*, *Lcn2*, *Cebpd*, *Xbp1*) together with retained mature PT transport and metabolism genes
-  (*Slc13a1*, *Slc34a2*, *Slc22a6*, *Acox1*, *Pck1*, *Fbp1*).
-- Lower with fibrinogen: dedifferentiation genes (*Krt8*, *Krt20*, *Anxa3*, *Lgals3*, *S100a6*, *Cryab*,
-  *Plau*, *Itgb6*) and DNA-replication genes (*Rrm2*, *Uhrf1*, *Tk1*, *Pcna*, *Mcm* genes, *Mki67*, *Top2a*).
-- *Havcr1* does not separate them (−0.03/−0.04); it is high everywhere.
-- In the controls none of these genes track fibrinogen. Only the three chains correlate with each other.
+**Before removing the axis.** Fibrinogen looks like an S1 gene. Its partners are early-PT identity genes
+(*Slc5a2*, *Slc34a1*, *Miox*, *Gatm*; r ≈ 0.3), and it looks opposed to KIM-1 (*Havcr1*, r = −0.29)
+and to dedifferentiation and cycling genes (*Krt8* −0.44, *Rrm2* −0.36, *Mki67* −0.22). The obvious reading is
+"fibrinogen marks early PT, which is less injured than late PT". That reading is entirely positional:
+fibrinogen falls along the PT (a) while KIM-1, *Krt8* and cycling rise (position r = +0.69, +0.54, +0.25).
 
-**Story.** COAST removes where a profile sits along the PT. What remains in injured tissue is a second
-axis: profiles at the same position either keep their differentiated transport programme and add
-acute-phase/complement secretion, or lose differentiation and enter S phase. Panel e shows that this
-axis forms patches in the tissue. Without removing position the two are confounded, because fibrinogen
-itself falls from early to late PT (a). Hypotheses this raises, not shown here:
-- The patches mark regional injury severity: milder regions stay differentiated and secrete, while
-  severely injured regions dedifferentiate and regenerate.
-- Fibrinogen-high profiles lay modestly closer to labelled fibroblasts (200 µm counts, r ≈ 0.11–0.16).
-  Exploratory; not in the figure.
+**After removing the axis.**
+- **Explained by position (28 genes).** All the S1 identity genes and KIM-1 drop to r ≈ 0. At a given
+  position, fibrinogen-high profiles are not less injured by KIM-1.
+- **Uncovered (14 genes).** Inflammatory genes that were invisible before (r ≈ 0) now track fibrinogen:
+  - the neutrophil chemokine *Cxcl1*, plus *Cxcl14*;
+  - *Lcn2*;
+  - the oncostatin M receptor *Osmr*;
+  - the acute-phase transcription factor *Cebpd*;
+  - *Serpina10*.
 
-Tests that follow from this: H&E injury scoring of the same patches, and a later time point to see
-which patches recover. With two mice and one time point the claim stays descriptive. Literature
-novelty is unchecked; read the IRI single-cell atlases in full before claiming novelty.
+  These genes sit later along the PT than fibrinogen (position r +0.1 to +0.25), so the gradient
+  cancelled their association. *Col1a1/2* also appear; they likely come from adjacent stroma and should
+  not be interpreted as epithelial.
+- **Kept (125 genes).** *Lrg1* and *C3* stay with fibrinogen. *Krt8*, *Krt20*, *Anxa3*, *Lgals3* and
+  S-phase genes (*Rrm2*, *Pcna*, *Mcm*, *Mki67*) stay opposed, at about half their original strength.
+
+**Biological story.** Position hides a choice that injured PT cells make. Read naively, fibrinogen is an
+early-PT marker of milder injury. Once position is removed, injured PT at the same point along the nephron,
+with the same KIM-1 level, splits two ways:
+- **Inflammatory and secretory:** fibrinogen, *Lrg1*, *C3*, *Cebpd*, *Osmr*, *Cxcl1*, *Lcn2*. Mature
+  transporters are kept (*Slc13a1*, *Slc34a2*).
+- **Regenerative:** dedifferentiation (*Krt8*, *Krt20*, *Anxa3*) and DNA replication (*Rrm2*, *Pcna*,
+  *Mki67*).
+
+Panel e shows the two occupying different patches of tissue.
+
+**Why this matters.**
+- KIM-1, the standard injury marker, cannot tell these states apart, and segment labels or a naive
+  correlation would misattribute the split to S1 versus S3.
+- Fibrinogen chains, *Lrg1*, *Cebpd* and *Osmr* are classic members of the IL-6/OSM–STAT3/C/EBP
+  acute-phase programme, and *Cxcl1* recruits neutrophils. So the inflammatory patches are candidate
+  signalling hubs of the injured cortex. The regenerative patches are where the epithelium is
+  rebuilding.
+- If the two states lead to different outcomes (resolution vs persistent inflammation or fibrosis),
+  the patch maps give a way to sample them at matched nephron position.
+
+Next experiments, not done:
+- Score the same patches on H&E for injury severity.
+- Use a later time point to see which patches recover.
+- Use protein or RNA imaging for fibrinogen with Ki-67 or KRT8 to confirm the split within cells.
+
+**Caveats.**
+- Two mice and one time point, so this is descriptive.
+- Profiles are tubule cross-sections, so some signal (collagens, possibly *Lrg1*) may come from
+  neighbouring cells.
+- Literature novelty is unchecked. Read the IRI single-cell atlases in full before claiming that the
+  split itself is new. The likely new part is that it is hidden by position and is spatially segregated
+  at matched position.
 
 Source: `analysis/paper/niche/patch_program.py` → `patch_genes.csv`; then `fibrinogen.py`.
 

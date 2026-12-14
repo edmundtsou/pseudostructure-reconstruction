@@ -18,6 +18,19 @@ INJURED = ['IR2A2', 'IR2A4']
 DISPLAY = INJURED[1]
 CHANNELS = ['observed', 'positional', 'remaining']
 STYLES = [dict(color='#026f73', marker='o'), dict(color='#814783', marker='^')]
+# Gene groups by how their correlation with fibrinogen changes once position is removed.
+GROUPS = {'Explained by position': '#8c96a0', 'Uncovered': '#c0392b', 'Kept': '#1f3a52'}
+SHOWN = {'Explained by position': ['Slc5a2', 'Slc34a1', 'Miox', 'Havcr1'],
+         'Uncovered': ['Cxcl1', 'Lcn2', 'Osmr', 'Cebpd', 'Serpina10'],
+         'Kept': ['Lrg1', 'C3', 'Krt8', 'Rrm2', 'Mki67']}
+
+
+def group(genes):
+    b, a = genes.before, genes.after
+    return pd.Series(np.select(
+        [(b.abs() > .25) & (a.abs() < .06),
+         ((a >= .12) & (b < .1)) | ((a <= -.08) & (b > -.05)),
+         (a.abs() >= .1) & (b * a > 0)], list(GROUPS), ''), index=genes.index)
 
 
 def decompose(d):
@@ -115,8 +128,8 @@ def figure(out, rings, d, trends, genes):
             (.024, .672, 'c', 'Observed fibrinogen RNA'),
             (.354, .672, 'd', 'Expected from position'),
             (.684, .672, 'e', 'Remaining variation'),
-            (.024, .297, 'f', 'Higher where fibrinogen remains'),
-            (.528, .297, 'g', 'Lower where fibrinogen remains')]:
+            (.024, .297, 'f', 'Genes moving with fibrinogen'),
+            (.528, .297, 'g', 'Before and after removing position')]:
         fig.text(x, y, letter, weight='bold', fontsize=10)
         fig.text(x + .031, y, title, weight='bold', fontsize=8.1)
     for ax in [a, b]:
@@ -129,16 +142,34 @@ def figure(out, rings, d, trends, genes):
         style = dict(**STYLES[i], ms=4.5, mec='white', mew=.45, lw=1.25, label=f'Injured mouse {i + 1}')
         for ax, field in [(a, 'observed'), (b, 'remaining')]:
             ax.plot(curve.pseudospace, curve[field], **style)
-    for ax, sign in [(f, 1), (g, -1)]:
-        top = genes.min_abs.mul(sign).nlargest(12).index
-        for i, sample in enumerate(INJURED):
-            ax.plot(genes.loc[top, sample], np.arange(len(top)), ls='none', ms=4.5, mec='white', mew=.45,
-                    **STYLES[i])
-        ax.set_yticks(np.arange(len(top)), top, style='italic', fontsize=7)
-        ax.invert_yaxis()
-        ax.axvline(0, color='#91a4b1', lw=.6, zorder=0)
-        ax.set(xlim=(0, .55) if sign > 0 else (-.22, 0), xlabel='Correlation with remaining fibrinogen',
-               xticks=[0, .1, .2, .3, .4, .5] if sign > 0 else [-.2, -.1, 0])
+    kind = group(genes)
+    f.scatter(genes.before, genes.after, s=2.5, color='#dde3e8', lw=0, rasterized=True)
+    for name, color in GROUPS.items():
+        sub = genes[kind == name]
+        f.scatter(sub.before, sub.after, s=5, color=color, lw=0, label=name, rasterized=True)
+    lim = (-.5, .6)
+    f.plot(lim, lim, color='#91a4b1', ls='--', lw=.6, zorder=0)
+    f.axhline(0, color='#91a4b1', lw=.5, zorder=0)
+    f.axvline(0, color='#91a4b1', lw=.5, zorder=0)
+    f.set(xlim=lim, ylim=lim, xlabel='Correlation before removing position',
+          ylabel='Correlation after removing position')
+    f.legend(loc='upper left', frameon=False, fontsize=6.8, handletextpad=.2, markerscale=2.2)
+    y = 0
+    ticks, labels = [], []
+    for name, members in SHOWN.items():
+        for gene in members:
+            g.annotate('', (genes.after[gene], y), (genes.before[gene], y),
+                       arrowprops=dict(arrowstyle='->', color=GROUPS[name], lw=1.1, shrinkA=2, shrinkB=1))
+            g.plot(genes.before[gene], y, 'o', mfc='white', mec=GROUPS[name], ms=4.5, mew=1)
+            g.plot(genes.after[gene], y, 'o', color=GROUPS[name], ms=4.5)
+            ticks.append(y)
+            labels.append(gene)
+            y += 1
+        y += .6
+    g.set_yticks(ticks, labels, style='italic', fontsize=7)
+    g.invert_yaxis()
+    g.axvline(0, color='#91a4b1', lw=.6, zorder=0)
+    g.set(xlim=(-.5, .5), xticks=[-.4, -.2, 0, .2, .4], xlabel='Correlation with fibrinogen')
     fig.legend(*a.get_legend_handles_labels(), loc='upper center', bbox_to_anchor=(.5, 1),
                ncol=2, frameon=False, handlelength=2.3, fontsize=7.4)
     key = tissue(fig, axes, d, rings)

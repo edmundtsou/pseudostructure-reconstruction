@@ -103,3 +103,22 @@ def test_screen_requires_sign_retention_and_filters_both_mice():
     filtered = counts.query("scope == 'pair'").set_index('max_ratio').loc[2.]
     assert (filtered.baseline, filtered.coast, filtered.shuffled) == (2, 1, 2)
     assert set(examples.gene) == {'stable', 'reversed'}
+
+
+def test_position_shared_gene_vanishes_and_hidden_gene_appears():
+    from analysis.paper.niche.fibrinogen import group
+    import pandas as pd
+    patsy = pytest.importorskip("patsy")
+    t = np.random.default_rng(3).uniform(0, 1, 2000)
+    local = np.random.default_rng(4).normal(0, .3, len(t))
+    fib = 1 - t + local
+    shared = 1 - t + np.random.default_rng(5).normal(0, .3, len(t))  # early-PT gene, nothing else
+    hidden = 2 * t + local  # late-PT gene that also follows the local signal
+    x = np.asarray(patsy.dmatrix('bs(t, df=8)', {'t': t}))
+    y = np.c_[shared, hidden]
+    before = zscore(fib) @ zscore(y) / len(t)
+    after = zscore(residual(fib, x)) @ zscore(residual(y, x)) / len(t)
+    assert before[0] > .4 and abs(after[0]) < .06
+    assert before[1] < .05 and after[1] > .5
+    kinds = group(pd.DataFrame(dict(before=before, after=after), index=['shared', 'hidden']))
+    assert kinds.tolist() == ['Explained by position', 'Uncovered']
