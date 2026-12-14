@@ -188,11 +188,10 @@ def abundance_check(d, x, target):
                          'delta': [contrast(v, edges) for v in z.T]})
 
 
-def matched(d, z, x):
+def matched_partners(d, values):
     """Compare the same anchor's close and distant partners within covariate tolerances."""
     xy = d[['u', 'v']].to_numpy()
     edges = pairs(xy, d.diameter.to_numpy())
-    fib = z.Fibrinogen.to_numpy()
     rows = []
     for key, (i, j) in edges.items():
         same = d.segment_class.to_numpy()[i] == d.segment_class.to_numpy()[j]
@@ -203,8 +202,13 @@ def matched(d, z, x):
             same &= np.abs(a[i] - a[j]) <= tol
         i, j = i[same], j[same]
         a, b = np.r_[i, j], np.r_[j, i]
-        rows.append(pd.Series(fib[b], index=a).groupby(level=0).mean().rename(key))
-    anchors = pd.concat(rows, axis=1).dropna()
+        rows.append(pd.Series(values[b], index=a).groupby(level=0).mean().rename(key))
+    return pd.concat(rows, axis=1).dropna()
+
+
+def matched(d, z, x):
+    fib = z.Fibrinogen.to_numpy()
+    anchors = matched_partners(d, fib)
     effects = fib[anchors.index] * (anchors.near - anchors.far)
     result = dict(n_matched=len(anchors), matched_delta=effects.mean())
     # Separate RNA readouts, scored without the fibrinogen chains. Report differences in percentage points.

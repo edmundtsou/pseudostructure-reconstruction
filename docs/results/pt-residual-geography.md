@@ -2,13 +2,23 @@
 
 ## Recommendation for the paper
 
-Lead the supplement with the before-and-after maps and keep the technical checks as supporting material. The mean injury response changes sharply at S2–S3. Even at similar positions, injured proximal tubule (PT) profiles differ in a way that maps back onto the tissue. Nearby profiles tend to share higher or lower fibrinogen RNA than expected, and *Lrg1* follows that pattern. This gives the spatial assay a role beyond estimating a one-dimensional gradient.
+Use the single fibrinogen figure below for the supplement. The mean injury response changes sharply at S2–S3. Even at similar positions, injured proximal tubule (PT) profiles differ in a way that maps back onto the tissue. Nearby profiles tend to share higher or lower fibrinogen RNA than expected, and *Lrg1* follows that pattern. This gives the spatial assay a role beyond estimating a one-dimensional gradient.
 
 I would change “ischemic injury reshapes the PT as one step” to “the dominant **mean positional** response to ischemia changes at the S2–S3 transition.” Keep the two observations separate. Segment labels and technical covariates alone leave a similar fibrinogen signal. The value of continuous position here is the ability to ask whether a pattern survives finer anatomical adjustment. The data do not establish that COAST uniquely discovers it.
 
 The analysis is exploratory. The earlier [injury exploration](../paper/fig6-story-draft.md) examined a broader acute-phase score including *Lrg1* and *C3*. Here the three fibrinogen chains alone define the score. *Lrg1* is a separate, previously examined readout. Neither the program nor the distance bands were prospectively selected. Two mice per group limit condition-level claims. All comparisons below give mouse 1 followed by mouse 2 within each condition.
 
-### Supplementary figure legends
+### Proposed supplementary figure
+
+**Supplementary Fig. Sx | Fibrinogen RNA remains spatially patterned after accounting for proximal tubule position in injured kidneys.** **a,b**, Mean fibrinogen RNA (mean log-normalized expression of *Fga*, *Fgb* and *Fgg*) across ten equal intervals of COAST position, before and after subtracting the smooth positional trend fitted separately in each injured mouse. The two sections contain 3,385 and 5,104 PT cross-sections. **c–e**, The same tissue from mouse 2 shows the observed signal, the component predicted by position and their difference. Red in e marks profiles with more fibrinogen RNA than expected at that position. Maps use a common scale and 125 µm averaging for display only. Scale bar, 1 mm. **f**, Among profiles in the highest quarter of remaining fibrinogen RNA, the fraction of matched partners also in the highest quarter was greater nearby (75–150 µm) than farther away (300–500 µm). **g**, The fraction of profiles with detectable *Lrg1* increased from 15% in the lowest quarter to 49% and 48% in the highest quarter. Each line represents one injured mouse. All numerical analyses used unaveraged profiles.
+
+**Reading the subtraction.** The smooth positional fit accounts for 32.6% and 23.6% of variation across profiles in these two sections. This is an in-sample estimate. Each observed and fitted value is centered on the same section mean. All three terms in c–e are divided by the original section standard deviation, averaged over the same centroid neighborhoods including the center profile, and displayed at ±1.15 s.d. The subtraction precedes color clipping. The flatter curves in b are expected from the fit. Panels f and g test whether the remaining variation has spatial and biological structure.
+
+**Counting neighbors.** We used the same section-specific quartiles for f and g. Of 846 and 1,276 upper-quartile profiles, 355 and 575 had matched partners in both distance bands. Partners had the same segment, position within 0.05, capsule depth within 150 µm and library size within twofold, with the diameter exclusion described below. We computed each anchor's fraction of upper-quartile partners in each band, then averaged over the same anchors. The near and far fractions were 37.1% versus 30.4% and 34.2% versus 28.6%. The top-quarter comparison is an exploratory way to illustrate the earlier continuous distance contrast. Profiles can share partners.
+
+**Sensitivity.** The new figure isolates continuous position. With the full adjustment for segment, capsule depth, sequencing depth and geometry, the corresponding proportions were 33.0% versus 29.8% and 31.6% versus 28.1% (371 and 625 eligible anchors). Using those fully adjusted fibrinogen quartiles, observed *Lrg1* detection rose from 18% to 44% and from 18% to 42%. These are observed detection rates. The adjusted percentage-point contrasts in the Results paragraph below also control for covariates in the detection outcome. RNA coexpression alone cannot identify a mechanism or show that injury caused clustering.
+
+### Earlier method illustrations for reference
 
 **Supplementary Fig. Sx | What remains after removing the proximal tubule expression gradient?** Each row shows the same PT cross-sections in all three columns. From left to right, colors show log-normalized RNA abundance relative to the section-wide PT mean, the assigned S1, S2 or S3 mean, or the smooth mean at the inferred COAST position. The latter two fits start from the same observations. **a**, Segment means capture much of the broad *Slc5a2* gradient. **b**, The *Pigr* band persists after segment adjustment and weakens after continuous adjustment. **c**, Patches of higher and lower fibrinogen RNA (mean of *Fga*, *Fgb* and *Fgg*) remain visible in injured tissue. Panels a and b show control 2 (2,757 profiles) and c shows injured mouse 2 (5,104 profiles). Red and blue denote positive and negative deviations on a fixed scale within each row (±1.15 original standard deviations). For display only, we averaged deviations over profiles within 125 µm of each centroid, including the profile itself. Scale bar, 1 mm.
 
@@ -109,12 +119,15 @@ python analysis/paper/niche/screen_summary.py
 python analysis/paper/niche/core_counts.py
 python analysis/paper/niche/external_counts.py
 python analysis/paper/niche/residuals.py
+python analysis/paper/niche/fibrinogen.py
 python analysis/paper/niche/cell_check.py
 python analysis/paper/niche/figure.py
 python analysis/paper/niche/axis_maps.py
 python -m pytest tests/test_niche_residuals.py tests/test_niche_screen.py
 ```
 
-Outputs stay under `paper_figures/supplementary/niche/` in the selected results root. For the supplement use `axis_maps_2` and `axis_utility_2`. The suffix `_1` selects the other sections and `_individual` on the maps shows unaveraged profiles at ±1.8 original standard deviations. Source values are in `axis_maps.parquet`, `axis_variance_remaining.csv`, `axis_peak_heldout.csv` and `screen_counts.csv`.
+Outputs stay under `paper_figures/supplementary/niche/` in the selected results root. Use `fibrinogen.pdf` for the single supplementary figure. It can be rendered directly after `residuals.py`. Source values are in `fibrinogen_profiles.parquet`, `fibrinogen_positions.csv`, `fibrinogen_neighbors.csv` and `fibrinogen_lrg1.csv`. The latter two include the sensitivity model.
+
+The earlier illustrations are `axis_maps_2` and `axis_utility_2`. The suffix `_1` selects the other sections and `_individual` on the maps shows unaveraged profiles at ±1.8 original standard deviations. Source values are in `axis_maps.parquet`, `axis_variance_remaining.csv`, `axis_peak_heldout.csv` and `screen_counts.csv`.
 
 For the sensitivity figure (`pt_residuals`), panels a–c use `profiles.parquet`, d uses `mouse.csv` and `matched.csv`, e uses `external.csv`, and f uses `matched.csv`. Other checks use `thinning.csv`, `cell_check.csv`, `lineage_rates.csv`, `composition.csv` and `screen_pairs.csv`. The complete healthy screen is `screen_splits.parquet`. The previous single-split screen is preserved separately. These private outputs stay outside Git.

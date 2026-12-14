@@ -61,26 +61,33 @@ def check_peak(frame, root, out):
     return pd.DataFrame(records)
 
 
+def registered_polygons(data, qc, sample, d):
+    """Read v4fix polygons in profile order and verify registration in micrometres."""
+    import shapely
+
+    obs = qc.obs.loc[d.index]
+    scale = np.sqrt(obs.area_um2 / obs.polygon_area_px).to_numpy()
+    features = json.loads((data / 'segmentations/v4fix' / f'{sample}_v4fix.geojson').read_text())['features']
+    geom = [shapely.geometry.shape(features[i]['geometry']) for i in obs.feature_index.astype(int)]
+    if any(g.geom_type != 'Polygon' or len(g.interiors) for g in geom):
+        raise ValueError('Map rendering expects simple v4fix polygons')
+    xy = d[['u', 'v']].to_numpy()
+    centers = np.array([[g.centroid.x, g.centroid.y] for g in geom]) * scale[:, None]
+    if not np.allclose(centers, xy, atol=1e-4, rtol=0):
+        raise ValueError('Recheck registration of COAST profiles and current v4fix polygons')
+    return [np.asarray(g.exterior.coords) * k for g, k in zip(geom, scale)]
+
+
 def collect(data, root, out):
     import anndata as ad
-    import shapely
 
     profiles = pd.read_parquet(out / 'profiles.parquet')
     qc = ad.read_h5ad(root / 'coast_runs/aki/02_qc/units_qc.h5ad', backed='r')
     genes = ['Slc5a2', 'Pigr']
     result, polygons = [], {}
     for sample, d in profiles.groupby('sample', observed=True):
-        obs = qc.obs.loc[d.index]
-        scale = np.sqrt(obs.area_um2 / obs.polygon_area_px).to_numpy()
-        features = json.loads((data / 'segmentations/v4fix' / f'{sample}_v4fix.geojson').read_text())['features']
-        geom = [shapely.geometry.shape(features[i]['geometry']) for i in obs.feature_index.astype(int)]
-        if any(g.geom_type != 'Polygon' or len(g.interiors) for g in geom):
-            raise ValueError('Map rendering expects simple v4fix polygons')
+        polygons[sample] = registered_polygons(data, qc, sample, d)
         xy = d[['u', 'v']].to_numpy()
-        centers = np.array([[g.centroid.x, g.centroid.y] for g in geom]) * scale[:, None]
-        if not np.allclose(centers, xy, atol=1e-4, rtol=0):
-            raise ValueError('Recheck registration of COAST profiles and current v4fix polygons')
-        polygons[sample] = [np.asarray(g.exterior.coords) * k for g, k in zip(geom, scale)]
         if sample.startswith('Ctrl'):
             x = qc.layers['counts'][qc.obs_names.get_indexer(d.index)]
             values = np.log1p(x[:, [qc.var_names.get_loc(g) for g in genes]].toarray()
@@ -190,13 +197,17 @@ def utility(frame, mouse, out):
     export(fig, out / f'axis_utility_{mouse}')
 
 
-def main():
-    from _roots import _a, OUT, RES
-    out = Path(OUT)
+def plot_style():
     plt.rcParams.update({'font.family': 'sans-serif', 'font.sans-serif': ['DejaVu Sans'], 'font.size': 7,
                          'pdf.fonttype': 42, 'svg.fonttype': 'none', 'text.color': INK, 'axes.labelcolor': INK,
                          'axes.spines.top': False, 'axes.spines.right': False, 'axes.linewidth': .6,
                          'axes.edgecolor': INK, 'ytick.color': INK, 'xtick.color': INK, 'mathtext.fontset': 'dejavusans'})
+
+
+def main():
+    from _roots import _a, OUT, RES
+    out = Path(OUT)
+    plot_style()
     frame, polygons = collect(Path(_a.data_root), Path(RES), out)
     frame.to_parquet(out / 'axis_maps.parquet')
     check_peak(frame, Path(RES), out).to_csv(out / 'axis_peak_heldout.csv', index=False)
