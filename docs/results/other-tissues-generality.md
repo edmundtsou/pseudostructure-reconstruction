@@ -1,0 +1,84 @@
+# COAST beyond kidney: testis, intestine, liver (2026-12-17)
+
+Goal: show the method generalises past the nephron while kidney stays the main contribution. All three tests use public
+data, keep tissue x/y out of the reconstruction, and score the coordinate against a truth COAST never sees. Scripts:
+`analysis/other_tissues/<organ>/`; each runs inside that organ's data folder (kept outside the repo). Exploratory; no
+protocol was frozen beforehand, so treat the numbers as a pilot.
+
+## Verdict
+
+| Tissue | Units | Truth | COAST | Simple baseline | Status |
+|---|---|---|---|---|---|
+| Testis (mouse, seqFISH+) | Sertoli cells summed per tubule, 324 tubules, 2 mice | published stage angle; germ-cell stage class | Spearman 0.96 (0.995 / 0.997 within mouse); 0.92 vs germ stage | shuffled angle ≤ 0.19 | **works; paper-ready** |
+| Small intestine (mouse ileum, Visium HD) | 32 µm epithelial tiles, 13k | geodesic distance from crypt base | 0.84 crypt→villus (per gut stretch 0.81–0.88) | PC1 0.86 | works, no better than PC1 |
+| — villus enterocytes only | 6.8k tiles | same | 0.03 pooled; 0.31 median per stretch | PC1 0.50 | **fails** |
+| Liver (human C107, Visium HD) | 24–64 µm hepatocyte tiles | portal↔central distance ratio from bile ducts and H&E lumens | 0.01–0.47 depending on tile size and features | PC1 up to 0.60; 8-marker score 0.59 | **fails** |
+
+## Testis
+
+Data: Chakravorty et al. 2026 Cell, figshare 10.6084/m9.figshare.27275226 (`SertoliGroupedByTubule_*_Raw.h5ad`;
+hand-drawn tubule masks; `AngleFromOrder` = scPrisma angle). This is the closest analogue to our kidney input: one cell
+type, one profile per cross-section, two mice. Pipeline: `filter_units` → `normalize` → `integrate(batch_key=mouse)` →
+`pseudostructure`, defaults, no marker genes.
+
+- An open curve through a cycle cuts it once. Scored as Spearman against the angle at the best cut (1° grid, both
+  directions). The cut falls at 184° (stage VIII) in both mice.
+- Truth independent of scPrisma and of Sertoli expression (`germ_stage.py`): each tubule's stage class from its own germ
+  cells (round-spermatid step present → I–III / IV–VI / VII–VIII; none → IX–X or XI–XII by elongating step). It agrees
+  with the published angle band by band. COAST vs germ stage: 0.92.
+- Mice align on the joint axis: median coordinate per 30° bin differs by ≤ 0.03 between mice.
+- **Specimen-dependent coverage (the kidney identification argument, reproduced):** delete a 120° arc of stages from one
+  mouse. In the joint fit its remaining tubules stay put (median |error| 0.024–0.035 against the full-coverage
+  coordinate); fitted alone they shift by 0.10–0.26. With half the cycle deleted (60–240°) the gap narrows: 0.042 joint
+  vs 0.065 alone. Rank order survives either way (alone 0.93–0.99), so the gain is
+  placement, not ordering.
+- Busulfan (germ-cell depleted): 0.83–0.90 against the angle the authors computed within busulfan; 0.48 / 0.82 when
+  fitted jointly with untreated. The authors report blurred phases in busulfan, so this truth is weaker; not a claim.
+- Panel draft: `out/ext_testis.png` in the data folder (coordinate vs angle per mouse coloured by germ stage;
+  joint vs alone error for four deleted arcs).
+
+## Intestine
+
+Data: 10x Genomics public Visium HD mouse small intestine (Swiss roll, FFPE), 8 µm bins. Compartments by marker panels
+(`prep_bins.py`; identity genes only). Truth: Dijkstra distance on the 8 µm grid from crypt bins within 40 µm of muscle,
+through non-muscle tissue only, so a villus tip touching the next band's muscle cannot shortcut (`tiles_truth.py`).
+Units: 32 µm tiles of epithelial bins (≥ 6 bins).
+
+- Crypt→villus (all epithelium): 0.84, equal to PC1 (0.86). Splitting the roll into stretches (Harmony batches or
+  separate fits) changes nothing.
+- Villus enterocytes alone: the curve follows the gut's proximal-distal axis instead (coordinate vs roll radius 0.52;
+  *Lct* +0.41, *Slc10a2* −0.55), and runs tip → base → tip (median truth by coordinate decile 68 → 34 → 119 µm):
+  villus bases are shared, tips differ by region (SMURF reports the same), so the cloud is a V and an open curve traces
+  both arms. Integrating 5 or 10 stretches out with Harmony does not fix it (0.26 / −0.10); fitting inside each of 10
+  stretches gives median 0.31 (range 0.08–0.63).
+
+## Liver
+
+Data: Hasan et al. 2026 Sci Data, GSE311383 (C107, the best of three donors) with the authors' 8 µm cell-type labels,
+bile-duct clusters and H&E lumens (Zenodo 19609466). Truth: d_portal / (d_portal + d_central), portal = bile-duct bins,
+central = in-tissue lumens with no duct within 100 µm (46 of 93). Never the marker-based zonation layers (circular); those
+agree in sign with the geometric truth (Spearman −0.53; their layers run central → portal).
+
+- Default COAST on hepatocyte tiles: 0.44 at 32 µm, 0.01 at 64 µm. The curve is a V: one arm is tiles rich in Kupffer
+  cell RNA (CD163, C1Q, MARCO, CD68), the other pure hepatocyte. At 8 µm "hepatocyte" bins still carry sinusoidal cells.
+- Dropping genes enriched in macrophage, mesenchymal or endothelial bins (3,567 genes kept): 0.40 / 0.47 at 48 / 64 µm,
+  still below PC1 (0.54 / 0.60). COAST's own cluster cleaning removes nothing: contamination is continuous.
+- Stiffer curve (μ 1–10), fewer nodes (5–20), or 2–20 PCs: no setting reaches PC1. Even on 2 PCs the 50-node curve
+  zig-zags. Zonation is the largest axis but carries only ~30 % of PCA variance, and the default curve assumes one
+  dominant axis, as in kidney tubules.
+
+## What this teaches the method section
+
+1. **Works when units are pure cross-sections of one cell type** (kidney, testis Sertoli tubules): the input COAST
+   was designed for. Testis adds a second tissue, a second assay (seqFISH+) and a cyclic axis.
+2. **Fails in two nameable ways**, both outside the identification contract: a second biological axis within the same
+   cells (intestine region × height → V), and mixed units whose composition varies as much as position (liver tiles).
+3. **Truth-free fold flag:** a known early/late marker score that is non-monotone along the coordinate exposes both
+   failures (liver decile marker medians zig-zag with the truth). Worth adding as a diagnostic before claiming
+   generality.
+
+## Next
+
+- Testis: decide whether a closed curve (ElPiGraph circle) belongs in COAST or the cut stays.
+- Intestine/liver: units from segmented structures (villus outlines; liver cell segmentation with hepatocytes only)
+  instead of tiles, before any claim. Epididymis needs our own section (no high-resolution public data).
