@@ -40,7 +40,7 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
   with Sertoli cells; b tubule masks (convex hulls of each tubule's cells); c, d UMAP of per-tubule Sertoli profiles by
   mouse and with the curve; e coordinate painted on the tubules (no spatial pattern, as expected for stages); f against
   the paper's Tubule Angle, coloured by germ stage; g, h the same genes along COAST's order and along the paper's order;
-  i, j comparison with the paper; k partial coverage.
+  i, j comparison with the paper; k partial coverage against the paper's method.
 - **Comparison with the original paper** (`fig_testis_compare_data.py`). The paper's Tubule Angle comes from scPrisma on
   whole-tubule expression (germ cells included), converted to evenly spaced angles; COAST sees Sertoli cells only. Their
   gene test (Methods; helper functions not in the deposit, so ported): log1p of counts normalised to 10,000, 6° bins,
@@ -57,6 +57,20 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
   (about 100× higher there) and Hes7 is called on single cells. Within each mouse at a matched 5 % FDR, COAST's test
   calls more genes that replicate across mice (1,186 vs 739), but pooled the paper's test calls a similar number.
   The ordering adds nothing; the gain is test sensitivity, and only in per-specimen calls.
+
+- **Partial coverage against the original method** (`testis_scprisma_stress.py`, `testis_stress_positions.py`,
+  `testis_partial_compare.py`; panel k). scPrisma (github nitzanlab/scPrisma at b7bc40b, not on PyPI) as the paper ran it
+  (`reconstruction_cyclic`, iterNum 2000, order → evenly spaced angles), on the same Sertoli pseudobulks (normalise to
+  10,000, log1p, ComBat), 3 seeds. Its full-data order reproduces the paper's angle (circular error 0.016 of the
+  cycle). The same arcs are deleted from mouse 0305 as above. Each method's coordinate is read as a stage through
+  mouse 0525 (circular median paper angle of the 7 nearest 0525 tubules); error = median circular distance to the
+  paper's angle.
+  - Full data: COAST 10° vs scPrisma 14°.
+  - Joint fits, by arc 0–120 / 120–240 / 240–360 / 60–240: COAST 10 / 13 / 16 / 12° vs scPrisma 20 / 20 / 26 / 38°
+    (seed spread ≤ 2.5°).
+  - Fitted alone: scPrisma 23–36° vs COAST 24–119°. Here scPrisma's cyclic coordinate gets a free rotation; COAST's open
+    curve only gets a flip, and it stretches. This favours scPrisma and is not in the figure: the claim is the joint
+    analysis, the design COAST is built for.
 
 - Retinoic-acid genes (Aldh1a1/2, Rdh10, Cyp26a1/b1) are **not in the panel** of the two untreated sections used here;
   the paper added them only for section 3 and the treated conditions. The earlier note that they were "not called" was

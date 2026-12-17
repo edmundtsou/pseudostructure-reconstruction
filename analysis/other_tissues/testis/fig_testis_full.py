@@ -15,7 +15,6 @@ cells["x"] *= UM; cells["y"] *= UM
 cells["group"] = np.where(cells["CellType"] == "Sertoli", "Sertoli", np.where(cells["CellType"].isin(INTER), "inter", "germ"))
 u = ad.read_h5ad("out/untreated_fit.h5ad"); ps = u.obs["pseudostructure"]
 germ = pd.read_csv("out/germ_stage.csv", index_col=0)["germ_stage"]
-stretch = pd.read_csv("out/stress_stretch.csv")
 cmp_genes = pd.read_csv("out/compare_paper_genes.csv", index_col=0)          # fig_testis_compare_data.py
 prof_p, prof_c = pd.read_parquet("out/profiles_paper_order.parquet"), pd.read_parquet("out/profiles_coast_order.parquet")
 cmp_cut = pd.read_csv("out/compare_cut.csv", index_col=0).iloc[:, 0]
@@ -103,11 +102,16 @@ for y, (lab, q) in enumerate(bars):
         ax.barh(y, v, left=x0, color=col, height=0.6, label=nm if y == 0 else None); ax.text(x0 + v / 2, y + (0 if v > 120 else (-0.42 if nm == "Paper order only" else 0.42)), str(v), ha="center", va="center", fontsize=5.5, color="white" if v > 120 else "k"); x0 += v
 ax.set_yticks([0, 1], [l for l, _ in bars], fontsize=5.5); ax.invert_yaxis(); ax.set_xlabel("Genes called")
 ax.legend(frameon=False, fontsize=5.5, loc="upper right", handlelength=0.8, handletextpad=0.3); ax.set_xlim(0, 1600); ax.set_xticks([0, 500, 1000])
-# k: partial coverage
-ax = fig.add_subplot(gs3[2, 2]); x = np.arange(len(stretch))
-ax.bar(x - 0.19, stretch["joint_err"], 0.36, color="#2a78d6", label="Joint"); ax.bar(x + 0.19, stretch["alone_err"], 0.36, color="#bbbbbb", label="Alone")
-ax.set_xticks(x, [a.replace("-", "–") for a in stretch["arc"]], fontsize=5.5); ax.set_ylabel("Median |error|"); ax.set_xlabel("Stages removed (°)")
-ax.legend(frameon=False, fontsize=6)
+# k: partial coverage, COAST vs the original method (scPrisma + evenly spaced angles), both placing mouse 1 jointly with
+# mouse 2; error against the paper's angle, read through mouse 2 (testis_partial_compare.py); whiskers = scPrisma seeds
+ax = fig.add_subplot(gs3[2, 2]); pc = pd.read_csv("out/partial_compare.csv", keep_default_na=False); pc["deg"] = pc["err"] * 360
+pc = pc[pc["fit"].isin(["joint", "full"])]; arcs = ["None", "0-120", "120-240", "240-360", "60-240"]; x = np.arange(len(arcs))
+for off, (meth, col) in zip((-0.19, 0.19), [("COAST", "#2a78d6"), ("scPrisma", "#eb6834")]):
+    g = pc[pc["method"] == meth].groupby("arc")["deg"]; med, lo_, hi_ = (g.agg(f).reindex(arcs).to_numpy() for f in ("median", "min", "max"))
+    ax.bar(x + off, med, 0.36, color=col, label="COAST" if meth == "COAST" else "Chakravorty (scPrisma)")
+    if meth == "scPrisma": ax.errorbar(x + off, med, yerr=[med - lo_, hi_ - med], fmt="none", ecolor="k", elinewidth=0.6, capsize=1.5)
+ax.set_xticks(x, ["none"] + [a.replace("-", "–") for a in arcs[1:]], fontsize=5.5, rotation=35, ha="right", rotation_mode="anchor"); ax.set_ylabel("Stage error, mouse 1 (°)"); ax.set_xlabel("Stages removed from mouse 1 (°)")
+ax.legend(frameon=False, fontsize=5.5, loc="upper left")
 pos = [gs[0, c].get_position(fig) for c in range(4)] + [gs[1, c].get_position(fig) for c in range(4)] + [gs3[2, c].get_position(fig) for c in range(3)]
 for bb, l in zip(pos, "abcdefghijk"):
     fig.text(bb.x0 - (0.06 if l in "gj" else 0.04 if l == "i" else 0.025), bb.y1 + 0.005, l, fontsize=9, weight="bold", va="bottom")
