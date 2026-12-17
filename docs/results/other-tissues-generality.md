@@ -36,11 +36,22 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
   fitted jointly with untreated. The authors report blurred phases in busulfan, so this truth is weaker; not a claim.
 - Panel draft: `out/ext_testis.png` in the data folder (coordinate vs angle per mouse coloured by germ stage;
   joint vs alone error for four deleted arcs).
-- Full figure, section to genes (`fig_testis_full.py` → `out/fig_testis_full.png`): a section with Sertoli cells;
-  b tubule masks (convex hulls of each tubule's cells); c, d UMAP of per-tubule Sertoli profiles by mouse and with the
-  curve; e coordinate painted on the tubules (no spatial pattern, as expected for stages); f check against stage;
-  g fitted curves of genes called in both mice (1,186 of 2,627 panel genes); h partial coverage. Retinoic-acid genes
-  (Aldh1a1/2, Rdh10, Cyp26b1) are not called in both mice; Notch1, Rora, Cux1, Axin2, Ccnd1, Gata1, Dmrt1 are.
+- Full figure, section to genes (`fig_testis_full.py` → `out/fig_testis_full.png`; source line on top): a section
+  with Sertoli cells; b tubule masks (convex hulls of each tubule's cells); c, d UMAP of per-tubule Sertoli profiles by
+  mouse and with the curve; e coordinate painted on the tubules (no spatial pattern, as expected for stages); f against
+  the paper's Tubule Angle, coloured by germ stage; g, h the same genes along COAST's order and along the paper's order;
+  i, j comparison with the paper; k partial coverage.
+- **Comparison with the original paper** (`fig_testis_compare_data.py`). The paper's Tubule Angle comes from scPrisma on
+  whole-tubule expression (germ cells included), converted to evenly spaced angles; COAST sees Sertoli cells only. Their
+  gene test (Methods; helper functions not in the deposit, so ported): log1p of counts normalised to 10,000, 6° bins,
+  circular moving average over 5 bins, 1,000 angle shuffles, 99 % band, called if outside it for ≥ 50 contiguous degrees.
+  Run here on per-tubule pseudobulks, not their single Sertoli cells. Along the paper's order it calls 780 genes
+  (paper: "over 700"); along COAST's order (ranks → evenly spaced angles) 763; 713 shared. Shared genes: median profile
+  r 0.98 between orders, median peak shift 6°. COAST's own NB test (both mice) recovers 772 of the 780 and adds 414.
+  With one cut for both mice, per-mouse Spearman is 0.995 / 0.938 (0.997 for 0525 at its own best cut).
+- Retinoic-acid genes (Aldh1a1/2, Rdh10, Cyp26a1/b1) are **not in the panel** of the two untreated sections used here;
+  the paper added them only for section 3 and the treated conditions. The earlier note that they were "not called" was
+  wrong.
 
 ## Intestine
 

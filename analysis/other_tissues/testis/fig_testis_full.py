@@ -1,5 +1,6 @@
 """One figure, testis end to end: section -> tubule masks -> Sertoli per-tubule profiles -> UMAP and curve -> coordinate in
-tissue -> check against stage -> genes along the axis -> partial coverage. Data: Chakravorty 2026 (seqFISH+)."""
+tissue -> check against stage -> genes along the axis -> partial coverage. Data: Chakravorty 2026 (seqFISH+).
+Comparison with the paper's own order (scPrisma Tubule Angle) and gene test: fig_testis_compare_data.py."""
 import numpy as np, pandas as pd, anndata as ad, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 from scipy.spatial import ConvexHull
@@ -14,8 +15,10 @@ cells["x"] *= UM; cells["y"] *= UM
 cells["group"] = np.where(cells["CellType"] == "Sertoli", "Sertoli", np.where(cells["CellType"].isin(INTER), "inter", "germ"))
 u = ad.read_h5ad("out/untreated_fit.h5ad"); ps = u.obs["pseudostructure"]
 germ = pd.read_csv("out/germ_stage.csv", index_col=0)["germ_stage"]
-curves = pd.read_csv("out/curves_fig.csv", index_col=[0, 1])
 stretch = pd.read_csv("out/stress_stretch.csv")
+cmp_genes = pd.read_csv("out/compare_paper_genes.csv", index_col=0)          # fig_testis_compare_data.py
+prof_p, prof_c = pd.read_parquet("out/profiles_paper_order.parquet"), pd.read_parquet("out/profiles_coast_order.parquet")
+cmp_cut = pd.read_csv("out/compare_cut.csv", index_col=0).iloc[:, 0]
 hulls = {}
 for t, g in cells[~cells["tubule"].str.startswith("0_")].groupby("tubule"):
     if len(g) >= 10: P = g[["x", "y"]].to_numpy(); hulls[t] = P[ConvexHull(P).vertices]
@@ -29,8 +32,10 @@ def scalebar(ax, um, frac=0.06):
     x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim(); x = x0 + 0.05 * (x1 - x0); y = y0 + frac * (y1 - y0)
     ax.plot([x, x + um], [y, y], c="k", lw=1.5, solid_capstyle="butt", zorder=9)
 
-fig = plt.figure(figsize=(7.2, 4.3))
-gs = fig.add_gridspec(2, 4, wspace=0.35, hspace=0.35, left=0.03, right=0.99, top=0.97, bottom=0.13)
+fig = plt.figure(figsize=(7.2, 6.6))
+gs = fig.add_gridspec(3, 4, wspace=0.35, hspace=0.42, left=0.03, right=0.99, top=0.955, bottom=0.08)
+gs3 = fig.add_gridspec(3, 3, wspace=0.45, hspace=0.42, left=0.07, right=0.99, top=0.955, bottom=0.08)
+fig.text(0.005, 0.995, "Mouse testis, seqFISH+ (Chakravorty et al., Cell 2026; figshare 10.6084/m9.figshare.27275226)", fontsize=6.5, va="top", color="#4d4d4d")
 # a: whole section
 ax = fig.add_subplot(gs[0, 0]); tissue(ax); scalebar(ax, 500)
 # b: zoom with tubule masks
@@ -58,27 +63,53 @@ P, V = zip(*[(h, ps[t]) for t, h in hulls.items() if t in ps.index])
 pc = PolyCollection(P, array=np.array(V), cmap="viridis", edgecolors="none", zorder=4); ax.add_collection(pc); scalebar(ax, 500)
 cax = ax.inset_axes([0.62, -0.06, 0.36, 0.045]); cb = fig.colorbar(pc, cax=cax, orientation="horizontal", ticks=[0, 1])
 cb.outline.set_visible(False); cb.ax.tick_params(length=0, labelsize=5.5, pad=1); cb.set_label("Pseudostructure", fontsize=5.5, labelpad=1)
-# f: coordinate vs published stage angle, coloured by germ-cell stage
+# f: coordinate vs the paper's Tubule Angle (scPrisma on whole tubules), coloured by germ-cell stage
 ax = fig.add_subplot(gs[1, 1]); d = u.obs.assign(germ=germ.reindex(u.obs_names))
 for st, col in STAGE.items():
     e = d[d["germ"] == st]; ax.scatter(e["pseudostructure"], e["AngleFromOrder"], s=6, c=col, lw=0.3, edgecolors="white", label=st)
-ax.set_xlabel("Pseudostructure"); ax.set_ylabel("Stage angle (°)"); ax.set_yticks([0, 120, 240, 360])
+ax.set_xlabel("Pseudostructure"); ax.set_ylabel("Tubule angle, Chakravorty (°)"); ax.set_yticks([0, 120, 240, 360])
+ax.text(0.03, 0.03, f"ρ = {cmp_cut['rho']:.2f}", transform=ax.transAxes, fontsize=6)
 ax.legend(frameon=False, loc="lower right", fontsize=5.5, handletextpad=0.1, borderpad=0, labelspacing=0.2)
-# g: genes along the axis (mean of the two mice), z-scored, ordered by peak
-ax = fig.add_subplot(gs[1, 2]); M = curves.groupby(level=1).mean()
-Z = M.sub(M.mean(1), axis=0).div(M.std(1), axis=0).dropna(); Z = Z.iloc[Z.to_numpy().argmax(1).argsort()]
-im = ax.imshow(Z.to_numpy(), aspect="auto", cmap="RdBu_r", vmin=-2.5, vmax=2.5, interpolation="nearest")
+# g, h: the same genes along COAST's order and along the paper's order, same smoother (paper's), same rows
+both = cmp_genes[cmp_genes["called_paper_order"] & cmp_genes["called_coast_order"]].index
+zs = lambda P: ((P - P.mean()) / P.std()).T
+Zp, Zc = zs(prof_p[both]), zs(prof_c[both]); rows = Zp.to_numpy().argmax(1).argsort(); Zp, Zc = Zp.iloc[rows], Zc.iloc[rows]
+show = [g for g in ["notch1", "sox9", "arhgap17", "gata4", "rora", "cux1"] if g in Zp.index]
+cut, dirn = int(cmp_cut["cut"]), int(cmp_cut["dir"])
+for k, (Z, xl) in enumerate([(Zc, "Pseudostructure rank"), (Zp, "Tubule angle, Chakravorty (°)")]):
+    ax = fig.add_subplot(gs[1, 2 + k])
+    im = ax.imshow(Z.to_numpy(), aspect="auto", cmap="RdBu_r", vmin=-2.5, vmax=2.5, interpolation="nearest")
+    ax.set_yticks([list(Z.index).index(g) for g in show], [g.capitalize() for g in show] if k == 0 else [], fontsize=5.5, style="italic")
+    if k == 0: ax.set_xticks([-0.5, Z.shape[1] - 0.5], ["0", "1"])
+    else:
+        orig = [o for o in (0, 90, 180, 270) if 10 < (dirn * (o - cut)) % 360 < 350]
+        ax.set_xticks([((dirn * (o - cut)) % 360) / 6 - 0.5 for o in orig], [str(o) for o in orig])
+    ax.set_xlabel(xl); ax.spines[:].set_visible(False); ax.tick_params(length=0)
 cax = ax.inset_axes([0.64, 1.03, 0.34, 0.035]); cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[-2, 0, 2])
-cb.outline.set_visible(False); cb.ax.tick_params(length=0, labelsize=5.5, pad=1); cb.ax.xaxis.set_ticks_position("top"); cb.set_label("")
-show = [g for g in ["notch1", "rora", "cux1", "axin2", "ccnd1", "gata1", "dmrt1", "tnfaip3"] if g in Z.index]
-ax.set_yticks([list(Z.index).index(g) for g in show], [g.capitalize() for g in show], fontsize=5.5, style="italic"); ax.set_xticks([0, Z.shape[1] - 1], ["0", "1"])
-ax.set_xlabel("Pseudostructure"); ax.spines[:].set_visible(False); ax.tick_params(length=0)
-# h: partial coverage
-ax = fig.add_subplot(gs[1, 3]); x = np.arange(len(stretch))
+cb.outline.set_visible(False); cb.ax.tick_params(length=0, labelsize=5.5, pad=1); cb.ax.xaxis.set_ticks_position("top")
+# i: peak position of each gene, paper's order vs COAST's order
+ax = fig.add_subplot(gs3[2, 0]); b = cmp_genes.loc[both]
+ax.scatter(b["peak_deg_paper"], b["peak_deg_coast"], s=4, c="#4d4d4d", lw=0, alpha=0.6, rasterized=True)
+ax.plot([0, 360], [0, 360], c="#bbbbbb", lw=0.6, zorder=0); ax.set_xticks([0, 180, 360]); ax.set_yticks([0, 180, 360])
+dpk = np.abs(b["peak_deg_paper"] - b["peak_deg_coast"]); dpk = np.minimum(dpk, 360 - dpk)
+ax.text(0.42, 0.04, f"n = {len(b)}\nmedian |Δ| = {dpk.median():.0f}°\nmedian r = {b['profile_r'].median():.2f}", transform=ax.transAxes, va="bottom", fontsize=5.5)
+ax.set_xlabel("Peak, paper's order (°)"); ax.set_ylabel("Peak, COAST order (°)")
+# j: genes called: paper's test on each order, and COAST's own test (NB, both mice) against the paper's call
+ax = fig.add_subplot(gs3[2, 1]); P = cmp_genes["called_paper_order"]
+bars = [("Paper's test,\nCOAST order", cmp_genes["called_coast_order"]), ("COAST test\n(both mice)", cmp_genes["called_coast_nb_both_mice"])]
+for y, (lab, q) in enumerate(bars):
+    sh, po, co = (P & q).sum(), (P & ~q).sum(), (~P & q).sum(); x0 = 0
+    for v, col, nm in [(sh, "#9a9a9a", "Shared"), (po, "#eb6834", "Paper order only"), (co, "#2a78d6", "COAST only")]:
+        ax.barh(y, v, left=x0, color=col, height=0.6, label=nm if y == 0 else None); ax.text(x0 + v / 2, y + (0 if v > 120 else (-0.42 if nm == "Paper order only" else 0.42)), str(v), ha="center", va="center", fontsize=5.5, color="white" if v > 120 else "k"); x0 += v
+ax.set_yticks([0, 1], [l for l, _ in bars], fontsize=5.5); ax.invert_yaxis(); ax.set_xlabel("Genes called")
+ax.legend(frameon=False, fontsize=5.5, loc="upper right", handlelength=0.8, handletextpad=0.3); ax.set_xlim(0, 1600); ax.set_xticks([0, 500, 1000])
+# k: partial coverage
+ax = fig.add_subplot(gs3[2, 2]); x = np.arange(len(stretch))
 ax.bar(x - 0.19, stretch["joint_err"], 0.36, color="#2a78d6", label="Joint"); ax.bar(x + 0.19, stretch["alone_err"], 0.36, color="#bbbbbb", label="Alone")
-ax.set_xticks(x, [a.replace("-", "–") for a in stretch["arc"]], fontsize=5.5, rotation=35, ha="right", rotation_mode="anchor"); ax.set_ylabel("Median |error|"); ax.set_xlabel("Stages removed (°)")
+ax.set_xticks(x, [a.replace("-", "–") for a in stretch["arc"]], fontsize=5.5); ax.set_ylabel("Median |error|"); ax.set_xlabel("Stages removed (°)")
 ax.legend(frameon=False, fontsize=6)
-for (r, c_), l in zip([(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3)], "abcdefgh"):
-    bb = gs[r, c_].get_position(fig); fig.text(bb.x0 - (0.06 if l == "g" else 0.025), bb.y1 + 0.005, l, fontsize=9, weight="bold", va="bottom")
+pos = [gs[0, c].get_position(fig) for c in range(4)] + [gs[1, c].get_position(fig) for c in range(4)] + [gs3[2, c].get_position(fig) for c in range(3)]
+for bb, l in zip(pos, "abcdefghijk"):
+    fig.text(bb.x0 - (0.06 if l in "gj" else 0.04 if l == "i" else 0.025), bb.y1 + 0.005, l, fontsize=9, weight="bold", va="bottom")
 fig.savefig("out/fig_testis_full.png", dpi=300); fig.savefig("out/fig_testis_full.pdf")
 print("genes shown:", show)
