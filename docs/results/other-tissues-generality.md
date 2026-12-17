@@ -36,6 +36,11 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
   fitted jointly with untreated. The authors report blurred phases in busulfan, so this truth is weaker; not a claim.
 - Panel draft: `out/ext_testis.png` in the data folder (coordinate vs angle per mouse coloured by germ stage;
   joint vs alone error for four deleted arcs).
+- Full figure, section to genes (`fig_testis_full.py` → `out/fig_testis_full.png`): a section with Sertoli cells;
+  b tubule masks (convex hulls of each tubule's cells); c, d UMAP of per-tubule Sertoli profiles by mouse and with the
+  curve; e coordinate painted on the tubules (no spatial pattern, as expected for stages); f check against stage;
+  g fitted curves of genes called in both mice (1,186 of 2,627 panel genes); h partial coverage. Retinoic-acid genes
+  (Aldh1a1/2, Rdh10, Cyp26b1) are not called in both mice; Notch1, Rora, Cux1, Axin2, Ccnd1, Gata1, Dmrt1 are.
 
 ## Intestine
 
