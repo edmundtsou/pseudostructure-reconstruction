@@ -49,6 +49,15 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
   (paper: "over 700"); along COAST's order (ranks → evenly spaced angles) 763; 713 shared. Shared genes: median profile
   r 0.98 between orders, median peak shift 6°. COAST's own NB test (both mice) recovers 772 of the 780 and adds 414.
   With one cut for both mice, per-mouse Spearman is 0.995 / 0.938 (0.997 for 0525 at its own best cut).
+- **Genes COAST finds that the paper misses: no convincing example.** The paper's test rerun as they ran it (single
+  Sertoli cells, `sc_paper_test.py`) calls 930 genes. 265 genes are called by COAST's test in both mice but by neither
+  version of the paper's test. All of them sit just under the paper's 50° cutoff, have small amplitude, or come from
+  other cells. Best case, Elf1 (`fig_testis_example.py`): Sertoli-enriched, same curve in both mice (r 0.94), but only a
+  1.7–1.9-fold change, and the paper's own profile visibly cycles while missing the cutoff by 8°. Heyl is endothelial
+  (about 100× higher there) and Hes7 is called on single cells. Within each mouse at a matched 5 % FDR, COAST's test
+  calls more genes that replicate across mice (1,186 vs 739), but pooled the paper's test calls a similar number.
+  The ordering adds nothing; the gain is test sensitivity, and only in per-specimen calls.
+
 - Retinoic-acid genes (Aldh1a1/2, Rdh10, Cyp26a1/b1) are **not in the panel** of the two untreated sections used here;
   the paper added them only for section 3 and the treated conditions. The earlier note that they were "not called" was
   wrong.
