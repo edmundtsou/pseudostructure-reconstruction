@@ -85,9 +85,11 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
   - Caveat: time = Tubule Angle assumes uniform sampling, the paper's own assumption.
 
 - Supplementary figure (`fig_supp_testis_pace.py` → `out/fig_supp_testis_pace.png`): top row a section with tubules by
-  stage, b UMAP with curve, c Harmonized PC1–PC2 with equal time steps; bottom row d COAST coordinate from stage-I
-  onset vs Tubule Angle with the even-pace diagonal; e model-free pace per 30° window; f COAST step vs model-free pace
-  (r 0.78, 24 windows from two mice).
+  stage, b UMAP with curve, c Harmonized PC1–PC2 with equal time steps; bottom row on one scale, the share of the cycle's
+  expression change per 30° window: measured (no model), COAST step, and the original's even spacing (1/12 by
+  construction). d cumulative share vs time; e share per window; f method share vs measured share (COAST r 0.79,
+  24 windows; the original is a vertical line). COAST's one miss is the 330°→0° step (0.13–0.15 vs measured
+  0.04–0.10), where its coordinate is measured from stage-I onset.
 - **Literature check on the pace finding (2026-12-17; full texts read unless noted).**
   - Chakravorty 2026 (PMC13326559): even angles by construction; sharp single-gene peaks; no program-level rate.
   - Gewiss et al. 2021 Biol Reprod (PMC8689118, Griswold lab): Sertoli scRNA-seq gives two main states, stages VII–VIII
