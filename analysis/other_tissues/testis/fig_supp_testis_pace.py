@@ -61,7 +61,7 @@ axs = [fig.add_subplot(gs[1, 0]), fig.add_subplot(sub[1]), fig.add_subplot(gs[1,
 pace["meas"] = pace["speed"] / pace.groupby("mouse")["speed"].transform("sum")
 pace["coast"] = pace["coast_step"]; pace["even"] = 1 / 12
 pace["x"] = pace["boundary"].replace(0, 360)
-METH = [("meas", "k", "Measured"), ("coast", "#2a78d6", "COAST"), ("even", "#eb6834", "scPrisma (even spacing)")]
+METH = [("meas", "k", "Direct: window-to-window change"), ("coast", "#2a78d6", "COAST"), ("even", "#eb6834", "scPrisma (even spacing)")]
 wide = {k: pace.pivot(index="x", columns="mouse", values=k).sort_index() for k, _, _ in METH}
 # d: same order: each tubule's rank under COAST (from stage-I onset) against its rank under the original (Tubule Angle)
 ax = axs[0]; from scipy.stats import spearmanr, rankdata

@@ -109,7 +109,7 @@ for k, col, lab in METH[:2]:
 ax.axhline(1, c="#eb6834", lw=1.2, ls="--")   # scPrisma spaces tubules evenly: even pace by construction
 ax.set_xticks(xs, [f"{S[b]}→\n{S[(b + 1) % 5]}" for b in range(5)], fontsize=5.2); ax.set_xlim(-0.5, 4.5)
 ax.set_ylabel("Expression distance per unit time\n(relative to even pace)")
-ax.legend([plt.Rectangle((0, 0), 1, 1, color="k", alpha=0.75), plt.Rectangle((0, 0), 1, 1, color="#2a78d6"), plt.Line2D([], [], c="#eb6834", ls="--")], ["Measured", "COAST", "scPrisma (even spacing)"], frameon=False, fontsize=5.5, loc="upper right", handlelength=1.4); ax.set_ylim(0, 2.1)
+ax.legend([plt.Rectangle((0, 0), 1, 1, color="k", alpha=0.75), plt.Rectangle((0, 0), 1, 1, color="#2a78d6"), plt.Line2D([], [], c="#eb6834", ls="--")], ["Direct: stage-to-stage change", "COAST", "scPrisma (even spacing)"], frameon=False, fontsize=5.5, loc="upper right", handlelength=1.4); ax.set_ylim(0, 2.1)
 for b in range(5): print(S[b], "->", S[(b+1)%5], {k: np.round(np.array(R[k])[:, b], 2).tolist() for k in R})
 h = [plt.Line2D([], [], marker="s", ls="", c=c, ms=4) for c in STAGE.values()]
 fig.legend(h, list(STAGE), loc="upper center", ncol=5, frameon=False, fontsize=6, bbox_to_anchor=(0.5, 1.0), handletextpad=0.1, columnspacing=0.8)
