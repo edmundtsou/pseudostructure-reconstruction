@@ -187,3 +187,21 @@ not excluded. Not yet done: third untreated section, a germ-gene pace control, w
 Panel c of the pace supplement now shows the COAST curve itself: the 50 ElPiGraph nodes on Harmonized PC1-2, the space
 the curve is fitted in (2026-12-18). The earlier equal-time window means were dropped (they duplicated f and read as a
 second curve).
+
+### Cyclic COAST and a bookkeeping correction (2026-12-18)
+
+COAST branch `cyclic` adds `pseudostructure(..., cyclic=True)`: an ElPiGraph principal circle, tubules projected
+onto the closed polyline, coordinate = arc length / perimeter in [0, 1) with arbitrary origin and direction (test:
+synthetic loop). `testis_cyclic.py` fits it on the untreated testis and compares with the open curve.
+
+- Open and cyclic coordinates are nearly identical (median circular difference 0.7 deg after alignment). The curve's
+  ends do **not** distort the pace: the earlier claim that they explain the stage-step misses was wrong.
+- **Correction.** Earlier COAST steps used plain medians of the coordinate re-measured from stage-I onset. Windows
+  (and stage XI-XII) that straddle the coordinate's 0/1 join got wrong medians (window 0-30 deg: 18% of tubules on
+  the far side), which made the 330->0 deg "miss". With circular means the miss disappears: COAST vs measured share
+  per 30 deg window r = 0.92 (was 0.79), mean |diff| 0.011; open and cyclic identical. `pace_coast_vs_modelfree.csv`
+  is now written by `testis_cyclic.py`.
+- Germ-stage steps still differ (both curves): COAST 1.35-1.53 vs measured 1.01-1.31 at IV-VI->VII-VIII, 0.38-0.46 vs
+  0.54-0.61 at IX-X->XI-XII. Same direction, larger contrast. Not the ends and not the gene space (measured in
+  Harmony space matches the Sertoli-gene measure); at 30 deg resolution the two agree, so the stage-level gap is
+  likely the coarse comparison (chord between broad stage means vs arc length between their positions). Untested.
