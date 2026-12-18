@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""Git-native temporal knowledge base CLI for multi-agent research coordination.
+
+Stores decisions, measured findings, dead ends, retractions, and open questions in
+``docs/knowledge.json`` with explicit validity scopes (``under``), revisit triggers
+(``reopen_if``), and epistemic trust tiers (``trust``).
+
+Usage:
+    python tools/kb.py brief
+    python tools/kb.py query <term> [<term> ...] [--all] [--json]
+    python tools/kb.py stale [--if key=value ...]
+    python tools/kb.py show <id>
+    python tools/kb.py add --id ID --kind KIND --title TITLE --summary SUMMARY ...
+    python tools/kb.py validate
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_KB_PATH = REPO_ROOT / "docs" / "knowledge.json"
+
+VALID_KINDS = ("decision", "finding", "dead_end", "retracted", "open_question")
+VALID_TRUST = ("human_confirmed", "measured", "agent_claim", "retracted")
+FORBIDDEN_PATH_MARKERS = ("/" + "home/", "/" + "Users/")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def load_kb(path: Path = DEFAULT_KB_PATH) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_kb(data: dict[str, Any], path: Path = DEFAULT_KB_PATH) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def current_era_map(kb: dict[str, Any], overrides: dict[str, str] | None = None) -> dict[str, str]:
+    eras = {k: str(v["current"]) for k, v in kb.get("eras", {}).items()}
+    if overrides:
+        eras.update(overrides)
+    return eras
+
+
+def stale_reasons(entry: dict[str, Any], eras: dict[str, str]) -> list[str]:
+    """Return human-readable mismatches between entry.under and current eras."""
+    reasons: list[str] = []
+    for key, val in (entry.get("under") or {}).items():
+        if key not in eras:
+            continue
+        expected = eras[key]
+        if isinstance(val, list):
+            if expected not in val:
+                reasons.append(f"{key}={val} (current: {expected})")
+        elif str(val) != expected:
+            reasons.append(f"{key}={val} (current: {expected})")
+    return reasons
+
+
+def entry_status_tag(entry: dict[str, Any], eras: dict[str, str]) -> str:
+    if entry.get("kind") == "retracted" or entry.get("trust") == "retracted":
+        return "RETRACTED"
+    if entry.get("superseded_by"):
+        return f"SUPERSEDED by {entry['superseded_by']}"
+    mismatches = stale_reasons(entry, eras)
+    if mismatches:
+        return "ERA-STALE: " + "; ".join(mismatches)
+    return "CURRENT"
+
+
+def validate_kb(
+    kb: dict[str, Any],
+    *,
+    repo_root: Path = REPO_ROOT,
+    check_sources: bool = True,
+) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(kb, dict):
+        return ["root must be a JSON object"]
+    if "eras" not in kb or not isinstance(kb["eras"], dict):
+        errors.append("missing or invalid top-level 'eras' object")
+    if "entries" not in kb or not isinstance(kb["entries"], list):
+        errors.append("missing or invalid top-level 'entries' list")
+        return errors
+
+    raw_text = json.dumps(kb, ensure_ascii=False)
+    for marker in FORBIDDEN_PATH_MARKERS:
+        if marker in raw_text:
+            errors.append(f"machine-specific path marker {marker!r} found in knowledge base")
+
+    entries = kb["entries"]
+    seen_ids: set[str] = set()
+    all_ids = {e.get("id") for e in entries if isinstance(e, dict) and e.get("id")}
+
+    for idx, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            errors.append(f"entries[{idx}] must be an object")
+            continue
+        eid = entry.get("id", f"entries[{idx}]")
+        if not isinstance(entry.get("id"), str) or not entry["id"].strip():
+            errors.append(f"entries[{idx}]: missing non-empty string 'id'")
+        elif entry["id"] in seen_ids:
+            errors.append(f"{eid}: duplicate id")
+        else:
+            seen_ids.add(entry["id"])
+
+        kind = entry.get("kind")
+        if kind not in VALID_KINDS:
+            errors.append(f"{eid}: invalid kind {kind!r} (expected one of {VALID_KINDS})")
+
+        trust = entry.get("trust")
+        if trust not in VALID_TRUST:
+            errors.append(f"{eid}: invalid trust {trust!r} (expected one of {VALID_TRUST})")
+
+        for req in ("title", "summary", "date"):
+            if not isinstance(entry.get(req), str) or not entry[req].strip():
+                errors.append(f"{eid}: missing non-empty string '{req}'")
+
+        if isinstance(entry.get("date"), str) and not DATE_RE.match(entry["date"]):
+            errors.append(f"{eid}: date {entry['date']!r} must match YYYY-MM-DD")
+
+        if not isinstance(entry.get("topic"), list) or not entry["topic"]:
+            errors.append(f"{eid}: 'topic' must be a non-empty list of strings")
+
+        if "under" in entry and not isinstance(entry["under"], dict):
+            errors.append(f"{eid}: 'under' must be an object")
+
+        if kind == "dead_end" and not (isinstance(entry.get("reopen_if"), str) and entry["reopen_if"].strip()):
+            errors.append(f"{eid}: dead_end entry must specify a non-empty 'reopen_if' condition")
+
+        if kind == "retracted":
+            if trust != "retracted":
+                errors.append(f"{eid}: retracted entry must have trust='retracted'")
+            if not (isinstance(entry.get("why_wrong"), str) and entry["why_wrong"].strip()):
+                errors.append(f"{eid}: retracted entry must specify a non-empty 'why_wrong' reason")
+
+        superseded = entry.get("superseded_by")
+        if superseded is not None:
+            if not isinstance(superseded, str) or superseded not in all_ids:
+                errors.append(f"{eid}: superseded_by {superseded!r} does not reference a known id")
+            elif superseded == eid:
+                errors.append(f"{eid}: cannot supersede itself")
+
+        sources = entry.get("sources", [])
+        if not isinstance(sources, list):
+            errors.append(f"{eid}: 'sources' must be a list of repo-relative paths")
+        elif check_sources:
+            for src in sources:
+                if not isinstance(src, str) or not src.strip():
+                    errors.append(f"{eid}: invalid source path {src!r}")
+                    continue
+                if src.startswith("/") or ".." in Path(src).parts:
+                    errors.append(f"{eid}: source path must be repo-relative: {src!r}")
+                elif not (repo_root / src).exists():
+                    errors.append(f"{eid}: referenced source does not exist: {src}")
+
+    return errors
+
+
+def format_entry(entry: dict[str, Any], eras: dict[str, str], *, verbose: bool = False) -> str:
+    tag = entry_status_tag(entry, eras)
+    lines = [
+        f"[{entry['id']}] ({entry['kind']} | {entry['trust']} | {tag}) {entry['title']}",
+        f"  Summary: {entry['summary']}",
+    ]
+    if entry.get("reopen_if"):
+        lines.append(f"  Reopen if: {entry['reopen_if']}")
+    if entry.get("why_wrong"):
+        lines.append(f"  Why wrong: {entry['why_wrong']}")
+    if verbose or tag != "CURRENT":
+        if entry.get("under"):
+            under_str = ", ".join(f"{k}={v}" for k, v in entry["under"].items())
+            lines.append(f"  Under: {under_str}")
+        if entry.get("sources"):
+            lines.append(f"  Sources: {', '.join(entry['sources'])}")
+        lines.append(f"  Date: {entry['date']} | Topics: {', '.join(entry.get('topic', []))}")
+    return "\n".join(lines)
+
+
+def search_entries(
+    kb: dict[str, Any],
+    terms: list[str],
+    *,
+    kind: str | None = None,
+    include_inactive: bool = True,
+) -> list[dict[str, Any]]:
+    eras = current_era_map(kb)
+    lowered = [t.lower() for t in terms]
+    hits: list[dict[str, Any]] = []
+    for entry in kb.get("entries", []):
+        if kind and entry.get("kind") != kind:
+            continue
+        if not include_inactive and entry_status_tag(entry, eras) != "CURRENT":
+            continue
+        haystack = " ".join(
+            [
+                str(entry.get("id", "")),
+                str(entry.get("kind", "")),
+                str(entry.get("title", "")),
+                str(entry.get("summary", "")),
+                str(entry.get("reopen_if", "")),
+                str(entry.get("why_wrong", "")),
+                " ".join(entry.get("topic", [])),
+                " ".join(entry.get("sources", [])),
+                " ".join(f"{k}={v}" for k, v in (entry.get("under") or {}).items()),
+            ]
+        ).lower()
+        if all(term in haystack for term in lowered):
+            hits.append(entry)
+    return hits
+
+
+def parse_kv(pairs: list[str]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for item in pairs:
+        if "=" not in item:
+            raise ValueError(f"expected key=value, got {item!r}")
+        k, v = item.split("=", 1)
+        out[k.strip()] = v.strip()
+    return out
+
+
+def cmd_brief(args: argparse.Namespace) -> int:
+    kb = load_kb(args.kb)
+    eras = current_era_map(kb)
+    entries = kb.get("entries", [])
+
+    print("=== CURRENT PROJECT ERAS ===")
+    for key, meta in kb.get("eras", {}).items():
+        since = meta.get("since", "?")
+        note = meta.get("note", "")
+        print(f"  - {key}: {meta['current']} (since {since}){' — ' + note if note else ''}")
+
+    confirmed = [e for e in entries if e.get("trust") == "human_confirmed" and entry_status_tag(e, eras) == "CURRENT"]
+    active_findings = [
+        e
+        for e in entries
+        if e.get("kind") in ("finding", "decision")
+        and e.get("trust") != "human_confirmed"
+        and entry_status_tag(e, eras) == "CURRENT"
+    ]
+    open_qs = [e for e in entries if e.get("kind") == "open_question" and entry_status_tag(e, eras) == "CURRENT"]
+    dead_ends = [e for e in entries if e.get("kind") == "dead_end"]
+    stale_count = sum(1 for e in entries if stale_reasons(e, eras) and not e.get("superseded_by"))
+    retracted_count = sum(1 for e in entries if e.get("kind") == "retracted")
+
+    print(f"\n=== HARD CONSTRAINTS (human_confirmed: {len(confirmed)}) ===")
+    for e in confirmed:
+        print(f"  [{e['id']}] {e['title']}")
+
+    print(f"\n=== ACTIVE FINDINGS & DECISIONS ({len(active_findings)}) ===")
+    for e in active_findings:
+        print(f"  [{e['id']}] ({e['trust']}) {e['title']}")
+
+    if open_qs:
+        print(f"\n=== OPEN QUESTIONS ({len(open_qs)}) ===")
+        for e in open_qs:
+            print(f"  [{e['id']}] {e['title']}")
+
+    print(
+        f"\nIndex totals: {len(entries)} entries | {len(dead_ends)} dead_ends "
+        f"({stale_count} era-stale across index, {retracted_count} retracted)."
+    )
+    print("Tip: run `python tools/kb.py query <topic>` before starting an experiment.")
+    return 0
+
+
+def cmd_query(args: argparse.Namespace) -> int:
+    kb = load_kb(args.kb)
+    eras = current_era_map(kb)
+    hits = search_entries(kb, args.terms, kind=args.kind, include_inactive=not args.current_only)
+    if args.json:
+        payload = [{**e, "_status": entry_status_tag(e, eras)} for e in hits]
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0
+    if not hits:
+        print("No matching knowledge entries.")
+        return 0
+    for entry in hits:
+        print(format_entry(entry, eras, verbose=args.verbose))
+        print()
+    return 0
+
+
+def cmd_show(args: argparse.Namespace) -> int:
+    kb = load_kb(args.kb)
+    eras = current_era_map(kb)
+    for entry in kb.get("entries", []):
+        if entry.get("id") == args.id:
+            print(format_entry(entry, eras, verbose=True))
+            return 0
+    print(f"Entry not found: {args.id}", file=sys.stderr)
+    return 1
+
+
+def cmd_stale(args: argparse.Namespace) -> int:
+    kb = load_kb(args.kb)
+    overrides = parse_kv(args.if_changed or [])
+    eras = current_era_map(kb, overrides=overrides)
+    found = 0
+    for entry in kb.get("entries", []):
+        if entry.get("superseded_by") or entry.get("kind") == "retracted":
+            continue
+        reasons = stale_reasons(entry, eras)
+        if reasons:
+            found += 1
+            print(f"[{entry['id']}] ({entry['kind']} | {entry['trust']}) {entry['title']}")
+            print(f"  Stale because: {'; '.join(reasons)}")
+            if entry.get("reopen_if"):
+                print(f"  Reopen if: {entry['reopen_if']}")
+    if found == 0:
+        print("No era-stale active entries.")
+    return 0
+
+
+def cmd_add(args: argparse.Namespace) -> int:
+    kb = load_kb(args.kb)
+    entry: dict[str, Any] = {
+        "id": args.id,
+        "kind": args.kind,
+        "topic": [t.strip() for t in args.topic.split(",") if t.strip()],
+        "title": args.title.strip(),
+        "summary": args.summary.strip(),
+        "trust": args.trust,
+        "under": parse_kv(args.under or []),
+        "sources": [s.strip() for s in (args.sources or []) if s.strip()],
+        "date": args.date or dt.date.today().isoformat(),
+    }
+    if args.reopen_if:
+        entry["reopen_if"] = args.reopen_if.strip()
+    if args.why_wrong:
+        entry["why_wrong"] = args.why_wrong.strip()
+    if args.superseded_by:
+        entry["superseded_by"] = args.superseded_by.strip()
+
+    kb.setdefault("entries", []).append(entry)
+    errors = validate_kb(kb, repo_root=args.repo_root, check_sources=not args.no_check_sources)
+    if errors:
+        print("Cannot add entry; validation failed:", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+
+    save_kb(kb, args.kb)
+    print(f"Added {entry['id']} to {args.kb}.")
+    return 0
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    kb = load_kb(args.kb)
+    errors = validate_kb(kb, repo_root=args.repo_root, check_sources=not args.no_check_sources)
+    if errors:
+        print("Knowledge base validation failed:", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+    print(f"Knowledge base valid ({len(kb.get('entries', []))} entries).")
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--kb", type=Path, default=DEFAULT_KB_PATH, help="path to knowledge.json")
+    parser.add_argument("--repo-root", type=Path, default=REPO_ROOT, help=argparse.SUPPRESS)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_brief = sub.add_parser("brief", help="print current eras, hard constraints, active findings, and open questions")
+    p_brief.set_defaults(func=cmd_brief)
+
+    p_query = sub.add_parser("query", help="search entries by keyword(s) with automatic era-staleness flags")
+    p_query.add_argument("terms", nargs="*", help="search terms (all must match)")
+    p_query.add_argument("--kind", choices=VALID_KINDS, help="filter by entry kind")
+    p_query.add_argument("--current-only", action="store_true", help="only show CURRENT entries")
+    p_query.add_argument("-v", "--verbose", action="store_true", help="show under/sources/date for all hits")
+    p_query.add_argument("--json", action="store_true", help="emit JSON output")
+    p_query.set_defaults(func=cmd_query)
+
+    p_show = sub.add_parser("show", help="show full details for a single entry ID")
+    p_show.add_argument("id")
+    p_show.set_defaults(func=cmd_show)
+
+    p_stale = sub.add_parser("stale", help="list active entries whose `under` assumptions diverge from current eras")
+    p_stale.add_argument("--if", dest="if_changed", action="append", metavar="KEY=VALUE",
+                         help="simulate an era change to see what would become stale")
+    p_stale.set_defaults(func=cmd_stale)
+
+    p_add = sub.add_parser("add", help="append a validated entry to knowledge.json")
+    p_add.add_argument("--id", required=True)
+    p_add.add_argument("--kind", required=True, choices=VALID_KINDS)
+    p_add.add_argument("--topic", required=True, help="comma-separated topic tags")
+    p_add.add_argument("--title", required=True)
+    p_add.add_argument("--summary", required=True)
+    p_add.add_argument("--trust", default="agent_claim", choices=VALID_TRUST)
+    p_add.add_argument("--under", action="append", metavar="KEY=VALUE", help="assumption/era dependency (repeatable)")
+    p_add.add_argument("--reopen-if", help="required for dead_end: what would justify revisiting")
+    p_add.add_argument("--why-wrong", help="required for retracted: why the prior claim was wrong")
+    p_add.add_argument("--superseded-by", help="ID of the entry that supersedes this one")
+    p_add.add_argument("--source", dest="sources", action="append", help="repo-relative source path (repeatable)")
+    p_add.add_argument("--date", help="YYYY-MM-DD (default: today)")
+    p_add.add_argument("--no-check-sources", action="store_true", help="skip checking that source files exist")
+    p_add.set_defaults(func=cmd_add)
+
+    p_val = sub.add_parser("validate", help="validate knowledge.json schema, references, and hygiene")
+    p_val.add_argument("--no-check-sources", action="store_true", help="skip checking that source files exist")
+    p_val.set_defaults(func=cmd_validate)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

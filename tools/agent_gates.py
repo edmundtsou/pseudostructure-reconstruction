@@ -104,6 +104,10 @@ def main() -> int:
     report.add("hygiene (staged)", "pass" if code == 0 else "fail",
                output.splitlines()[-1] if output else "clean")
 
+    code, output = run([python, "tools/kb.py", "validate"])
+    report.add("knowledge base", "pass" if code == 0 else "fail",
+               output.splitlines()[-1] if output else "clean")
+
     code, output = run([python, "tools/check_notebook_stage_order.py", *notebooks])
     report.add("notebook name order", "pass" if code == 0 else "fail",
                output.splitlines()[-1] if output else "clean")

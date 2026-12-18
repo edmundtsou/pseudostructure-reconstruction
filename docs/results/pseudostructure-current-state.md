@@ -1,4 +1,11 @@
-# Pseudostructure research: current checkpoint
+# Pseudostructure research: historical pre-COAST checkpoint (2026-10-05)
+
+> **Historical checkpoint (superseded on 2026-11-12):** This document records pre-COAST,
+> pre-`v4fix` method exploration through notebooks 52–53. For current project state, active
+> findings, era-tagged dead ends, and revisit triggers, run `python tools/kb.py brief` (backed by
+> [docs/knowledge.json](../knowledge.json)) and read [docs/paper/story_freeze.md](../paper/story_freeze.md).
+> Do not treat the closed hypotheses below as permanent bans under `v4fix`/COAST without checking
+> their `under` scope and `reopen_if` conditions in `docs/knowledge.json`.
 
 Updated 2026-10-05 after notebooks 52–53 (paper workstream A). This short entrypoint avoids reopening
 closed branches; the [research ledger](pseudostructure-research-ledger.md) holds

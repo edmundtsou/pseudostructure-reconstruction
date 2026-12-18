@@ -105,6 +105,24 @@ publication readiness. `legacy/` is provenance only; never mix it with current r
 - **Commit and push every verified change to `origin/main`**; never push private data or executed
   notebooks. Follow the output-free notebook convention above.
 
+## Shared knowledge protocol (`docs/knowledge.json`)
+
+Multiple agents work on this repo independently. `docs/knowledge.json` (queried via `tools/kb.py`)
+tracks project eras, human-confirmed constraints, measured findings, dead ends, retractions, and open
+questions so agents build on prior work without letting stale assumptions or past mistakes harden into
+dogma.
+
+- **Before starting non-trivial exploration or modeling:** run `python tools/kb.py brief` and
+  `python tools/kb.py query <topic>`. Do not repeat a recorded `dead_end` unless its `reopen_if`
+  condition is met or its `under` era is flagged `ERA-STALE` (e.g., pre-`v4fix` or pre-COAST).
+- **Respect trust tiers:** `human_confirmed` entries are hard constraints; `measured` entries hold
+  only under their recorded `under` scope; `agent_claim` entries are leads to verify, not ground
+  truth; `retracted` entries record past mistakes (`why_wrong`) so nobody repeats or builds on them.
+- **Before finishing an experiment, decision, dead end, or retraction:** append a concise entry via
+  `python tools/kb.py add ...` (every `dead_end` requires `--reopen-if`; every `retracted` requires
+  `--why-wrong`; never set `--trust human_confirmed` unless the user explicitly confirmed it) and run
+  `python tools/kb.py validate`.
+
 ## Mirror regeneration
 
 Pairs are manual: for notebook IDs 02–09, 12, and 13, remove the `NN_` prefix and change `.ipynb`

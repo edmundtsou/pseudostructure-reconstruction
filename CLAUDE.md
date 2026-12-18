@@ -13,6 +13,9 @@ Like every tracked file, it must contain no machine-local absolute paths: the hy
 pytest tests -q                                   # full synthetic suite, about 20 s
 pytest tests/test_ordered_registration.py -q      # one module
 pytest "tests/test_ordered_registration.py::test_partial_reverse_path_does_not_stretch_to_reference_endpoints"
+python tools/kb.py brief                          # current eras, hard constraints, active findings, open questions
+python tools/kb.py query <topic>                  # check prior work, dead ends, and era-staleness before exploring
+python tools/kb.py validate                       # validate docs/knowledge.json schema and source links
 python tools/agent_gates.py --fast                # staged hygiene + stage order + 06 column audit + source-divergence warning
 python tools/agent_gates.py                       # adds the synthetic dry-run of 06 and pytest
 python tools/notebook_dryrun.py --notebook analysis/notebooks/<nb>.ipynb   # run cells on synthetic data (default: 06)
@@ -51,39 +54,20 @@ specific in this cohort; the primary pathway statistic is `T_spatial`.
 Generated `.py` mirrors exist for 02–14. The mirror list in AGENTS.md omits 10, 11 and 14, but they
 follow the same naming rule. Notebooks 01 and 15+ have no mirror.
 
-**Repeated-structure ("pseudostructure") reconstruction (notebooks 15–30).** This is the active
-research line. It aims to recover one canonical ordered PT distribution path from unordered
-cross-sections of repeated physical nephrons. The canonical notebook 15 is
-`15_spatial_probability_flow_proof_of_concept.ipynb`. Each notebook is a self-contained experiment
-with the same skeleton:
-- It locates `REPO` by walking up to `pseudospace/` and adds it to `sys.path`.
-- It takes `--data-root`/`--results-root` via `parse_known_args` with the `PSEUDOSPACE_*` env
-  fallback.
-- It calls `pseudospace.repeated_inputs.load_repeated_mouse_inputs(DATA_ROOT, samples=CONTROLS)` on
-  the healthy controls `Ctrl1A2`/`Ctrl1A4`.
-- Explicit input guards follow: S1/S2/S3 labels only, finite expression, `n_spots`.
-- It fixes sha256 gene folds and excludes markers.
-- It sets `NOTEBOOK_LOGIC_VERSION = 'NN.name.k'` and uses `stage_cache.cached_payload`.
-- It writes outputs under `RESULTS_ROOT/<experiment_name>/`.
+**Current paper & COAST line (`analysis/paper/`, `analysis/other_tissues/`).** COAST
+(`results/coast_runs/{aki,hvm}`) on `v4fix` mouse segmentations is the finalized reconstruction method
+(user, 2026-11-12). Check `python tools/kb.py brief` and `docs/paper/story_freeze.md` for active
+manuscript claims, residual-geography supplements, and cross-tissue generality results.
 
-New reusable logic goes in a `pseudospace/<module>.py` with a matching `tests/test_<module>.py`.
-An experiment commit (see `git show --stat HEAD`) normally touches the notebook, its module and
-tests, and four documents:
-- `docs/results/pseudostructure-current-state.md` is the short entry point: goal, strongest
-  components, a **closed-hypotheses table**, and the next checkpoint. Read it first.
-- `docs/results/pseudostructure-research-ledger.md` records each **protocol before any private-data
-  fit**, then the measured results with their logic version and cache key.
-- `docs/workflows/repeated-structure-pseudospace.md` covers the model and its identification limits.
-- `docs/research/pseudostructure-methods-survey.md` holds methodological precedents.
-
-Rules for this line (from the current-state doc):
-- Before each experiment, name the reconstruction failure it addresses and how the repeated-object
-  prior enters inference. Freeze the protocol in the ledger and state the result that would justify
-  keeping it.
-- Do not rerun closed variants without a new reconstruction-specific hypothesis. Closed so far:
-  initialization, mean-path registration, covariance, offset, and flow variants.
-- Compare against the strong source scFates/DPT neighbor references plus segment and coverage
-  oracles. DPT/scFates are comparators, not anatomical truth. Depth never selects or validates a
-  model.
-- Record null and negative results in the ledger instead of tuning them away. Keep injury, species
-  and regulator interpretation gated until healthy transfer is validated.
+**Repeated-structure ("pseudostructure") exploration archive (notebooks 15–114).** Earlier method
+development and benchmark notebooks (15–53 pre-COAST; 56–114 package/ablation/biology screens).
+`docs/results/pseudostructure-current-state.md` is a historical pre-COAST checkpoint (2026-10-05) and
+`docs/results/pseudostructure-research-ledger.md` holds detailed pre-COAST protocols and results.
+Do not treat pre-`v4fix`/pre-COAST dead ends as permanent bans without checking `python tools/kb.py query`
+for their `under` era and `reopen_if` trigger. When adding a new experiment notebook, follow the same
+self-contained skeleton:
+- Locate `REPO` by walking up to `pseudospace/` and add it to `sys.path`.
+- Accept `--data-root`/`--results-root` via `parse_known_args` with `PSEUDOSPACE_*` env fallback.
+- Put reusable logic in `pseudospace/<module>.py` with a matching `tests/test_<module>.py`.
+- Record new findings, dead ends (with `--reopen-if`), or retractions (with `--why-wrong`) in
+  `docs/knowledge.json` via `python tools/kb.py add`.
