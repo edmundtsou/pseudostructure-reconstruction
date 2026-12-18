@@ -1,9 +1,14 @@
 """Supplementary figure: the Sertoli program does not advance at an even pace through the seminiferous epithelial cycle.
-a COAST coordinate, measured from stage-I onset (paper angle 0), against the paper's Tubule Angle (time; tubule sections
+Top row, context: a section (mouse 0525) with tubules coloured by germ-cell stage; b UMAP of per-tubule Sertoli profiles
+with the COAST curve; c first two integrated components coloured by stage, with the mean position of each 30 deg window
+of Tubule Angle (equal time steps): close steps = slow, far steps = fast.
+Bottom row: d COAST coordinate, measured from stage-I onset (paper angle 0), against the paper's Tubule Angle (time; tubule sections
 are random time points). Dashed: even pace, which the original pipeline imposes by spacing tubules evenly.
-b Model-free pace (no COAST): de-noised change between consecutive 30 deg windows of Sertoli-enriched genes
-(testis_speed.py), plotted at the window boundary. c COAST step per window against the model-free pace.
+e Model-free pace (no COAST): de-noised change between consecutive 30 deg windows of Sertoli-enriched genes
+(testis_speed.py), plotted at the window boundary. f COAST step per window against the model-free pace.
 Strips: each tubule's germ-cell stage (germ_stage.py)."""
+from scipy.spatial import ConvexHull, cKDTree
+from matplotlib.collections import PolyCollection
 import numpy as np, pandas as pd, anndata as ad, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams.update({"font.size": 6.5, "axes.spines.top": False, "axes.spines.right": False, "font.family": "DejaVu Sans",
                      "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6})
@@ -20,7 +25,36 @@ def strip(ax):
     ax.scatter(ang, np.full(len(ang), y), marker="|", s=14, lw=0.6, c=[STAGE.get(g, "#ffffff") for g in germ], clip_on=False)
     ax.set_ylim(yl)
 
-fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.2), gridspec_kw={"wspace": 0.42, "left": 0.085, "right": 0.99, "top": 0.8, "bottom": 0.2})
+UM = 0.103   # um per pixel (6.5 um camera pixel / 63x objective)
+INTER = {"Leydig", "Peritubular", "Peritubular2", "Endothelial", "Macrophage", "Perivascular", "T-cell"}
+cells = pd.read_parquet("out/cells_spatial.parquet"); cells = cells[cells["sample"] == "0525"].copy(); cells[["x", "y"]] *= UM
+fig = plt.figure(figsize=(7.2, 4.9))
+gs = fig.add_gridspec(2, 3, wspace=0.42, hspace=0.5, left=0.085, right=0.99, top=0.9, bottom=0.1)
+# a: section, tubules filled by germ-cell stage
+ax = fig.add_subplot(gs[0, 0])
+ax.scatter(cells["x"], cells["y"], s=0.1, c=np.where(cells["CellType"].isin(INTER), "#e0e0e0", "#b0b0b0"), lw=0, rasterized=True)
+P, C_ = [], []
+for tb, g in cells[~cells["tubule"].str.startswith("0_")].groupby("tubule"):
+    if len(g) >= 10 and tb in germ.index and germ[tb] in STAGE: p = g[["x", "y"]].to_numpy(); P.append(p[ConvexHull(p).vertices]); C_.append(STAGE[germ[tb]])
+ax.add_collection(PolyCollection(P, facecolors=C_, edgecolors="none", zorder=3))
+ax.set_aspect("equal"); ax.invert_yaxis(); ax.axis("off")
+x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim(); ax.plot([x0 + 0.05 * (x1 - x0), x0 + 0.05 * (x1 - x0) + 500], [y0 + 0.04 * (y1 - y0)] * 2, c="k", lw=1.5, solid_capstyle="butt")
+# b: UMAP with the COAST curve, coloured by the coordinate
+ax = fig.add_subplot(gs[0, 1]); U = u.obsm["X_umap"]; o_ = np.random.default_rng(0).permutation(u.n_obs)
+near = cKDTree(u.uns["coast"]["nodes"]).query(u.obsm[u.uns["coast"]["use_rep"]])[1]
+N = np.array([np.median(U[near == k], 0) for k in range(len(u.uns["coast"]["nodes"])) if (near == k).any()])
+sc_ = ax.scatter(*U[o_].T, s=5, lw=0, c=t[o_], cmap="viridis", vmin=0, vmax=1)
+ax.plot(*N.T, c="k", lw=0.9); ax.scatter(*N[[0, -1]].T, s=18, c="k", zorder=5)
+ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("UMAP 1"); ax.set_ylabel("UMAP 2")
+cax = ax.inset_axes([0.3, 0.45, 0.4, 0.04]); cb = fig.colorbar(sc_, cax=cax, orientation="horizontal", ticks=[0, 1])
+cb.outline.set_visible(False); cb.ax.tick_params(length=0, labelsize=5.5, pad=1); cb.set_label("Pseudostructure", fontsize=5.5, labelpad=1)
+# c: integrated components 1-2 by stage, with equal time steps (30 deg windows of Tubule Angle)
+ax = fig.add_subplot(gs[0, 2]); Hm = u.obsm["X_harmony"]
+ax.scatter(Hm[o_, 0], Hm[o_, 1], s=5, lw=0, c=[STAGE.get(g, "#dddddd") for g in germ.to_numpy()[o_]], alpha=0.8)
+W = np.array([Hm[(ang >= a_) & (ang < a_ + 30)].mean(0) for a_ in range(0, 360, 30)])
+ax.plot(*np.r_[W, W[:1]][:, :2].T, c="k", lw=0.7); ax.scatter(W[:, 0], W[:, 1], s=14, c="k", zorder=5)
+ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("Integrated component 1"); ax.set_ylabel("Integrated component 2"); ax.set_aspect("equal", adjustable="datalim")
+axs = [fig.add_subplot(gs[1, k]) for k in range(3)]
 ax = axs[0]
 for k, (col, lab) in MOUSE.items():
     q = m == k; ax.scatter(ang[q], s[q], s=4, c=col, lw=0, label=lab, rasterized=True)
@@ -40,6 +74,8 @@ r = np.corrcoef(pace["coast_step"], pace["speed"])[0, 1]
 ax.text(0.04, 0.96, f"r = {r:.2f}", transform=ax.transAxes, va="top", fontsize=6)
 ax.set_xlabel("Pseudostructure step per 30°"); ax.set_ylabel("Expression change per 30° (a.u.)"); ax.set_ylim(0, None); ax.set_xlim(0, None)
 h = [plt.Line2D([], [], marker="s", ls="", c=c, ms=4) for c in STAGE.values()]
-fig.legend(h, list(STAGE), loc="upper center", ncol=5, frameon=False, fontsize=5.5, bbox_to_anchor=(0.36, 1.0), handletextpad=0.1, columnspacing=0.8)
-for ax, l in zip(axs, "abc"): ax.text(-0.3, 1.13, l, transform=ax.transAxes, fontsize=9, weight="bold")
+fig.legend(h, list(STAGE), loc="upper center", ncol=5, frameon=False, fontsize=6, bbox_to_anchor=(0.5, 1.0), handletextpad=0.1, columnspacing=0.8)
+for k, l in enumerate("abcdef"):
+    bb = gs[k // 3, k % 3].get_position(fig); fig.text(bb.x0 - 0.065, bb.y1 + 0.03, l, fontsize=9, weight="bold")
+for a_ in axs[1:]: a_.set_yticks([0, 5, 10, 15])
 fig.savefig("out/fig_supp_testis_pace.png", dpi=300); fig.savefig("out/fig_supp_testis_pace.pdf")
