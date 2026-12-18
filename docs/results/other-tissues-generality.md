@@ -72,6 +72,18 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
     curve only gets a flip, and it stretches. This favours scPrisma and is not in the figure: the claim is the joint
     analysis, the design COAST is built for.
 
+- **Something COAST keeps that the original pipeline removes: the Sertoli program's pace** (`testis_speed.py`,
+  `fig_testis_speed.py`). The paper spaces tubules evenly on 0–360°, which assumes an even pace. Its own Moran's I
+  result (tubules are random time points) makes its angle a time axis. COAST's coordinate is distance travelled in
+  expression, so plotted against time it bends where the program speeds up.
+  - Model-free check (no COAST): de-noised distance between consecutive 30° window centroids, Sertoli-enriched genes
+    only (≥ 2× Sertoli vs germ cells, 614 genes).
+  - Stages IV–VIII (about 60–240°) change 1.8–2.1× faster than stages IX–XII. This holds in each mouse, for 20/30/45°
+    windows, and for genes ≥ 2×, ≥ 4× Sertoli-enriched, or all genes; the two mice's speed profiles agree (r 0.7–0.9).
+  - The fast phase overlaps the paper's high-RA phase (120–225°). The paper describes sharp gene-level peaks but does not
+    measure the program's rate (full text read).
+  - Caveat: time = Tubule Angle assumes uniform sampling, the paper's own assumption.
+
 - Retinoic-acid genes (Aldh1a1/2, Rdh10, Cyp26a1/b1) are **not in the panel** of the two untreated sections used here;
   the paper added them only for section 3 and the treated conditions. The earlier note that they were "not called" was
   wrong.
