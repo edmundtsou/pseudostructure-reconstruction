@@ -28,8 +28,8 @@ def strip(ax):
 UM = 0.103   # um per pixel (6.5 um camera pixel / 63x objective)
 INTER = {"Leydig", "Peritubular", "Peritubular2", "Endothelial", "Macrophage", "Perivascular", "T-cell"}
 cells = pd.read_parquet("out/cells_spatial.parquet"); cells = cells[cells["sample"] == "0525"].copy(); cells[["x", "y"]] *= UM
-fig = plt.figure(figsize=(7.2, 5.6))
-gs = fig.add_gridspec(2, 3, wspace=0.42, hspace=0.95, left=0.085, right=0.99, top=0.9, bottom=0.1)
+fig = plt.figure(figsize=(7.2, 4.7))
+gs = fig.add_gridspec(2, 3, wspace=0.42, hspace=0.4, left=0.085, right=0.99, top=0.94, bottom=0.08, height_ratios=[1, 1.15])
 # a: section, tubules filled by germ-cell stage
 ax = fig.add_subplot(gs[0, 0])
 ax.scatter(cells["x"], cells["y"], s=0.1, c=np.where(cells["CellType"].isin(INTER), "#e0e0e0", "#b0b0b0"), lw=0, rasterized=True)
@@ -54,7 +54,8 @@ ax.scatter(Hm[o_, 0], Hm[o_, 1], s=5, lw=0, c=[STAGE.get(g, "#dddddd") for g in 
 W = np.array([Hm[(ang >= a_) & (ang < a_ + 30)].mean(0) for a_ in range(0, 360, 30)])
 ax.plot(*np.r_[W, W[:1]][:, :2].T, c="k", lw=0.7); ax.scatter(W[:, 0], W[:, 1], s=14, c="k", zorder=5)
 ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("Harmonized PC1"); ax.set_ylabel("Harmonized PC2"); ax.set_aspect("equal", adjustable="datalim")
-axs = [fig.add_subplot(gs[1, k]) for k in range(3)]
+sub = gs[1, 1].subgridspec(2, 1, height_ratios=[0.6, 1], hspace=0.08)   # e: placement strip above tubule density
+axs = [fig.add_subplot(gs[1, 0]), fig.add_subplot(sub[1]), fig.add_subplot(gs[1, 2])]
 # shares of the cycle's total expression change per 30 deg window (window-boundary steps, both mice)
 pace["meas"] = pace["speed"] / pace.groupby("mouse")["speed"].transform("sum")
 pace["coast"] = pace["coast_step"]; pace["even"] = 1 / 12
@@ -73,7 +74,7 @@ ax.set_xlim(0, 360); ax.set_ylim(0, 360); ax.set_aspect("equal"); ax.set_xticks(
 ax.set_xlabel("Order, original (°)"); ax.set_ylabel("Order, COAST (°)"); ax.legend(frameon=False, fontsize=5.5, loc="upper left", handletextpad=0.1, markerscale=1.5); strip(ax)
 # e: placement: the same tubules spaced evenly (original) and by expression change (COAST); density below
 ax = axs[1]; po = (rankdata(ang) - 0.5) / len(ang) * 360; pc = s * 360; cs = np.array([STAGE.get(g, "#cccccc") for g in germ])
-top = ax.inset_axes([0, 1.1, 1, 0.5]); sel = np.random.default_rng(0).permutation(len(s))[:300]
+top = fig.add_subplot(sub[0]); sel = np.random.default_rng(0).permutation(len(s))[:300]
 for i in sel:
     if abs(po[i] - pc[i]) < 180: top.plot([po[i], pc[i]], [1, 0], c=cs[i], lw=0.25, alpha=0.6)
 top.scatter(po, np.ones_like(po), marker="|", s=25, c=cs, lw=0.4); top.scatter(pc, np.zeros_like(pc), marker="|", s=25, c=cs, lw=0.4)
@@ -95,7 +96,6 @@ ax.set_ylabel("Share of expression change per 30°"); strip(ax)
 ax.legend([plt.Line2D([], [], c=c_, ls="--" if k == "even" else "-") for k, c_, _ in METH], [l_ for _, _, l_ in METH], frameon=False, fontsize=5.5, loc="upper right", handlelength=1.6)
 h = [plt.Line2D([], [], marker="s", ls="", c=c, ms=4) for c in STAGE.values()]
 fig.legend(h, list(STAGE), loc="upper center", ncol=5, frameon=False, fontsize=6, bbox_to_anchor=(0.5, 1.0), handletextpad=0.1, columnspacing=0.8)
-ytop = top.get_position().y1   # bottom-row letters level with the top of e's placement strip
 for k, l in enumerate("abcdef"):
-    bb = gs[k // 3, k % 3].get_position(fig); fig.text(bb.x0 - (0.1 if k == 4 else 0.065), bb.y1 + 0.03 if k < 3 else ytop, l, fontsize=9, weight="bold", va="top" if k >= 3 else "baseline")
+    bb = gs[k // 3, k % 3].get_position(fig); fig.text(bb.x0 - 0.065, bb.y1 + (0.005 if k < 3 else 0.04), l, fontsize=9, weight="bold")
 fig.savefig("out/fig_supp_testis_pace.png", dpi=300); fig.savefig("out/fig_supp_testis_pace.pdf")
