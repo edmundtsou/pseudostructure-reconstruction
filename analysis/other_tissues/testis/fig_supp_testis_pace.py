@@ -1,6 +1,6 @@
 """Supplementary figure: the Sertoli program does not advance at an even pace through the seminiferous epithelial cycle.
 Top row, context: a section (mouse 0525) with tubules coloured by germ-cell stage; b UMAP of per-tubule Sertoli profiles
-with the COAST curve; c first two integrated components coloured by stage, with the mean position of each 30 deg window
+with the COAST curve; c Harmonized PC1-PC2 coloured by stage, with the mean position of each 30 deg window
 of Tubule Angle (equal time steps): close steps = slow, far steps = fast.
 Bottom row: d COAST coordinate, measured from stage-I onset (paper angle 0), against the paper's Tubule Angle (time; tubule sections
 are random time points). Dashed: even pace, which the original pipeline imposes by spacing tubules evenly.
@@ -53,7 +53,7 @@ ax = fig.add_subplot(gs[0, 2]); Hm = u.obsm["X_harmony"]
 ax.scatter(Hm[o_, 0], Hm[o_, 1], s=5, lw=0, c=[STAGE.get(g, "#dddddd") for g in germ.to_numpy()[o_]], alpha=0.8)
 W = np.array([Hm[(ang >= a_) & (ang < a_ + 30)].mean(0) for a_ in range(0, 360, 30)])
 ax.plot(*np.r_[W, W[:1]][:, :2].T, c="k", lw=0.7); ax.scatter(W[:, 0], W[:, 1], s=14, c="k", zorder=5)
-ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("Integrated component 1"); ax.set_ylabel("Integrated component 2"); ax.set_aspect("equal", adjustable="datalim")
+ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("Harmonized PC1"); ax.set_ylabel("Harmonized PC2"); ax.set_aspect("equal", adjustable="datalim")
 axs = [fig.add_subplot(gs[1, k]) for k in range(3)]
 ax = axs[0]
 for k, (col, lab) in MOUSE.items():

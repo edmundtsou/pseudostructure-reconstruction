@@ -85,7 +85,7 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
   - Caveat: time = Tubule Angle assumes uniform sampling, the paper's own assumption.
 
 - Supplementary figure (`fig_supp_testis_pace.py` → `out/fig_supp_testis_pace.png`): top row a section with tubules by
-  stage, b UMAP with curve, c integrated components 1–2 with equal time steps; bottom row d COAST coordinate from stage-I
+  stage, b UMAP with curve, c Harmonized PC1–PC2 with equal time steps; bottom row d COAST coordinate from stage-I
   onset vs Tubule Angle with the even-pace diagonal; e model-free pace per 30° window; f COAST step vs model-free pace
   (r 0.78, 24 windows from two mice).
 - **Literature check on the pace finding (2026-12-17; full texts read unless noted).**
