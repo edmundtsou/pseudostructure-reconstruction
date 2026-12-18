@@ -27,7 +27,14 @@
       "id": "G-001",
       "kind": "goal",
       "area": "aki_injury",
-      "topic": ["goal", "paper", "aki", "fig5", "fig6", "coast"],
+      "topic": [
+        "goal",
+        "paper",
+        "aki",
+        "fig5",
+        "fig6",
+        "coast"
+      ],
       "title": "Finish last row of AKI mouse figure: pick and build the strongest COAST-highlighting, significant, biologically interesting analysis",
       "summary": "Based on pseudonephron draft 2 and supplementary draft 2, the main AKI figure structure is set except for the final row. Identify the analysis that best highlights COAST's continuous resolution over discrete segments, passes rigorous significance/null checks, and tells a compelling biological story, then build the final figure row to complete the AKI section.",
       "trust": "human_confirmed",
@@ -38,19 +45,43 @@
         "cohort": "2v2_mouse_1_human_donor"
       },
       "links": [
-        {"rel": "builds_on", "target": "F-004"},
-        {"rel": "builds_on", "target": "F-005"},
-        {"rel": "depends_on", "target": "D-002"},
-        {"rel": "depends_on", "target": "D-004"}
+        {
+          "rel": "builds_on",
+          "target": "F-004"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-005"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
       ],
-      "sources": ["docs/paper/story_freeze.md", "docs/paper/fig6-aki-along-pt.md", "docs/paper/open_items.md", "docs/results/pt-residual-geography.md"],
+      "sources": [
+        "docs/paper/story_freeze.md",
+        "docs/paper/fig6-aki-along-pt.md",
+        "docs/paper/open_items.md",
+        "docs/results/pt-residual-geography.md"
+      ],
       "date": "2026-12-18"
     },
     {
       "id": "G-002",
       "kind": "goal",
       "area": "cross_species",
-      "topic": ["goal", "paper", "human-vs-mouse", "fig4", "fig5", "coast"],
+      "topic": [
+        "goal",
+        "paper",
+        "human-vs-mouse",
+        "fig4",
+        "fig5",
+        "coast"
+      ],
       "title": "Finish last row of human-vs-mouse figure: pick and build the strongest COAST-highlighting, significant, biologically interesting analysis",
       "summary": "Based on pseudonephron draft 2 and supplementary draft 2, the main human-vs-mouse figure structure is set except for the final row. Identify the analysis that best highlights COAST's continuous cross-species resolution, is statistically rigorous (respecting the 1-human-donor cortex caveat and shared measured genes), and is biologically compelling, then build the final figure row to complete the section.",
       "trust": "human_confirmed",
@@ -61,20 +92,46 @@
         "cohort": "2v2_mouse_1_human_donor"
       },
       "links": [
-        {"rel": "builds_on", "target": "F-003"},
-        {"rel": "builds_on", "target": "F-007"},
-        {"rel": "depends_on", "target": "D-002"},
-        {"rel": "depends_on", "target": "D-003"},
-        {"rel": "depends_on", "target": "D-005"}
+        {
+          "rel": "builds_on",
+          "target": "F-003"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-007"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-005"
+        }
       ],
-      "sources": ["docs/paper/story_freeze.md", "docs/paper/fig5-human-vs-mouse-along-pt.md", "docs/paper/open_items.md"],
+      "sources": [
+        "docs/paper/story_freeze.md",
+        "docs/paper/fig5-human-vs-mouse-along-pt.md",
+        "docs/paper/open_items.md"
+      ],
       "date": "2026-12-18"
     },
     {
       "id": "G-003",
       "kind": "goal",
       "area": "generality",
-      "topic": ["goal", "paper", "coast", "other-tissues", "generality", "organs"],
+      "topic": [
+        "goal",
+        "paper",
+        "coast",
+        "other-tissues",
+        "generality",
+        "organs"
+      ],
       "title": "Expand COAST beyond kidney by testing it on additional organs with repeated anatomical structures",
       "summary": "Generalize COAST past kidney (and mouse testis, which already works and is paper-ready in F-006) by applying it to additional organs/tissues. Prioritize datasets with cleanly segmented single-cell-type repeated anatomical units rather than mixed-cell-type square grid tiles (which failed in intestine villus and liver in X-002).",
       "trust": "human_confirmed",
@@ -82,31 +139,50 @@
         "method": "coast"
       },
       "links": [
-        {"rel": "builds_on", "target": "F-006"},
-        {"rel": "depends_on", "target": "D-002"}
+        {
+          "rel": "builds_on",
+          "target": "F-006"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-002"
+        }
       ],
-      "sources": ["docs/results/other-tissues-generality.md", "docs/paper/open_items.md"],
+      "sources": [
+        "docs/results/other-tissues-generality.md",
+        "docs/paper/open_items.md"
+      ],
       "date": "2026-12-18"
     },
     {
       "id": "D-001",
       "kind": "decision",
       "area": "segmentation",
-      "topic": ["segmentation", "mouse", "v4fix"],
+      "topic": [
+        "segmentation",
+        "mouse",
+        "v4fix"
+      ],
       "title": "Mouse segmentations must use v4fix GeoJSON only",
       "summary": "All current mouse analyses use data/segmentations/v4fix/<sample>_v4fix.geojson. Older *_kept_tubules_labeled_fine.geojson files are archived under data/archive/, and results built on them predate this switch.",
       "trust": "human_confirmed",
       "under": {
         "segmentation": "v4fix"
       },
-      "sources": ["AGENTS.md"],
+      "sources": [
+        "AGENTS.md"
+      ],
       "date": "2026-11-12"
     },
     {
       "id": "D-002",
       "kind": "decision",
       "area": "reconstruction",
-      "topic": ["coast", "method", "paper"],
+      "topic": [
+        "coast",
+        "method",
+        "paper"
+      ],
       "title": "COAST is the finalized reconstruction method for paper figures",
       "summary": "Paper figures under analysis/paper/ read COAST fits in results/coast_runs/{aki,hvm} built by analysis/paper/coast_fit.py. Earlier results/package_pseudospace/runs remain only for legacy notebooks 70+.",
       "trust": "human_confirmed",
@@ -115,56 +191,87 @@
         "segmentation": "v4fix"
       },
       "links": [
-        {"rel": "depends_on", "target": "D-001"}
+        {
+          "rel": "depends_on",
+          "target": "D-001"
+        }
       ],
-      "sources": ["AGENTS.md", "analysis/paper/coast_fit.py"],
+      "sources": [
+        "AGENTS.md",
+        "analysis/paper/coast_fit.py"
+      ],
       "date": "2026-11-12"
     },
     {
       "id": "D-003",
       "kind": "decision",
       "area": "cross_species",
-      "topic": ["cohort", "human", "cortex", "caveat"],
+      "topic": [
+        "cohort",
+        "human",
+        "cortex",
+        "caveat"
+      ],
       "title": "Both human kidney slices are healthy cortex from one donor",
       "summary": "Although the two human slices are named cortex and medulla, both are healthy human cortex from a single donor. Never treat the medulla-labelled slice as medullary tissue.",
       "trust": "human_confirmed",
       "under": {
         "cohort": "2v2_mouse_1_human_donor"
       },
-      "sources": ["AGENTS.md"],
+      "sources": [
+        "AGENTS.md"
+      ],
       "date": "2026-09-01"
     },
     {
       "id": "D-004",
       "kind": "decision",
       "area": "pathways_statistics",
-      "topic": ["cohort", "statistics", "aki", "caveat"],
+      "topic": [
+        "cohort",
+        "statistics",
+        "aki",
+        "caveat"
+      ],
       "title": "2-vs-2 mouse comparisons and set-level enrichments are descriptive, not confirmatory",
       "summary": "With two mice per group and one human donor, specimens are the replication units. All 2-vs-2 AKI contrasts and camera-like pathway enrichments are exploratory/descriptive and must be framed as such.",
       "trust": "human_confirmed",
       "under": {
         "cohort": "2v2_mouse_1_human_donor"
       },
-      "sources": ["AGENTS.md", "docs/results/current-mouse-run.md"],
+      "sources": [
+        "AGENTS.md",
+        "docs/results/current-mouse-run.md"
+      ],
       "date": "2026-09-01"
     },
     {
       "id": "D-005",
       "kind": "decision",
       "area": "cross_species",
-      "topic": ["cross-species", "orthologs", "structural-zeros"],
+      "topic": [
+        "cross-species",
+        "orthologs",
+        "structural-zeros"
+      ],
       "title": "Cross-species analysis restricts to genes measured in both inputs; mask rather than drop in NB03",
       "summary": "Unfed ortholog columns are structural zeros, not measured zeros. Notebook 03 retains all genes in the AnnData object to preserve HVG binning and hand-reviewed Leiden labels, and masks the analysis gene set via measured_in_both_inputs.",
       "trust": "human_confirmed",
       "under": {},
-      "sources": ["AGENTS.md"],
+      "sources": [
+        "AGENTS.md"
+      ],
       "date": "2026-09-15"
     },
     {
       "id": "D-006",
       "kind": "decision",
       "area": "pathways_statistics",
-      "topic": ["pathways", "statistics", "t-spatial"],
+      "topic": [
+        "pathways",
+        "statistics",
+        "t-spatial"
+      ],
       "title": "Primary pathway statistic is T_spatial; constant-offset screens are not specific",
       "summary": "Balanced specimen-relabeling controls in notebook 31 show constant-offset pathway screens (whole-PT, S1/S2/S3, T_level, T_total) are not specific in this 2v2 cohort. Use T_spatial for pathway remodeling claims.",
       "trust": "measured",
@@ -172,16 +279,27 @@
         "cohort": "2v2_mouse_1_human_donor"
       },
       "links": [
-        {"rel": "depends_on", "target": "D-004"}
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
       ],
-      "sources": ["docs/results/archive/pt-pathway-method-selection.md", "CLAUDE.md"],
+      "sources": [
+        "docs/results/archive/pt-pathway-method-selection.md",
+        "CLAUDE.md"
+      ],
       "date": "2026-10-04"
     },
     {
       "id": "F-001",
       "kind": "finding",
       "area": "reconstruction",
-      "topic": ["paper", "coast", "nephron", "fig2"],
+      "topic": [
+        "paper",
+        "coast",
+        "nephron",
+        "fig2"
+      ],
       "title": "COAST recovers nephron order (PT->AL->DCT->CNT->CD) without segment labels",
       "summary": "Across control mouse, AKI mouse, and human cortex sections, COAST orders tubules with Spearman rho 0.94-0.97 against canonical nephron sequence without using segment labels. Segmentation PQ on held-out sections is 0.80 (mouse) and 0.88 (human).",
       "trust": "measured",
@@ -191,16 +309,29 @@
         "paper_story": "2026-12-07"
       },
       "links": [
-        {"rel": "builds_on", "target": "D-002"}
+        {
+          "rel": "builds_on",
+          "target": "D-002"
+        }
       ],
-      "sources": ["docs/paper/story_freeze.md", "docs/paper/fig3-validation-experiments.md"],
+      "sources": [
+        "docs/paper/story_freeze.md",
+        "docs/paper/fig3-validation-experiments.md"
+      ],
       "date": "2026-12-03"
     },
     {
       "id": "F-002",
       "kind": "finding",
       "area": "reconstruction",
-      "topic": ["paper", "coast", "pt", "continuous", "fig3", "transporters"],
+      "topic": [
+        "paper",
+        "coast",
+        "pt",
+        "continuous",
+        "fig3",
+        "transporters"
+      ],
       "title": "Healthy mouse PT exhibits continuous gene/metabolic gradients missed by discrete S1-S3 bins",
       "summary": "774 genes vary >=2-fold along the healthy mouse PT in both kidneys, forming a continuous sequence with sub-segment peaks (e.g. Cyp4a14), 8 ordered metabolic programs, and 7 transporter handoffs spanning positions 0.30-0.66.",
       "trust": "measured",
@@ -210,16 +341,28 @@
         "paper_story": "2026-12-07"
       },
       "links": [
-        {"rel": "builds_on", "target": "F-001"}
+        {
+          "rel": "builds_on",
+          "target": "F-001"
+        }
       ],
-      "sources": ["docs/paper/story_freeze.md", "docs/paper/fig4-continuous-vs-discrete.md"],
+      "sources": [
+        "docs/paper/story_freeze.md",
+        "docs/paper/fig4-continuous-vs-discrete.md"
+      ],
       "date": "2026-12-03"
     },
     {
       "id": "F-003",
       "kind": "finding",
       "area": "cross_species",
-      "topic": ["paper", "coast", "human-vs-mouse", "s2", "fig4"],
+      "topic": [
+        "paper",
+        "coast",
+        "human-vs-mouse",
+        "s2",
+        "fig4"
+      ],
       "title": "Mouse PT switches twice (bracketing S2); human PT delays the first switch onto the second",
       "summary": "On COAST e2bd1d0, mouse tubules bend through an S2 state (bend 0.48) whereas human stays near a straight S1->S3 path (bend 0.17). Early-PT transport shifts late in human (SGLT2->SGLT1 crossing 0.37-0.40 mouse vs 0.65-0.67 human; 134 mouse S2-defining genes are flat/weak in human). Caveat: transcript level, 1 human donor.",
       "trust": "measured",
@@ -230,18 +373,37 @@
         "cohort": "2v2_mouse_1_human_donor"
       },
       "links": [
-        {"rel": "builds_on", "target": "D-002"},
-        {"rel": "depends_on", "target": "D-003"},
-        {"rel": "depends_on", "target": "D-005"}
+        {
+          "rel": "builds_on",
+          "target": "D-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-005"
+        }
       ],
-      "sources": ["docs/paper/story_freeze.md", "docs/paper/results_fig4_mouse_human.md", "docs/paper/fig5-story-draft.md"],
+      "sources": [
+        "docs/paper/story_freeze.md",
+        "docs/paper/results_fig4_mouse_human.md",
+        "docs/paper/fig5-story-draft.md"
+      ],
       "date": "2026-12-07"
     },
     {
       "id": "F-004",
       "kind": "finding",
       "area": "aki_injury",
-      "topic": ["paper", "coast", "aki", "injury", "fig5"],
+      "topic": [
+        "paper",
+        "coast",
+        "aki",
+        "injury",
+        "fig5"
+      ],
       "title": "Ischemic AKI keeps the S1-S2 transition and erodes the S2-S3 transition as a single step",
       "summary": "In AKI, injured tubules retain ordering (rho 0.91-0.92 even without 3,635 injury genes), while the dominant mean positional injury response forms one step at the S2/S3 boundary (midpoint 0.66-0.67, 390 genes, r=0.95 between mice), losing S3 programs and gaining DNA replication/injury programs.",
       "trust": "measured",
@@ -252,17 +414,34 @@
         "cohort": "2v2_mouse_1_human_donor"
       },
       "links": [
-        {"rel": "builds_on", "target": "D-002"},
-        {"rel": "depends_on", "target": "D-004"}
+        {
+          "rel": "builds_on",
+          "target": "D-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
       ],
-      "sources": ["docs/paper/story_freeze.md", "docs/paper/results_fig5_aki.md", "docs/paper/fig6-story-draft.md"],
+      "sources": [
+        "docs/paper/story_freeze.md",
+        "docs/paper/results_fig5_aki.md",
+        "docs/paper/fig6-story-draft.md"
+      ],
       "date": "2026-12-03"
     },
     {
       "id": "F-005",
       "kind": "finding",
       "area": "residual_niche",
-      "topic": ["aki", "residual", "fibrinogen", "lrg1", "niche", "supplement"],
+      "topic": [
+        "aki",
+        "residual",
+        "fibrinogen",
+        "lrg1",
+        "niche",
+        "supplement"
+      ],
       "title": "Removing PT COAST position separates inflammatory (fibrinogen/Lrg1/Cxcl1) vs regenerative (Krt8/cycling) AKI patches",
       "summary": "Before positional adjustment, fibrinogen looks like an S1 marker anti-correlated with KIM-1 (Havcr1). After subtracting the smooth COAST positional trend, KIM-1 and S1 markers drop to r~0 and injured PT at matched position splits into spatially segregated inflammatory/secretory patches (Fga/b/g, Lrg1, C3, Cebpd, Osmr, Cxcl1, Lcn2) vs regenerative patches (Krt8/20, Anxa3, Mki67, Pcna). Exploratory (2 mice, 1 time point).",
       "trust": "measured",
@@ -272,16 +451,31 @@
         "cohort": "2v2_mouse_1_human_donor"
       },
       "links": [
-        {"rel": "builds_on", "target": "F-004"}
+        {
+          "rel": "builds_on",
+          "target": "F-004"
+        }
       ],
-      "sources": ["docs/results/pt-residual-geography.md", "docs/results/pt-niche-deconfounding.md", "analysis/paper/niche/fibrinogen.py", "analysis/paper/niche/patch_program.py"],
+      "sources": [
+        "docs/results/pt-residual-geography.md",
+        "docs/results/pt-niche-deconfounding.md",
+        "analysis/paper/niche/fibrinogen.py",
+        "analysis/paper/niche/patch_program.py"
+      ],
       "date": "2026-12-14"
     },
     {
       "id": "F-006",
       "kind": "finding",
       "area": "generality",
-      "topic": ["coast", "testis", "generality", "scprisma", "pace", "supplement"],
+      "topic": [
+        "coast",
+        "testis",
+        "generality",
+        "scprisma",
+        "pace",
+        "supplement"
+      ],
       "title": "COAST generalizes to mouse testis tubules, beats scPrisma under partial coverage, and preserves uneven Sertoli pace",
       "summary": "On Chakravorty et al. 2026 seqFISH+ Sertoli-per-tubule data (324 tubules, 2 mice), COAST achieves Spearman 0.96 vs published angle (0.92 vs independent germ-cell stage), halves partial-coverage placement error vs scPrisma in joint fits (10-16 deg vs 20-38 deg), and retains uneven Sertoli program pace (stages IV-VIII ~2x faster than IX-XII) that even-angle pipelines remove.",
       "trust": "measured",
@@ -289,16 +483,26 @@
         "method": "coast"
       },
       "links": [
-        {"rel": "supports", "target": "D-002"}
+        {
+          "rel": "supports",
+          "target": "D-002"
+        }
       ],
-      "sources": ["docs/results/other-tissues-generality.md"],
+      "sources": [
+        "docs/results/other-tissues-generality.md"
+      ],
       "date": "2026-12-17"
     },
     {
       "id": "F-007",
       "kind": "finding",
       "area": "cross_species",
-      "topic": ["human", "attenuation", "external", "validation"],
+      "topic": [
+        "human",
+        "attenuation",
+        "external",
+        "validation"
+      ],
       "title": "External check of human PT gradient attenuation",
       "summary": "Independent external validation check examining whether attenuated positional gradients in human PT relative to mouse replicate outside our single-donor Visium HD cohort.",
       "trust": "measured",
@@ -306,16 +510,27 @@
         "cohort": "2v2_mouse_1_human_donor"
       },
       "links": [
-        {"rel": "supports", "target": "F-003"}
+        {
+          "rel": "supports",
+          "target": "F-003"
+        }
       ],
-      "sources": ["docs/results/human-gradient-attenuation-external.md"],
+      "sources": [
+        "docs/results/human-gradient-attenuation-external.md"
+      ],
       "date": "2026-11-11"
     },
     {
       "id": "F-008",
       "kind": "finding",
       "area": "pathways_statistics",
-      "topic": ["nb-gam", "gene-model", "planted-benchmark", "audit", "nb65-103"],
+      "topic": [
+        "nb-gam",
+        "gene-model",
+        "planted-benchmark",
+        "audit",
+        "nb65-103"
+      ],
       "title": "NB-GLM gene model audit and planted ground-truth benchmarks (pre-v4fix/package era)",
       "summary": "Archived notebooks 65-67, 87, and 100-103 froze and audited the negative-binomial GAM specification and planted pathway/gene benchmarks on the package_pseudospace coordinate, characterizing power and calibration under specimen-level nulls.",
       "trust": "measured",
@@ -324,7 +539,10 @@
         "method": "package_pseudospace"
       },
       "links": [
-        {"rel": "builds_on", "target": "D-006"}
+        {
+          "rel": "builds_on",
+          "target": "D-006"
+        }
       ],
       "sources": [
         "docs/results/archive/pt-gene-model-nb.md",
@@ -338,7 +556,12 @@
       "id": "F-009",
       "kind": "finding",
       "area": "segmentation",
-      "topic": ["contamination", "neighbour-filter", "audit", "nb104-109"],
+      "topic": [
+        "contamination",
+        "neighbour-filter",
+        "audit",
+        "nb104-109"
+      ],
       "title": "Bin-level contamination audit and neighbour-marker filtering of segmented PT units (pre-v4fix)",
       "summary": "Archived notebooks 104 and 109 audited adjacent-cell/stromal transcript spillover into segmented tubule cross-sections and tested neighbour-marker filtering. Useful reference when interpreting stromal genes (e.g. Col1a1/2) in residual analyses.",
       "trust": "measured",
@@ -356,7 +579,12 @@
       "id": "F-010",
       "kind": "finding",
       "area": "aki_injury",
-      "topic": ["external-iri", "human-aki", "validation", "nb94-105"],
+      "topic": [
+        "external-iri",
+        "human-aki",
+        "validation",
+        "nb94-105"
+      ],
       "title": "External mouse IRI and human AKI benchmark analyses (pre-v4fix/package era)",
       "summary": "Archived notebooks 94, 98, and 105 projected external mouse IRI (including Visium v1 spatial IRI) and human AKI datasets onto the PT axis to test replication of injury call lists and geography over time.",
       "trust": "measured",
@@ -376,7 +604,12 @@
       "id": "F-011",
       "kind": "finding",
       "area": "cross_species",
-      "topic": ["orthologs", "paralogs", "non-one-to-one", "nb62-86"],
+      "topic": [
+        "orthologs",
+        "paralogs",
+        "non-one-to-one",
+        "nb62-86"
+      ],
       "title": "Non-one-to-one orthologs and paralog substitution analysis (pre-v4fix)",
       "summary": "Archived notebooks 62, 64, and 86 tested whether apparent human-vs-mouse PT positional differences are explained by paralog substitution or non-one-to-one ortholog mappings.",
       "trust": "measured",
@@ -385,7 +618,10 @@
         "method": "package_pseudospace"
       },
       "links": [
-        {"rel": "depends_on", "target": "D-005"}
+        {
+          "rel": "depends_on",
+          "target": "D-005"
+        }
       ],
       "sources": [
         "docs/results/archive/pt-non-one-to-one.md",
@@ -397,7 +633,12 @@
       "id": "X-001",
       "kind": "dead_end",
       "area": "generality",
-      "topic": ["testis", "coast", "scprisma", "genes"],
+      "topic": [
+        "testis",
+        "coast",
+        "scprisma",
+        "genes"
+      ],
       "title": "Search for a cycling testis gene uniquely discovered by COAST and missed by the original paper",
       "summary": "265 genes called by COAST NB test in both mice but missed by the paper's test all sit just below the paper's 50-degree cutoff, have small amplitude, or come from non-Sertoli contamination (best case Elf1: 1.7-1.9x FC, misses cutoff by 8 deg). Do not claim unique gene discovery in testis; the real advantages are joint partial-coverage placement and pace preservation.",
       "trust": "measured",
@@ -405,17 +646,28 @@
         "method": "coast"
       },
       "links": [
-        {"rel": "builds_on", "target": "F-006"}
+        {
+          "rel": "builds_on",
+          "target": "F-006"
+        }
       ],
       "reopen_if": "A deeper or single-cell-resolved testis dataset with a broader gene panel (including RA pathway genes absent here) is tested.",
-      "sources": ["docs/results/other-tissues-generality.md"],
+      "sources": [
+        "docs/results/other-tissues-generality.md"
+      ],
       "date": "2026-12-17"
     },
     {
       "id": "X-002",
       "kind": "dead_end",
       "area": "generality",
-      "topic": ["coast", "intestine", "liver", "generality", "tiles"],
+      "topic": [
+        "coast",
+        "intestine",
+        "liver",
+        "generality",
+        "tiles"
+      ],
       "title": "COAST fails on Visium HD intestine villus-only tiles and human liver hepatocyte tiles",
       "summary": "On mouse ileum Visium HD 32 um tiles, crypt->villus reaches 0.84 (no better than PC1 0.86) and villus enterocytes alone fail (0.03 pooled). On human liver C107 24-64 um hepatocyte tiles, COAST gets 0.01-0.47 vs PC1 0.60 and 8-marker score 0.59.",
       "trust": "measured",
@@ -423,17 +675,29 @@
         "method": "coast"
       },
       "links": [
-        {"rel": "builds_on", "target": "F-006"}
+        {
+          "rel": "builds_on",
+          "target": "F-006"
+        }
       ],
       "reopen_if": "Units are cleanly segmented single-cell-type anatomical structures (matching kidney tubules / testis cross-sections) rather than mixed-cell-type square grid tiles.",
-      "sources": ["docs/results/other-tissues-generality.md"],
+      "sources": [
+        "docs/results/other-tissues-generality.md"
+      ],
       "date": "2026-12-17"
     },
     {
       "id": "X-003",
       "kind": "dead_end",
       "area": "reconstruction",
-      "topic": ["reconstruction", "ot", "flow", "covariance", "offset", "nb15-29"],
+      "topic": [
+        "reconstruction",
+        "ot",
+        "flow",
+        "covariance",
+        "offset",
+        "nb15-29"
+      ],
       "title": "Pre-COAST generative latent-atlas variants (OT flow, residual covariance, constant offsets, ordered init, partial registration)",
       "summary": "Notebooks 15-29 tested OT probability flow, Gaussian/NB count atlases, residual covariance, constant specimen offsets, ordered anatomical initialization, and partial ordered registration on pre-v4fix healthy controls. None consistently outperformed strong source scFates/DPT neighbor references, and several suffered from coverage/library-size confounding or S2 rank collapse.",
       "trust": "measured",
@@ -452,7 +716,13 @@
       "id": "X-004",
       "kind": "dead_end",
       "area": "reconstruction",
-      "topic": ["reconstruction", "landmarks", "lcp", "lrs-z", "nb51-53"],
+      "topic": [
+        "reconstruction",
+        "landmarks",
+        "lcp",
+        "lrs-z",
+        "nb51-53"
+      ],
       "title": "Landmark count-position model (LCP) and ablation ladder (NB 51-52) not adopted as final method",
       "summary": "LCP fixed within-segment gene-fold stability (0.96 vs scFates 0.60) but failed the held-out-gene margin over segment+coverage oracle (3/6 mouse cells); count likelihood, zone shapes, specimen balancing, and joint species ablations failed pre-registered margins over simple landmark ratios. Superseded by COAST.",
       "trust": "measured",
@@ -462,27 +732,44 @@
       },
       "superseded_by": "D-002",
       "reopen_if": "A lightweight zero-fitting baseline is needed for comparison against COAST in an ablation table.",
-      "sources": ["docs/results/archive/pseudostructure-current-state.md"],
+      "sources": [
+        "docs/results/archive/pseudostructure-current-state.md"
+      ],
       "date": "2026-10-05"
     },
     {
       "id": "X-005",
       "kind": "dead_end",
       "area": "reconstruction",
-      "topic": ["depth", "validation", "geometry", "kidney"],
+      "topic": [
+        "depth",
+        "validation",
+        "geometry",
+        "kidney"
+      ],
       "title": "Physical capsule/glomerular depth cannot serve as a model-selection target for PT longitudinal order",
       "summary": "Winding nephrons and unknown tubule-to-nephron memberships weaken physical depth as a longitudinal ground truth. Report physical depth only as an after-the-fact diagnostic, never to select or tune a reconstruction model.",
       "trust": "measured",
       "under": {},
       "reopen_if": "3D serial-section tracing or direct nephron-membership lineage labels become available.",
-      "sources": ["docs/results/archive/pseudostructure-current-state.md", "CLAUDE.md"],
+      "sources": [
+        "docs/results/archive/pseudostructure-current-state.md",
+        "CLAUDE.md"
+      ],
       "date": "2026-10-05"
     },
     {
       "id": "L-001",
       "kind": "literature_review",
       "area": "literature",
-      "topic": ["literature", "novelty", "citations", "manuscript", "human-vs-mouse", "aki"],
+      "topic": [
+        "literature",
+        "novelty",
+        "citations",
+        "manuscript",
+        "human-vs-mouse",
+        "aki"
+      ],
       "title": "Manuscript novelty ledger and verified citation checks (A-H)",
       "summary": "Comprehensive novelty verdicts (SGLT2/SGLT1 Vrhovac 2015 / Madunic 2017, PT staging Lake 2019 / Muto 2021 / Hinze 2022, PCK1 mouse direction conflict) plus line-by-line verified reference checks across intro, methods, results, and clinical hooks.",
       "trust": "measured",
@@ -490,8 +777,14 @@
         "paper_story": "2026-12-07"
       },
       "links": [
-        {"rel": "reviews", "target": "F-003"},
-        {"rel": "reviews", "target": "F-004"}
+        {
+          "rel": "reviews",
+          "target": "F-003"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-004"
+        }
       ],
       "sources": [
         "docs/paper/literature-novelty-ledger.md",
@@ -505,14 +798,26 @@
       "id": "L-002",
       "kind": "literature_review",
       "area": "literature",
-      "topic": ["literature", "continuous-analysis", "trajectories", "gradients", "pathways"],
+      "topic": [
+        "literature",
+        "continuous-analysis",
+        "trajectories",
+        "gradients",
+        "pathways"
+      ],
       "title": "Continuous-axis & trajectory analysis literature review (140 full-text notes)",
       "summary": "Deep survey of 140 papers covering gene dynamics along trajectories, continuous pathway testing, spatial gradients, and trajectory comparison methods (organized in 4 thematic syntheses plus full-text notes).",
       "trust": "measured",
       "under": {},
       "links": [
-        {"rel": "reviews", "target": "F-002"},
-        {"rel": "reviews", "target": "D-006"}
+        {
+          "rel": "reviews",
+          "target": "F-002"
+        },
+        {
+          "rel": "reviews",
+          "target": "D-006"
+        }
       ],
       "sources": [
         "docs/research/continuous-analysis-literature.md",
@@ -527,29 +832,53 @@
       "id": "L-003",
       "kind": "literature_review",
       "area": "literature",
-      "topic": ["literature", "pseudostructure", "methods", "phenopath", "mefisto", "novosparc"],
+      "topic": [
+        "literature",
+        "pseudostructure",
+        "methods",
+        "phenopath",
+        "mefisto",
+        "novosparc"
+      ],
       "title": "Pseudostructure reconstruction methodological precedents survey",
       "summary": "Survey of latent progression, multi-group smooth factor, and spatial reconstruction precedents (PhenoPath, MEFISTO, novoSpaRc, etc.) establishing novelty boundaries for repeated-object anatomical reconstruction.",
       "trust": "measured",
       "under": {},
       "links": [
-        {"rel": "reviews", "target": "D-002"}
+        {
+          "rel": "reviews",
+          "target": "D-002"
+        }
       ],
-      "sources": ["docs/research/pseudostructure-methods-survey.md"],
+      "sources": [
+        "docs/research/pseudostructure-methods-survey.md"
+      ],
       "date": "2026-10-04"
     },
     {
       "id": "L-004",
       "kind": "literature_review",
       "area": "literature",
-      "topic": ["literature", "aki", "external-datasets", "repair-niches", "spatial"],
+      "topic": [
+        "literature",
+        "aki",
+        "external-datasets",
+        "repair-niches",
+        "spatial"
+      ],
       "title": "External spatial AKI datasets and repair-niches literature reviews",
       "summary": "Catalog of public spatial/single-cell AKI and IRI datasets plus literature review of PT repair niches and injury-response states.",
       "trust": "measured",
       "under": {},
       "links": [
-        {"rel": "reviews", "target": "F-004"},
-        {"rel": "reviews", "target": "F-010"}
+        {
+          "rel": "reviews",
+          "target": "F-004"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-010"
+        }
       ],
       "sources": [
         "docs/research/external-spatial-aki-datasets.md",
@@ -561,13 +890,22 @@
       "id": "L-005",
       "kind": "literature_review",
       "area": "literature",
-      "topic": ["literature", "androgen", "s3", "disease-genetics", "pt"],
+      "topic": [
+        "literature",
+        "androgen",
+        "s3",
+        "disease-genetics",
+        "pt"
+      ],
       "title": "Androgen S3 zonation and kidney disease genetics along PT literature reviews",
       "summary": "Focused biological literature reviews on androgen-driven S3 sexual dimorphism/zonation and monogenic/GWAS kidney disease genetics mapped along the proximal tubule.",
       "trust": "measured",
       "under": {},
       "links": [
-        {"rel": "reviews", "target": "F-002"}
+        {
+          "rel": "reviews",
+          "target": "F-002"
+        }
       ],
       "sources": [
         "docs/research/androgen-s3-literature.md",
@@ -579,13 +917,22 @@
       "id": "L-006",
       "kind": "literature_review",
       "area": "literature",
-      "topic": ["literature", "non-one-to-one", "orthologs", "samap", "cross-species"],
+      "topic": [
+        "literature",
+        "non-one-to-one",
+        "orthologs",
+        "samap",
+        "cross-species"
+      ],
       "title": "Non-one-to-one orthologs and SAMap cross-species literature report",
       "summary": "Literature review and SAMap assessment for handling many-to-many orthologs and paralog substitution in cross-species spatial transcriptomics.",
       "trust": "measured",
       "under": {},
       "links": [
-        {"rel": "reviews", "target": "F-011"}
+        {
+          "rel": "reviews",
+          "target": "F-011"
+        }
       ],
       "sources": [
         "docs/results/non-one-to-one/literature_report.md",
@@ -597,22 +944,39 @@
       "id": "L-007",
       "kind": "literature_review",
       "area": "literature",
-      "topic": ["literature", "contamination", "networks", "variability", "evolution"],
+      "topic": [
+        "literature",
+        "contamination",
+        "networks",
+        "variability",
+        "evolution"
+      ],
       "title": "Methods scout: contamination, co-expression networks, tubule variability, and gradient evolution",
       "summary": "Broad methods scout covering ambient/neighbour contamination correction, pathway/co-expression networks, tubule-to-tubule variability, and cross-species gradient evolution.",
       "trust": "measured",
       "under": {},
       "links": [
-        {"rel": "reviews", "target": "F-009"}
+        {
+          "rel": "reviews",
+          "target": "F-009"
+        }
       ],
-      "sources": ["docs/research/methods-scout-contamination-networks-variability-evolution.md"],
+      "sources": [
+        "docs/research/methods-scout-contamination-networks-variability-evolution.md"
+      ],
       "date": "2026-10-18"
     },
     {
       "id": "Q-001",
       "kind": "open_question",
       "area": "residual_niche",
-      "topic": ["aki", "fibrinogen", "residual", "literature", "validation"],
+      "topic": [
+        "aki",
+        "fibrinogen",
+        "residual",
+        "literature",
+        "validation"
+      ],
       "title": "Literature novelty and orthogonal validation of the position-adjusted inflammatory vs regenerative AKI patch split",
       "summary": "Need to check full IRI single-cell atlases before claiming the inflammatory (fibrinogen/Lrg1/Cebpd/Osmr/Cxcl1) vs regenerative (Krt8/Mki67) split itself is novel (likely novel part is spatial segregation at matched PT position). Future wet-lab/image checks: H&E severity scoring, later time point recovery, fibrinogen + Ki-67/KRT8 imaging.",
       "trust": "agent_claim",
@@ -621,10 +985,171 @@
         "segmentation": "v4fix"
       },
       "links": [
-        {"rel": "builds_on", "target": "F-005"}
+        {
+          "rel": "builds_on",
+          "target": "F-005"
+        }
       ],
-      "sources": ["docs/results/pt-residual-geography.md"],
+      "sources": [
+        "docs/results/pt-residual-geography.md"
+      ],
       "date": "2026-12-14"
+    },
+    {
+      "id": "F-012",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "within-s2",
+        "fibrinogen",
+        "kim1",
+        "fig5",
+        "last-row"
+      ],
+      "title": "Final AKI figure row: axial staging of 7 injury programmes and opposing AKI-only gradients inside PT-S2",
+      "summary": "Built analysis/paper/fig5_aki_last_row.py. Removing segment labels, library size, and 2D cortical depth yields 29 replicated AKI-only within-S2 gradient genes vs [0,0] in balanced mixed-pair swaps. Inside S2, Fibrinogen falls (rho -0.45/-0.40; injury-blind -0.43/-0.37) while KIM-1/Dediff rises (+0.61/+0.63; injury-blind +0.49/+0.52), flat in controls (+0.01/+0.06).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_aki_last_row.py",
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-001"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-004"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-005"
+        }
+      ]
+    },
+    {
+      "id": "F-013",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "human-vs-mouse",
+        "coast",
+        "within-segment",
+        "oat3",
+        "pck1",
+        "fig4",
+        "last-row"
+      ],
+      "title": "Final human-vs-mouse figure row: nuclear intra-segment gradient rewiring and OAT3/PEPCK inversions beyond labels and mito",
+      "summary": "Built analysis/paper/fig4_hvm_last_row.py across 8,081 shared nuclear genes covarying depth, library, and mito fraction. PT-S1 shows 66 mouse-only and 10 human-only gradients (swap nulls [0,0]); PT-S3 shows 38 mouse-only and 1 human-only (nulls [0,0]). Slc22a8 (OAT3) inverts inside S1 (M +0.19/+0.39 vs H -0.35/-0.41, null [0,0]) and Pck1 inverts inside S2 (M -0.42/-0.33 vs H +0.10/+0.30, null [0,0]).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig4_hvm_last_row.py",
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-005"
+        }
+      ]
+    },
+    {
+      "id": "F-014",
+      "kind": "finding",
+      "area": "generality",
+      "topic": [
+        "coast",
+        "liver",
+        "merfish",
+        "lobule",
+        "generality",
+        "other-tissues"
+      ],
+      "title": "COAST generalizes to cleanly segmented MERFISH mouse liver hepatocytes (rho=0.69 vs non-hepatocyte vascular landmarks)",
+      "summary": "On Figshare 19310672 MERFISH mouse liver (26,615 segmented hepatocytes, 307 genes), COAST recovers repeating hepatic lobules without x/y (Spearman 0.691 vs non-hepatocyte portal/central vascular distance ratio; PC1 0.161, PC2 0.806, null <=0.021; zone class 0.813; Cyp2f2 -0.74, Pck1 -0.57, Oat +0.67). Directly confirms X-002 boundary condition: segmented single-cell-type units work where Visium HD square tiles failed.",
+      "trust": "measured",
+      "under": {
+        "method": "coast"
+      },
+      "sources": [
+        "analysis/other_tissues/liver_merfish/run_liver_merfish.py",
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-003"
+        },
+        {
+          "rel": "supports",
+          "target": "D-002"
+        }
+      ]
+    },
+    {
+      "id": "F-015",
+      "kind": "finding",
+      "area": "generality",
+      "topic": [
+        "coast",
+        "cortex",
+        "brain",
+        "layers",
+        "generality",
+        "other-tissues"
+      ],
+      "title": "COAST generalizes to segmented mouse brain cortex excitatory neurons (strict monotonic L2/3->L6b, rho=0.75)",
+      "summary": "On Figshare 29318465 segmented mouse cortex (844 excitatory neurons, 648 genes), COAST recovers all 6 cortical layers in 100% strict monotonic anatomical order without x/y or labels (L2/3 IT 0.14 -> L4 0.29 -> L5 IT 0.54 -> L6 IT 0.68 -> L6 CT 0.81 -> L6b 0.88; Spearman 0.749 vs PC1 0.721, null <=0.095).",
+      "trust": "measured",
+      "under": {
+        "method": "coast"
+      },
+      "sources": [
+        "analysis/other_tissues/cortex/run_cortex.py",
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-003"
+        },
+        {
+          "rel": "supports",
+          "target": "D-002"
+        }
+      ]
     }
   ]
 }
