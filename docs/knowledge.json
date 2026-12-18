@@ -1150,6 +1150,94 @@
           "target": "D-002"
         }
       ]
+    },
+    {
+      "id": "F-016",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "novelty",
+        "igfbp7",
+        "kim1",
+        "hmox1",
+        "slc48a1",
+        "cyp24a1",
+        "within-s2"
+      ],
+      "title": "Novel intra-S2 AKI polarization separates NephroCheck biomarker Igfbp7/Fibrinogen/Spink1 from KIM-1 and heme-handling Hmox1/Slc48a1",
+      "summary": "Within PT-S2 (depth & library adjusted, null=[0,0], injury-blind verified), early-S2 AKI enrichment pairs Fibrinogen and Spp1 with clinical NephroCheck biomarker Igfbp7 (-0.26/-0.22; blind -0.24/-0.20; ctrl -0.03/-0.08) and Spink1 (-0.33/-0.21), directly opposing late-S2 enrichment of Havcr1/KIM-1 (+0.51/+0.58) and coupled heme-handling pair Hmox1 (+0.32/+0.31) + Slc48a1/HRG1 (+0.23/+0.20). Cyp24a1 simultaneously loses its healthy within-S2 gradient (ctrl -0.30/-0.33 -> AKI -0.08/+0.03).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_aki_last_row.py",
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-001"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-012"
+        }
+      ]
+    },
+    {
+      "id": "F-017",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "human-vs-mouse",
+        "novelty",
+        "oat3",
+        "oat2",
+        "pdk4",
+        "mme",
+        "agt",
+        "psat1",
+        "within-s1",
+        "within-s2"
+      ],
+      "title": "Novel human-specific intra-S1 OAT3->OAT2 drug-transporter handoff and intra-S1/S2 PDK4 & MME (neprilysin) inversions",
+      "summary": "Beyond labels, depth, library, and mito fraction (null=[0,0]), COAST resolves an intra-S1 organic-anion handoff unique to human: Slc22a8/OAT3 falls (-0.35/-0.41; inverted vs mouse +0.19/+0.39) while Slc22a7/OAT2 rises (+0.30/+0.27; flat in mouse). Simultaneously, PDK4 (glucose-vs-FAO switch) and MME (neprilysin, sacubitril target) rise in mouse S2 (+0.19/+0.15, +0.24/+0.25) but fall across both human S1 and S2 (-0.33/-0.33, -0.26/-0.28), while Agt rises counter-gradient to MME inside human S1 (+0.23/+0.25) alongside human-only declining Psat1 (-0.36/-0.35).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig4_hvm_last_row.py",
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-013"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-005"
+        }
+      ]
     }
   ]
 }

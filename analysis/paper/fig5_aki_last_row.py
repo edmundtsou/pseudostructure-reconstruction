@@ -59,7 +59,7 @@ PROGRAMMES = [
 
 FIB_GENES = ['Fga', 'Fgb', 'Fgg']
 INJ_GENES = ['Havcr1', 'Krt8', 'Krt20', 'Anxa2', 'Anxa3']
-HIGHLIGHT_GENES = ['Fgg', 'Fga', 'Fgb', 'Havcr1', 'Anxa2', 'Krt20', 'Krt8', 'Hmox1', 'Spp1', 'Slc34a1']
+HIGHLIGHT_GENES = ['Fgg', 'Fga', 'Spp1', 'Igfbp7', 'Spink1', 'Havcr1', 'Anxa3', 'Krt20', 'Hmox1', 'Slc48a1', 'Cyp24a1', 'Slc34a1']
 
 
 def _radial_boundary_depth(xy: np.ndarray) -> np.ndarray:
@@ -422,14 +422,16 @@ def main(argv: list[str] | None = None) -> int:
     ax.scatter(grad_df.loc[sig_neg, 'rho_ctrl_mean'], grad_df.loc[sig_neg, 'rho_aki_mean'], s=6, color='#2C6FAC', alpha=0.8, lw=0)
     label_offsets = {
         'Havcr1': (-0.03, 0.01, 'right'),
-        'Anxa2': (0.03, 0.02, 'left'),
+        'Anxa3': (0.03, 0.02, 'left'),
         'Krt20': (-0.03, 0.04, 'right'),
-        'Hmox1': (-0.03, -0.02, 'right'),
-        'Krt8': (0.03, -0.02, 'left'),
+        'Hmox1': (0.03, 0.01, 'left'),
+        'Slc48a1': (0.03, -0.02, 'left'),
         'Fga': (0.03, 0.00, 'left'),
-        'Fgb': (-0.03, 0.03, 'right'),
-        'Spp1': (-0.03, -0.01, 'right'),
+        'Spp1': (-0.03, 0.02, 'right'),
         'Fgg': (-0.03, -0.05, 'right'),
+        'Igfbp7': (-0.03, 0.02, 'right'),
+        'Spink1': (0.03, 0.02, 'left'),
+        'Cyp24a1': (0.02, 0.06, 'center'),
         'Slc34a1': (0.03, 0.03, 'left'),
     }
     for g in HIGHLIGHT_GENES:

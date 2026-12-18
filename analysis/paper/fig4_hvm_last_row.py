@@ -247,7 +247,9 @@ def main(argv: list[str] | None = None) -> int:
         return curves, stats
 
     oat3_curves, oat3_stats = _binned_seg_curves('Slc22a8', 'PT-S1')
-    pck1_curves, pck1_stats = _binned_seg_curves('Pck1', 'PT-S2')
+    oat2_curves, oat2_stats = _binned_seg_curves('Slc22a7', 'PT-S1')
+    pdk4_curves, pdk4_stats = _binned_seg_curves('Pdk4', 'PT-S2')
+    mme_curves, mme_stats = _binned_seg_curves('Mme', 'PT-S2')
 
     # --- Build 3-panel Nature Methods figure row (183 mm x 64 mm) ---
     plt.rcParams.update({
@@ -300,10 +302,11 @@ def main(argv: list[str] | None = None) -> int:
         'Slc22a6': (-0.03, -0.05, 'right'),
         'Slc5a12': (0.03, 0.05, 'left'),
         'Slc22a8': (0.03, -0.02, 'left'),
+        'Slc22a7': (0.03, 0.04, 'left'),
+        'Agt': (-0.03, 0.04, 'right'),
         'Pdk4': (0.03, -0.02, 'left'),
         'Psat1': (-0.03, -0.04, 'right'),
-        'Aldob': (0.03, 0.02, 'left'),
-        'Ctsh': (0.03, -0.04, 'left'),
+        'Mme': (0.03, -0.03, 'left'),
     }
     for g, (dx, dy, ha) in s1_highlights.items():
         sub = s1[s1['gene'] == g]
@@ -319,32 +322,42 @@ def main(argv: list[str] | None = None) -> int:
     ax.spines[['top', 'right']].set_visible(False)
     ax.text(-0.18, 1.08, 'b', transform=ax.transAxes, fontsize=9, fontweight='bold')
 
-    # Panel c: Split stacked sub-panels for intra-segment inversions (Slc22a8 in S1, Pck1 in S2)
-    sub_gs = gs[0, 2].subgridspec(2, 1, hspace=0.45)
-    for idx, (gene, seg, label, curves, stats) in enumerate([
-        ('Slc22a8', 'PT-S1', 'OAT3 (Slc22a8) inside S1', oat3_curves, oat3_stats),
-        ('Pck1', 'PT-S2', 'PEPCK (Pck1) inside S2', pck1_curves, pck1_stats),
-    ]):
-        ax = fig.add_subplot(sub_gs[idx, 0])
-        ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
-        for sec, ls in zip(MOUSE, ['-', '--']):
-            ax.plot(curves[sec]['x'], curves[sec]['y'], color=MOUSE_C, lw=1.2, ls=ls, label='Mouse' if (idx == 0 and ls == '-') else None)
-        for sec, ls in zip(HUMAN, ['-', '--']):
-            ax.plot(curves[sec]['x'], curves[sec]['y'], color=HUMAN_C, lw=1.2, ls=ls, label='Human' if (idx == 0 and ls == '-') else None)
-        ax.set_title(label, fontsize=6.0, fontweight='bold', pad=2)
-        ax.set_ylabel('Resid.', fontsize=5.5)
-        if idx == 1:
-            ax.set_xlabel('COAST position within segment', fontsize=6)
-        else:
-            ax.legend(frameon=False, fontsize=5.0, loc='upper right', ncol=2)
-            ax.text(-0.22, 1.24, 'c', transform=ax.transAxes, fontsize=9, fontweight='bold')
-        ax.text(
-            0.03, 0.06,
-            f"M {stats['Ctrl1A2']:+.2f}/{stats['Ctrl1A4']:+.2f} | H {stats['HUK1_COR1']:+.2f}/{stats['HUK1_MED1']:+.2f}",
-            transform=ax.transAxes, fontsize=4.8,
-            bbox=dict(fc='white', ec='#CCCCCC', lw=0.35, pad=1.0),
-        )
-        ax.spines[['top', 'right']].set_visible(False)
+    # Panel c: Split stacked sub-panels for novel intra-segment discoveries:
+    # c1: Human-specific intra-S1 organic-anion handoff (OAT3 falling vs OAT2 rising in Human S1)
+    # c2: Species-inverted intra-S2 fuel-switch & neprilysin (PDK4 & MME)
+    sub_gs = gs[0, 2].subgridspec(2, 1, hspace=0.50)
+
+    # c1: Human intra-S1 OAT3 -> OAT2 handoff (mouse OAT3 rises, OAT2 flat)
+    ax = fig.add_subplot(sub_gs[0, 0])
+    ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
+    for sec, ls in zip(HUMAN, ['-', '--']):
+        ax.plot(oat3_curves[sec]['x'], oat3_curves[sec]['y'], color=HUMAN_C, lw=1.25, ls=ls, label='Human OAT3' if ls == '-' else None)
+        ax.plot(oat2_curves[sec]['x'], oat2_curves[sec]['y'], color='#E08A1E', lw=1.25, ls=ls, label='Human OAT2' if ls == '-' else None)
+    for sec, ls in zip(MOUSE, ['-', '--']):
+        ax.plot(oat3_curves[sec]['x'], oat3_curves[sec]['y'], color=MOUSE_C, lw=0.95, ls=ls, alpha=0.75, label='Mouse OAT3' if ls == '-' else None)
+    ax.set_title('Human intra-S1 OAT3 → OAT2 handoff', fontsize=5.8, fontweight='bold', pad=2)
+    ax.set_ylabel('Resid.', fontsize=5.5)
+    ax.legend(frameon=False, fontsize=4.6, loc='lower left', ncol=2)
+    ax.text(-0.22, 1.24, 'c', transform=ax.transAxes, fontsize=9, fontweight='bold')
+    ax.spines[['top', 'right']].set_visible(False)
+
+    # c2: Species-inverted PDK4 inside PT-S2 (rising in mouse, falling in human)
+    ax = fig.add_subplot(sub_gs[1, 0])
+    ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
+    for sec, ls in zip(MOUSE, ['-', '--']):
+        ax.plot(pdk4_curves[sec]['x'], pdk4_curves[sec]['y'], color=MOUSE_C, lw=1.25, ls=ls, label='Mouse PDK4' if ls == '-' else None)
+    for sec, ls in zip(HUMAN, ['-', '--']):
+        ax.plot(pdk4_curves[sec]['x'], pdk4_curves[sec]['y'], color=HUMAN_C, lw=1.25, ls=ls, label='Human PDK4' if ls == '-' else None)
+    ax.set_title('Inverted PDK4 inside S2 (MME similar)', fontsize=5.8, fontweight='bold', pad=2)
+    ax.set_ylabel('Resid.', fontsize=5.5)
+    ax.set_xlabel('COAST position within segment', fontsize=6)
+    ax.text(
+        0.03, 0.06,
+        f"M {pdk4_stats['Ctrl1A2']:+.2f}/{pdk4_stats['Ctrl1A4']:+.2f} | H {pdk4_stats['HUK1_COR1']:+.2f}/{pdk4_stats['HUK1_MED1']:+.2f}",
+        transform=ax.transAxes, fontsize=4.8,
+        bbox=dict(fc='white', ec='#CCCCCC', lw=0.35, pad=1.0),
+    )
+    ax.spines[['top', 'right']].set_visible(False)
 
     fig.savefig(out_dir / 'fig4_hvm_last_row.pdf', dpi=300)
     fig.savefig(out_dir / 'fig4_hvm_last_row.png', dpi=300)
@@ -355,7 +368,9 @@ def main(argv: list[str] | None = None) -> int:
         'segment_summary': seg_summary,
         'exemplars': {
             'Slc22a8_PT-S1': oat3_stats,
-            'Pck1_PT-S2': pck1_stats,
+            'Slc22a7_PT-S1': oat2_stats,
+            'Pdk4_PT-S2': pdk4_stats,
+            'Mme_PT-S2': mme_stats,
         },
     }
     (out_dir / 'hvm_last_row_summary.json').write_text(json.dumps(summary, indent=2) + '\n')
