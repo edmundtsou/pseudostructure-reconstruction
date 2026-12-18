@@ -90,7 +90,12 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
   construction). d same order first (COAST rank vs the original's Tubule
   Angle, median circular difference 6°); e share per window; f method share vs measured share (COAST r 0.79,
   24 windows; the original is a vertical line). COAST's one miss is the 330°→0° step (0.13–0.15 vs measured
-  0.04–0.10), where its coordinate is measured from stage-I onset.
+  0.04–0.10). Correction (2026-12-18): this is not an origin artefact. The open curve's ends sit at ~184° (IV-VI /
+  VII-VIII; `compare_cut.csv`), and re-measuring from stage-I onset (`s = (t0 - t) % 1`) is continuous at 0°, so the
+  330°→0° step is real curve length: COAST's curve runs a long arc through XI-XII→I where the 30° window measure
+  sees modest change. The germ-stage clock instead calls XI-XII→I-III relatively fast (rate 79-95), so the two
+  measures disagree at this step; unresolved. Re-measuring also joins the curve's two ends at 184°, so the end-to-end
+  gap is not counted in the 180° step.
 - **Literature check on the pace finding (2026-12-17; full texts read unless noted).**
   - Chakravorty 2026 (PMC13326559): even angles by construction; sharp single-gene peaks; no program-level rate.
   - Gewiss et al. 2021 Biol Reprod (PMC8689118, Griswold lab): Sertoli scRNA-seq gives two main states, stages VII–VIII
@@ -178,3 +183,7 @@ Evidence that the uneven pace is in the tissue and not made by COAST:
 Limits: two mice from one dataset; a targeted gene panel (stage coverage of the panel could shape which stages look
 busy); expression distance is not functional progress; spillover from germ cells is reduced (>= 2x Sertoli genes),
 not excluded. Not yet done: third untreated section, a germ-gene pace control, whole-transcriptome spatial data.
+
+Panel c of the pace supplement now shows the COAST curve itself: the 50 ElPiGraph nodes on Harmonized PC1-2, the space
+the curve is fitted in (2026-12-18). The earlier equal-time window means were dropped (they duplicated f and read as a
+second curve).

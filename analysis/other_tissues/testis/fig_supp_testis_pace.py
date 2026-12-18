@@ -1,7 +1,7 @@
 """Supplementary figure: the Sertoli program does not advance at an even pace through the seminiferous epithelial cycle.
 Top row, context: a section (mouse 0525) with tubules coloured by germ-cell stage; b UMAP of per-tubule Sertoli profiles
-with the COAST curve; c Harmonized PC1-PC2 coloured by stage, with the mean position of each 30 deg window
-of Tubule Angle (equal time steps): close steps = slow, far steps = fast.
+with the COAST curve; c the same curve in the space it is fitted in
+(Harmonized PCs 1-2 of 50), its 50 ElPiGraph nodes, tubules coloured by germ-cell stage.
 Bottom row: d same order: COAST rank vs the original's Tubule Angle (tubule sections are random time points, so the
 angle is time). e the same tubules placed evenly (original) and by expression change (COAST), with tubule density
 along each axis: crowded = slow change. f share of the cycle's expression change per 30 deg window; measured =
@@ -49,11 +49,11 @@ ax.plot(*N.T, c="k", lw=0.9); ax.scatter(*N[[0, -1]].T, s=18, c="k", zorder=5)
 ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("UMAP 1"); ax.set_ylabel("UMAP 2")
 cax = ax.inset_axes([0.3, 0.45, 0.4, 0.04]); cb = fig.colorbar(sc_, cax=cax, orientation="horizontal", ticks=[0, 1])
 cb.outline.set_visible(False); cb.ax.tick_params(length=0, labelsize=5.5, pad=1); cb.set_label("Pseudostructure", fontsize=5.5, labelpad=1)
-# c: integrated components 1-2 by stage, with equal time steps (30 deg windows of Tubule Angle)
+# c: the COAST curve (50 nodes) in Harmonized PC1-2, tubules by stage
 ax = fig.add_subplot(gs[0, 2]); Hm = u.obsm["X_harmony"]
 ax.scatter(Hm[o_, 0], Hm[o_, 1], s=5, lw=0, c=[STAGE.get(g, "#dddddd") for g in germ.to_numpy()[o_]], alpha=0.8)
-W = np.array([Hm[(ang >= a_) & (ang < a_ + 30)].mean(0) for a_ in range(0, 360, 30)])
-ax.plot(*np.r_[W, W[:1]][:, :2].T, c="k", lw=0.7); ax.scatter(W[:, 0], W[:, 1], s=14, c="k", zorder=5)
+Nd = u.uns["coast"]["nodes"][np.argsort(u.uns["coast"]["node_pseudostructure"])]   # the 50 ElPiGraph nodes, in curve order
+ax.plot(Nd[:, 0], Nd[:, 1], c="k", lw=0.7); ax.scatter(Nd[:, 0], Nd[:, 1], s=5, c="k", zorder=5); ax.scatter(*Nd[[0, -1], :2].T, s=18, c="k", zorder=6)
 ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("Harmonized PC1"); ax.set_ylabel("Harmonized PC2"); ax.set_aspect("equal", adjustable="datalim")
 sub = gs[1, 1].subgridspec(2, 1, height_ratios=[0.6, 1], hspace=0.08)   # e: placement strip above tubule density
 axs = [fig.add_subplot(gs[1, 0]), fig.add_subplot(sub[1]), fig.add_subplot(gs[1, 2])]
