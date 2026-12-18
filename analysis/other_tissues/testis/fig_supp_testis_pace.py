@@ -1,13 +1,13 @@
-"""Supplementary figure: the Sertoli program does not advance at an even pace through the seminiferous epithelial cycle.
-Top row, context: a section (mouse 0525) with tubules coloured by germ-cell stage; b UMAP of per-tubule Sertoli profiles
-with the COAST curve; c the same curve in the space it is fitted in
-(Harmonized PCs 1-2 of 50), its 50 ElPiGraph nodes, tubules coloured by germ-cell stage.
-Bottom row: d same order: COAST rank vs the original's Tubule Angle (tubule sections are random time points, so the
-angle is time). e the same tubules placed evenly (original) and by expression change (COAST), with tubule density
-along each axis: crowded = slow change. f share of the cycle's expression change per 30 deg window; measured =
-de-noised change between window centroids of Sertoli-enriched genes, no fitted coordinate (testis_speed.py); band =
-range of the two mice. Strips: each tubule's germ-cell stage (germ_stage.py)."""
-from scipy.spatial import ConvexHull, cKDTree
+"""Supplementary figure: the testis seminiferous epithelial cycle (repeated tubules, known answer).
+Top row: a section (mouse 0525) with tubules coloured by germ-cell stage; b the COAST curve (50 ElPiGraph nodes) in the
+space it is fitted in (Harmonized PCs 1-2 of 50), tubules coloured by germ-cell stage; c partial coverage: stages
+removed from mouse 1, which is placed jointly with mouse 2, error against the scPrisma angle (testis_partial_compare.py).
+Bottom row: d same order: COAST rank vs the scPrisma Tubule Angle (tubule sections are random time points, so the
+angle is time). e the same tubules placed evenly (scPrisma) and by expression change (COAST), with tubule density
+along each axis: crowded = slow change. f expression distance per 30 deg window, fraction of the cycle total; direct =
+de-noised change between window centroids of Sertoli-enriched genes, no fitted curve (testis_speed.py); COAST steps
+from testis_cyclic.py; band = range of the two mice. Strips: each tubule's germ-cell stage (germ_stage.py)."""
+from scipy.spatial import ConvexHull
 from matplotlib.collections import PolyCollection
 import numpy as np, pandas as pd, anndata as ad, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams.update({"font.size": 6.5, "axes.spines.top": False, "axes.spines.right": False, "font.family": "DejaVu Sans",
@@ -40,21 +40,22 @@ ax.add_collection(PolyCollection(P, facecolors=C_, edgecolors="none", zorder=3))
 ax.set_aspect("equal"); ax.invert_yaxis(); ax.axis("off")
 bb = gs[0, 0].get_position(fig); ax.set_position([0.01, bb.y0 - 0.04, bb.x1 - 0.01 + 0.04, bb.height + 0.06])   # section uses the left margin and part of the gap
 x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim(); ax.plot([x0 + 0.05 * (x1 - x0), x0 + 0.05 * (x1 - x0) + 500], [y0 + 0.04 * (y1 - y0)] * 2, c="k", lw=1.5, solid_capstyle="butt")
-# b: UMAP with the COAST curve, coloured by the coordinate
-ax = fig.add_subplot(gs[0, 1]); U = u.obsm["X_umap"]; o_ = np.random.default_rng(0).permutation(u.n_obs)
-near = cKDTree(u.uns["coast"]["nodes"]).query(u.obsm[u.uns["coast"]["use_rep"]])[1]
-N = np.array([np.median(U[near == k], 0) for k in range(len(u.uns["coast"]["nodes"])) if (near == k).any()])
-sc_ = ax.scatter(*U[o_].T, s=5, lw=0, c=t[o_], cmap="viridis", vmin=0, vmax=1)
-ax.plot(*N.T, c="k", lw=0.9); ax.scatter(*N[[0, -1]].T, s=18, c="k", zorder=5)
-ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("UMAP 1"); ax.set_ylabel("UMAP 2")
-cax = ax.inset_axes([0.3, 0.45, 0.4, 0.04]); cb = fig.colorbar(sc_, cax=cax, orientation="horizontal", ticks=[0, 1])
-cb.outline.set_visible(False); cb.ax.tick_params(length=0, labelsize=5.5, pad=1); cb.set_label("Pseudostructure", fontsize=5.5, labelpad=1)
-# c: the COAST curve (50 nodes) in Harmonized PC1-2, tubules by stage
-ax = fig.add_subplot(gs[0, 2]); Hm = u.obsm["X_harmony"]
+# b: the COAST curve (50 nodes) in Harmonized PC1-2, the space it is fitted in; tubules by stage
+ax = fig.add_subplot(gs[0, 1]); Hm = u.obsm["X_harmony"]; o_ = np.random.default_rng(0).permutation(u.n_obs)
 ax.scatter(Hm[o_, 0], Hm[o_, 1], s=5, lw=0, c=[STAGE.get(g, "#dddddd") for g in germ.to_numpy()[o_]], alpha=0.8)
 Nd = u.uns["coast"]["nodes"][np.argsort(u.uns["coast"]["node_pseudostructure"])]   # the 50 ElPiGraph nodes, in curve order
 ax.plot(Nd[:, 0], Nd[:, 1], c="k", lw=0.7); ax.scatter(Nd[:, 0], Nd[:, 1], s=5, c="k", zorder=5); ax.scatter(*Nd[[0, -1], :2].T, s=18, c="k", zorder=6)
 ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel("Harmonized PC1"); ax.set_ylabel("Harmonized PC2"); ax.set_aspect("equal", adjustable="datalim")
+# c: partial coverage (stability): stages removed from mouse 1, which is placed jointly with mouse 2; error of mouse 1
+# against the scPrisma angle, read through mouse 2 (testis_partial_compare.py); whiskers = scPrisma seeds
+ax = fig.add_subplot(gs[0, 2]); pc = pd.read_csv("out/partial_compare.csv", keep_default_na=False); pc["deg"] = pc["err"] * 360
+pc = pc[pc["fit"].isin(["joint", "full"])]; arcs = ["None", "0-120", "120-240", "240-360", "60-240"]; xb = np.arange(len(arcs))
+for off, (meth, col) in zip((-0.19, 0.19), [("COAST", "#2a78d6"), ("scPrisma", "#eb6834")]):
+    g_ = pc[pc["method"] == meth].groupby("arc")["deg"]; med, lo_, hi_ = (g_.agg(f).reindex(arcs).to_numpy() for f in ("median", "min", "max"))
+    ax.bar(xb + off, med, 0.36, color=col, label=meth)
+    if meth == "scPrisma": ax.errorbar(xb + off, med, yerr=[med - lo_, hi_ - med], fmt="none", ecolor="k", elinewidth=0.6, capsize=1.5)
+ax.set_xticks(xb, ["none"] + [a.replace("-", "–") for a in arcs[1:]], fontsize=4.8)
+ax.set_ylabel("Stage error, mouse 1 (°)"); ax.set_xlabel("Stages removed from mouse 1 (°)"); ax.legend(frameon=False, fontsize=5.5, loc="upper left")
 sub = gs[1, 1].subgridspec(2, 1, height_ratios=[0.6, 1], hspace=0.08)   # e: placement strip above tubule density
 axs = [fig.add_subplot(gs[1, 0]), fig.add_subplot(sub[1]), fig.add_subplot(gs[1, 2])]
 # shares of the cycle's total expression change per 30 deg window (window-boundary steps, both mice)
