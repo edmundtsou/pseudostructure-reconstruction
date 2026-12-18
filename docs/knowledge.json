@@ -1348,6 +1348,92 @@
       ],
       "date": "2026-12-18",
       "reopen_if": "Healthy single-cortical-area multi-mouse MERFISH/STARmap datasets with explicit laminar annotations are tested."
+    },
+    {
+      "id": "F-020",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "dispersion",
+        "canalization",
+        "moran",
+        "spp1",
+        "fibrinogen",
+        "exhaustive-screen"
+      ],
+      "title": "Exhaustive genome-wide H5/H6 screens confirm Spp1/Fgg/Fga as top 3 2D residual niche genes and reveal 110 metabolic genes losing canalization in AKI",
+      "summary": "Unbiased genome-wide 1D-COAST-residualized 2D Moran's I (H5, ~9,700 genes) yields exactly 3 AKI-specific focal niche genes (swap nulls [0,0]): Spp1 (0.33/0.35), Fgg (0.26/0.20), and Fga (0.26/0.20), proving prior fibrinogen/Spp1 focus was unbiased. Genome-wide residual dispersion at matched COAST t (H6) reveals 110 metabolic identity genes (Acsm3, Inmt, Lpl, Acy3, Acat1, Pah, Cyp2e1, Miox) inflating tubule-to-tubule dispersion 2.1-2.8x in AKI (swap nulls [0,0]).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-001"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-018"
+        }
+      ]
+    },
+    {
+      "id": "X-007",
+      "kind": "dead_end",
+      "area": "reconstruction",
+      "topic": [
+        "exhaustive-screen",
+        "interior-peaks",
+        "morphology",
+        "egr1",
+        "dispersion"
+      ],
+      "title": "H7 (interior peaks), H8 (single-gene H&E dilation), HvM-H5 (Egr1), and HvM-H6 (cross-species dispersion) ruled out as standalone main-row leads",
+      "summary": "Systematic genome-wide screens ruled out: H7 sharp interior peaks (0 AKI-specific, 0 human-specific; only 3 mouse-only Pigr/Hpd/Susd2), H8 single-gene H&E area coupling at matched t (only 1 gene each: Mgp in AKI, Ctsb in HvM), HvM-H5 2D residual Moran's I (only Egr1, likely focal surgical ischaemia in human margin), and HvM-H6 cross-species dispersion (confounded by lower human UMI depth).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "reopen_if": "Multi-donor human cohorts with matched sequencing depth and non-ischaemic tissue processing become available."
+    },
+    {
+      "id": "Q-002",
+      "kind": "open_question",
+      "area": "reconstruction",
+      "topic": [
+        "distal-nephron",
+        "ctal",
+        "dct1",
+        "cnt",
+        "beyond-pt",
+        "h9"
+      ],
+      "title": "Verify beyond-PT intra-segment COAST signals in AKI cTAL (97 genes, null=[0,0]) and Human-vs-Mouse DCT1/CNT (35 genes each)",
+      "summary": "Full-nephron H9 screen detected 97 AKI-only within-cTAL gradients (null=[0,0], led by Aldoc, Acsm3, Cacnb4; 8 inverted) and 35 human-only within-DCT1 (null=[0,0], Spp1 inverted) and within-CNT (null=[0,1], Trpm6) gradients. Needs dedicated QC check on non-PT pseudospace ordering and segment boundary purity before any manuscript claim.",
+      "trust": "agent_claim",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18"
     }
   ]
 }

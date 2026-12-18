@@ -32,6 +32,22 @@ Recorded 2026-12-18 under `segmentation=v4fix`, `method=coast`, `paper_story=202
   - **Bonus multi-donor check (CELLxGENE Census, 8 human vs 18 mouse donors, gene-blind COAST):** The human-vs-mouse inversions of `MME` (`p = 1.28e-6` all PT; `1.74e-4` PCT), `PDK4` (`p = 2.43e-5` PCT), and `PSAT1` (`p = 1.54e-5` PCT) replicate across all 8 independent human donors.
 - **Caveats:** Two mouse kidneys vs two healthy cortical sections from one human donor; descriptive and calibrated against balanced mixed-species swaps.
 
+## 4. Exhaustive Hypothesis Matrix (`H1`–`H9`) on Our Own COAST Data
+
+To ensure no stronger COAST-specific biological story was missed, all 9 orthogonal hypothesis classes were systematically screened on `results/coast_runs/{aki,hvm}` with balanced mixed-pair swap nulls:
+
+| Class | Hypothesis | AKI Result (swap nulls) | HvM Result (swap nulls) | Verdict |
+|---|---|---|---|---|
+| **H1** | Within-segment gradients beyond labels, depth, library (+ mito in HvM) | **29** AKI-only S2 genes (`[0,0]`): *Igfbp7/Fga/b/g/Spp1/Spink1* vs *Havcr1/Hmox1/Slc48a1/Anxa3/Krt20*; *Cyp24a1* shifts S2→S3 | **66** M-only / **10** H-only S1 (`[0,0]`): *OAT3→OAT2* handoff, *PDK4/MME* inverted in S2 (`[0,0]`), *Agt/Psat1* in S1 | **Lead winner (Fig. 4 & 5 final rows)** |
+| **H2** | Axial programme peak staging along `[0,1]` | 7 AKI programmes ordered `0.275 → 0.825` (bootstrap CIs, injury-blind verified) | Covered by Fig. 4a/d switch delays | **Included in Fig. 5a** |
+| **H3** | Position-resolved fate-bifurcation window (`Corr(Infl, Regen \| t)`) | Sharp S2–S3 window `t=0.6–0.8` (`r = −0.60/−0.48`), collapses `>0.8` (`−0.10/−0.04`) | N/A (healthy tissue) | **Included in Fig. 5c** |
+| **H4** | Coupled functional gene-pair axial inversions | Covered by H1/H3 | **`MME` vs `AGT/ACE`** (`+0.99 → −0.96`), full **`SLC16` family** (`±0.98 → ∓0.94`), `NPT4/URAT1`, `OAT3/MRP2` | **Included in Fig. 4c** |
+| **H5** | Unbiased genome-wide 1D-COAST-residualized 2D Moran's I | **3** genes genome-wide (`[0,0]`): **`Spp1`, `Fgg`, `Fga`** (proves fibrinogen/Spp1 focus is unbiased) | **1** gene (`[0,0]`): *Egr1* (likely focal surgical ischaemia in human margin; do not overclaim) | **Confirms AKI Fig. 6/S; skip HvM** |
+| **H6** | Residual dispersion / loss of canalization (`≥1.5×` at matched `t`) | **110** hyper-variable metabolic genes (`[0,0]`): *Acsm3, Inmt, Lpl, Acy3, Acat1, Pah, Cyp2e1, Miox* (`2.1–2.8×`) | 264 human hyper-variable (confounded by lower human UMI/count depth; do not claim) | **Strong supporting AKI finding (`F-020`)** |
+| **H7** | Sharp interior/boundary peaks missed by 3 segments | `0` AKI-specific peaks (`[0,0]`) | `0` human-specific; `3` mouse-only boundary peaks at `t≈0.68` lost in human (*Pigr, Hpd, Susd2*) | **Ruled out as lead (`X-007`)** |
+| **H8** | Genome-wide H&E tubule area coupling at matched `t` | `1` gene (`[0,0]`): *Mgp* (`+0.17/+0.18`); programme-level dilation tracks infl (`+0.15/+0.09`) | `1` gene (`[0,0]`): *Ctsb* (`−0.19/−0.15`) | **Supporting only (`X-007`)** |
+| **H9** | Beyond-PT distal nephron segments (`mTAL, cTAL, DCT1, CNT, CCD`) | `cTAL`: **97** AKI-only (`[0,0]`), `8` inverted; `mTAL`: 3 (`[0,0]`) | `DCT1`: **35** H-only (`[0,0]`, *Spp1* inv); `CNT`: **35** H-only (`[0,1]`, *Trpm6*) | **Open follow-up lead (`Q-002`)** |
+
 ## 3. G-003 — Multi-organ COAST expansion (`analysis/other_tissues/`)
 
 1. **Mouse Liver Lobules — cleanly cell-segmented MERFISH hepatocytes** (`analysis/other_tissues/liver_merfish/run_liver_merfish.py`, Figshare `19310672`, `n = 26,615` hepatocytes, 307 genes):
