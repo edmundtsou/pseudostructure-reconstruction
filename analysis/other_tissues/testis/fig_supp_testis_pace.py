@@ -2,12 +2,11 @@
 Top row, context: a section (mouse 0525) with tubules coloured by germ-cell stage; b UMAP of per-tubule Sertoli profiles
 with the COAST curve; c Harmonized PC1-PC2 coloured by stage, with the mean position of each 30 deg window
 of Tubule Angle (equal time steps): close steps = slow, far steps = fast.
-Bottom row (shares of the cycle's total expression change; band = range of the two mice): d same order: COAST rank vs
-the original's Tubule Angle; e share per 30 deg window; f each method's share against the measured share. Measured = no model. Old text: d COAST coordinate, measured from stage-I onset (paper angle 0), against the paper's Tubule Angle (time; tubule sections
-are random time points). Dashed: even pace, which the original pipeline imposes by spacing tubules evenly.
-e Model-free pace (no COAST): de-noised change between consecutive 30 deg windows of Sertoli-enriched genes
-(testis_speed.py), plotted at the window boundary. f COAST step per window against the model-free pace.
-Strips: each tubule's germ-cell stage (germ_stage.py)."""
+Bottom row: d same order: COAST rank vs the original's Tubule Angle (tubule sections are random time points, so the
+angle is time). e the same tubules placed evenly (original) and by expression change (COAST), with tubule density
+along each axis: crowded = slow change. f share of the cycle's expression change per 30 deg window; measured =
+de-noised change between window centroids of Sertoli-enriched genes, no fitted coordinate (testis_speed.py); band =
+range of the two mice. Strips: each tubule's germ-cell stage (germ_stage.py)."""
 from scipy.spatial import ConvexHull, cKDTree
 from matplotlib.collections import PolyCollection
 import numpy as np, pandas as pd, anndata as ad, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
@@ -29,8 +28,8 @@ def strip(ax):
 UM = 0.103   # um per pixel (6.5 um camera pixel / 63x objective)
 INTER = {"Leydig", "Peritubular", "Peritubular2", "Endothelial", "Macrophage", "Perivascular", "T-cell"}
 cells = pd.read_parquet("out/cells_spatial.parquet"); cells = cells[cells["sample"] == "0525"].copy(); cells[["x", "y"]] *= UM
-fig = plt.figure(figsize=(7.2, 4.9))
-gs = fig.add_gridspec(2, 3, wspace=0.42, hspace=0.5, left=0.085, right=0.99, top=0.9, bottom=0.1)
+fig = plt.figure(figsize=(7.2, 5.6))
+gs = fig.add_gridspec(2, 3, wspace=0.42, hspace=0.95, left=0.085, right=0.99, top=0.9, bottom=0.1)
 # a: section, tubules filled by germ-cell stage
 ax = fig.add_subplot(gs[0, 0])
 ax.scatter(cells["x"], cells["y"], s=0.1, c=np.where(cells["CellType"].isin(INTER), "#e0e0e0", "#b0b0b0"), lw=0, rasterized=True)
@@ -60,7 +59,7 @@ axs = [fig.add_subplot(gs[1, k]) for k in range(3)]
 pace["meas"] = pace["speed"] / pace.groupby("mouse")["speed"].transform("sum")
 pace["coast"] = pace["coast_step"]; pace["even"] = 1 / 12
 pace["x"] = pace["boundary"].replace(0, 360)
-METH = [("meas", "k", "Measured (no model)"), ("coast", "#2a78d6", "COAST"), ("even", "#eb6834", "Original (even spacing)")]
+METH = [("meas", "k", "Measured"), ("coast", "#2a78d6", "COAST"), ("even", "#eb6834", "Original (even spacing)")]
 wide = {k: pace.pivot(index="x", columns="mouse", values=k).sort_index() for k, _, _ in METH}
 # d: same order: each tubule's rank under COAST (from stage-I onset) against its rank under the original (Tubule Angle)
 ax = axs[0]; from scipy.stats import spearmanr, rankdata
@@ -72,8 +71,21 @@ dd = np.abs(ang - rk); dd = np.minimum(dd, 360 - dd)
 ax.text(0.96, 0.04, f"median |Δ| = {np.median(dd):.0f}°", transform=ax.transAxes, ha="right", va="bottom", fontsize=6)
 ax.set_xlim(0, 360); ax.set_ylim(0, 360); ax.set_aspect("equal"); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_yticks([0, 90, 180, 270, 360])
 ax.set_xlabel("Order, original (°)"); ax.set_ylabel("Order, COAST (°)"); ax.legend(frameon=False, fontsize=5.5, loc="upper left", handletextpad=0.1, markerscale=1.5); strip(ax)
-# e: share per 30 deg window
-ax = axs[1]
+# e: placement: the same tubules spaced evenly (original) and by expression change (COAST); density below
+ax = axs[1]; po = (rankdata(ang) - 0.5) / len(ang) * 360; pc = s * 360; cs = np.array([STAGE.get(g, "#cccccc") for g in germ])
+top = ax.inset_axes([0, 1.1, 1, 0.5]); sel = np.random.default_rng(0).permutation(len(s))[:300]
+for i in sel:
+    if abs(po[i] - pc[i]) < 180: top.plot([po[i], pc[i]], [1, 0], c=cs[i], lw=0.25, alpha=0.6)
+top.scatter(po, np.ones_like(po), marker="|", s=25, c=cs, lw=0.4); top.scatter(pc, np.zeros_like(pc), marker="|", s=25, c=cs, lw=0.4)
+top.set_xlim(0, 360); top.set_ylim(-0.2, 1.2); top.set_xticks([]); top.set_yticks([0, 1], ["COAST", "Original"]); top.tick_params(length=0)
+top.spines[["bottom", "left"]].set_visible(False)
+bins = np.linspace(0, 360, 25)
+for v, c_, ls in [(po, "#eb6834", "--"), (pc, "#2a78d6", "-")]:
+    h_, _ = np.histogram(v, bins, density=True); ax.step(bins, np.r_[h_, h_[-1]] * 360, where="post", c=c_, lw=1.2, ls=ls)
+ax.set_xlim(0, 360); ax.set_ylim(0, None); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_xlabel("Position along axis (°)"); ax.set_ylabel("Tubule density (relative)")
+ax.legend([plt.Line2D([], [], c="#2a78d6"), plt.Line2D([], [], c="#eb6834", ls="--")], ["COAST", "Original"], frameon=False, fontsize=5.5, loc="upper center", handlelength=1.6)
+# f: share of expression change per 30 deg window
+ax = axs[2]
 for k, col, lab in METH:
     w = wide[k]; x = np.r_[0, w.index]; f_ = lambda fn: np.r_[fn(w.iloc[-1:], 1), fn(w, 1)]
     ax.fill_between(x, f_(np.min), f_(np.max), color=col, alpha=0.2, lw=0)
@@ -81,17 +93,9 @@ for k, col, lab in METH:
 ax.set_xlim(0, 360); ax.set_ylim(0, 0.235); ax.set_yticks([0, 0.05, 0.1, 0.15, 0.2]); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_xlabel("Tubule angle (°)")
 ax.set_ylabel("Share of expression change per 30°"); strip(ax)
 ax.legend([plt.Line2D([], [], c=c_, ls="--" if k == "even" else "-") for k, c_, _ in METH], [l_ for _, _, l_ in METH], frameon=False, fontsize=5.5, loc="upper right", handlelength=1.6)
-# f: each method's share against the measured share; one point per window per mouse
-ax = axs[2]; lim = 0.17
-ax.plot([0, lim], [0, lim], c="#bbbbbb", lw=0.6, zorder=0)
-for k, col, lab in METH[1:]:
-    ax.scatter(pace[k], pace["meas"], s=12, c=col, lw=0.3, edgecolors="white", zorder=3)
-r = np.corrcoef(pace["coast"], pace["meas"])[0, 1]
-ax.text(0.96, 0.04, f"COAST r = {r:.2f}", transform=ax.transAxes, va="bottom", ha="right", fontsize=6, color="#2a78d6")
-ax.set_xlim(0, lim); ax.set_ylim(0, lim); ax.set_aspect("equal"); ax.set_xticks([0, 0.05, 0.1, 0.15]); ax.set_yticks([0, 0.05, 0.1, 0.15])
-ax.set_xlabel("Share assigned by method"); ax.set_ylabel("Measured share")
 h = [plt.Line2D([], [], marker="s", ls="", c=c, ms=4) for c in STAGE.values()]
 fig.legend(h, list(STAGE), loc="upper center", ncol=5, frameon=False, fontsize=6, bbox_to_anchor=(0.5, 1.0), handletextpad=0.1, columnspacing=0.8)
+ytop = top.get_position().y1   # bottom-row letters level with the top of e's placement strip
 for k, l in enumerate("abcdef"):
-    bb = gs[k // 3, k % 3].get_position(fig); fig.text(bb.x0 - 0.065, bb.y1 + 0.03, l, fontsize=9, weight="bold")
+    bb = gs[k // 3, k % 3].get_position(fig); fig.text(bb.x0 - (0.1 if k == 4 else 0.065), bb.y1 + 0.03 if k < 3 else ytop, l, fontsize=9, weight="bold", va="top" if k >= 3 else "baseline")
 fig.savefig("out/fig_supp_testis_pace.png", dpi=300); fig.savefig("out/fig_supp_testis_pace.pdf")

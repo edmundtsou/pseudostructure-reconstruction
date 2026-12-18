@@ -161,3 +161,20 @@ agree in sign with the geometric truth (Spearman −0.53; their layers run centr
 - Testis: decide whether a closed curve (ElPiGraph circle) belongs in COAST or the cut stays.
 - Intestine/liver: units from segmented structures (villus outlines; liver cell segmentation with hepatocytes only)
   instead of tiles, before any claim. Epididymis needs our own section (no high-resolution public data).
+
+### Pace: placement panel and an independent clock (2026-12-17)
+
+The supplementary figure now shows the uneven pace as tubule placement (panel e): the same tubules spaced evenly by the
+original and by expression change by COAST. COAST crowds tubules in stage I-III and in late VII-VIII into IX-X
+(density up to ~2.4x even) and spreads them through IV-VIII (~0.5-0.8x). Panel f keeps the measured share per 30 deg.
+
+Evidence that the uneven pace is in the tissue and not made by COAST:
+- Measured without COAST (Sertoli-enriched genes, window centroids, split-half de-noised): uneven in both mice,
+  mouse-to-mouse r = 0.81 across the 12 windows; COAST's step agrees (r 0.78-0.79).
+- Clock independent of both orderings (germ-cell stage, time per stage = share of tubules): IX-X -> XI-XII is the
+  slowest step in both mice (rate 46 and 41 vs 65-101 for the other steps), matching the slow 240-330 deg windows.
+  Five stages are too coarse to resolve the slow zone inside I-III.
+
+Limits: two mice from one dataset; a targeted gene panel (stage coverage of the panel could shape which stages look
+busy); expression distance is not functional progress; spillover from germ cells is reduced (>= 2x Sertoli genes),
+not excluded. Not yet done: third untreated section, a germ-gene pace control, whole-transcriptome spatial data.
