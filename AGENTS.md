@@ -124,6 +124,12 @@ dogma.
   `python tools/kb.py add ...` (every `dead_end` requires `--reopen-if`; every `retracted` requires
   `--why-wrong`; never set `--trust human_confirmed` unless the user explicitly confirmed it) and run
   `python tools/kb.py validate`.
+- **Concurrent agents / "get working" auto-slicing:** When launched with a general instruction (e.g.,
+  *"get working"*), run `python tools/kb.py next --owner <agent-name>` first. It atomically claims
+  the next unclaimed active goal (`G-*`) or open question (`Q-*`) in local `.agent/claims/` (4 h
+  TTL, auto-expires if an agent stops), prints its provenance links, and prevents concurrent agents
+  from duplicating work. Work strictly within your claimed slice, pull before `kb.py add` / `git push`,
+  stage only your own files by name, and run `python tools/kb.py release <ID>` when finished.
 
 ## Mirror regeneration
 

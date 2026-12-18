@@ -10,6 +10,10 @@ Usage:
     python tools/kb.py brief
     python tools/kb.py map [--area AREA] [--current-only]
     python tools/kb.py graph <ID>
+    python tools/kb.py next --owner <NAME> [--ttl-hours 4]
+    python tools/kb.py claim <ID> --owner <NAME> [--scope PATH] [--ttl-hours 4]
+    python tools/kb.py release <ID>
+    python tools/kb.py claims
     python tools/kb.py query <term> [<term> ...] [--area AREA] [--kind KIND] [--current-only] [--json]
     python tools/kb.py stale [--if key=value ...]
     python tools/kb.py show <ID>
@@ -21,7 +25,9 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
+import socket
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -29,6 +35,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_KB_PATH = REPO_ROOT / "docs" / "knowledge.json"
+DEFAULT_CLAIMS_DIR = REPO_ROOT / ".agent" / "claims"
 
 VALID_KINDS = ("goal", "decision", "finding", "dead_end", "literature_review", "retracted", "open_question")
 VALID_TRUST = ("human_confirmed", "measured", "agent_claim", "retracted")
@@ -265,10 +272,86 @@ def parse_links(raw_links: list[str]) -> list[dict[str, str]]:
     return out
 
 
+def _now_utc() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def _claim_path(claims_dir: Path, task_id: str) -> Path:
+    safe = re.sub(r"[^A-Za-z0-9_.-]", "_", task_id)
+    return claims_dir / f"{safe}.json"
+
+
+def _read_claim(path: Path) -> dict[str, Any] | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        expires = dt.datetime.fromisoformat(data["expires_utc"])
+        if expires <= _now_utc():
+            path.unlink(missing_ok=True)
+            return None
+        return data
+    except Exception:
+        return None
+
+
+def list_active_claims(claims_dir: Path = DEFAULT_CLAIMS_DIR) -> dict[str, dict[str, Any]]:
+    active: dict[str, dict[str, Any]] = {}
+    if not claims_dir.exists():
+        return active
+    for p in sorted(claims_dir.glob("*.json")):
+        data = _read_claim(p)
+        if data and data.get("task_id"):
+            active[data["task_id"]] = data
+    return active
+
+
+def atomic_claim(
+    task_id: str,
+    owner: str,
+    *,
+    scope: str = "",
+    ttl_hours: float = 4.0,
+    claims_dir: Path = DEFAULT_CLAIMS_DIR,
+) -> tuple[bool, dict[str, Any]]:
+    """Atomically claim task_id using O_CREAT|O_EXCL; cleans expired claims first."""
+    claims_dir.mkdir(parents=True, exist_ok=True)
+    path = _claim_path(claims_dir, task_id)
+    if path.exists():
+        existing = _read_claim(path)
+        if existing is not None:
+            return False, existing
+    now = _now_utc()
+    payload = {
+        "task_id": task_id,
+        "owner": owner,
+        "scope": scope,
+        "claimed_utc": now.isoformat(timespec="seconds"),
+        "expires_utc": (now + dt.timedelta(hours=ttl_hours)).isoformat(timespec="seconds"),
+        "pid": os.getpid(),
+        "host": socket.gethostname(),
+    }
+    try:
+        fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+    except FileExistsError:
+        existing = _read_claim(path) or {"task_id": task_id, "owner": "unknown"}
+        return False, existing
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(payload, indent=2) + "\n")
+    return True, payload
+
+
+def release_claim(task_id: str, *, claims_dir: Path = DEFAULT_CLAIMS_DIR) -> bool:
+    path = _claim_path(claims_dir, task_id)
+    if path.exists():
+        path.unlink(missing_ok=True)
+        return True
+    return False
+
+
 def cmd_brief(args: argparse.Namespace) -> int:
     kb = load_kb(args.kb)
     eras = current_era_map(kb)
     entries = kb.get("entries", [])
+    claims = list_active_claims(args.claims_dir)
 
     print("=== CURRENT PROJECT ERAS ===")
     for key, meta in kb.get("eras", {}).items():
@@ -303,8 +386,15 @@ def cmd_brief(args: argparse.Namespace) -> int:
             links = ""
             if e.get("links"):
                 links = " [" + ", ".join(f"{l['rel']}->{l['target']}" for l in e["links"]) + "]"
-            print(f"  [{e['id']}] ({e['area']}) {e['title']}{links}")
+            claim_note = f" [CLAIMED by {claims[e['id']]['owner']}]" if e["id"] in claims else ""
+            print(f"  [{e['id']}] ({e['area']}) {e['title']}{links}{claim_note}")
             print(f"          {e['summary']}")
+
+    if claims:
+        print(f"\n=== ACTIVE CLAIMS ({len(claims)}) ===")
+        for tid, meta in claims.items():
+            scope_s = f" | scope={meta['scope']}" if meta.get("scope") else ""
+            print(f"  [{tid}] owner={meta['owner']} (expires {meta['expires_utc']}{scope_s})")
 
     print(f"\n=== HARD CONSTRAINTS (human_confirmed: {len(confirmed)}) ===")
     for e in confirmed:
@@ -504,14 +594,106 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_claims(args: argparse.Namespace) -> int:
+    claims = list_active_claims(args.claims_dir)
+    if not claims:
+        print("No active claims.")
+        return 0
+    for tid, meta in claims.items():
+        scope_s = f" | scope={meta['scope']}" if meta.get("scope") else ""
+        print(f"[{tid}] owner={meta['owner']} | claimed={meta['claimed_utc']} | expires={meta['expires_utc']}{scope_s}")
+    return 0
+
+
+def cmd_claim(args: argparse.Namespace) -> int:
+    ok, meta = atomic_claim(
+        args.id,
+        args.owner,
+        scope=args.scope or "",
+        ttl_hours=args.ttl_hours,
+        claims_dir=args.claims_dir,
+    )
+    if not ok:
+        print(
+            f"Already claimed: {args.id} is held by {meta.get('owner')} until {meta.get('expires_utc')}.",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"Claimed {args.id} for {args.owner} (expires {meta['expires_utc']}).")
+    return 0
+
+
+def cmd_release(args: argparse.Namespace) -> int:
+    if release_claim(args.id, claims_dir=args.claims_dir):
+        print(f"Released claim on {args.id}.")
+        return 0
+    print(f"No active claim found for {args.id}.")
+    return 0
+
+
+def cmd_next(args: argparse.Namespace) -> int:
+    """Atomically claim the next unclaimed active open_question or goal."""
+    kb = load_kb(args.kb)
+    eras = current_era_map(kb)
+    entries = kb.get("entries", [])
+    # Prioritize active goals first, then active open questions
+    candidates = [
+        e for e in entries if e.get("kind") == "goal" and entry_status_tag(e, eras) == "CURRENT"
+    ] + [
+        e for e in entries if e.get("kind") == "open_question" and entry_status_tag(e, eras) == "CURRENT"
+    ]
+    if args.area:
+        candidates = [e for e in candidates if e.get("area", "").lower() == args.area.lower()]
+
+    for entry in candidates:
+        ok, meta = atomic_claim(
+            entry["id"],
+            args.owner,
+            scope=args.scope or f"area:{entry['area']}",
+            ttl_hours=args.ttl_hours,
+            claims_dir=args.claims_dir,
+        )
+        if ok:
+            print(f"=== CLAIMED NEXT SLICE: {entry['id']} (owner={args.owner}, expires={meta['expires_utc']}) ===")
+            print(format_entry(entry, eras, verbose=True))
+            print(f"\nNext steps: run `python tools/kb.py graph {entry['id']}` to see prior findings,")
+            print(f"record new results with `python tools/kb.py add ...`, and release with `python tools/kb.py release {entry['id']}`.")
+            return 0
+
+    print("All matching active goals and open questions are currently claimed. Run `python tools/kb.py claims` to inspect.")
+    return 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--kb", type=Path, default=DEFAULT_KB_PATH, help="path to knowledge.json")
+    parser.add_argument("--claims-dir", type=Path, default=DEFAULT_CLAIMS_DIR, help=argparse.SUPPRESS)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_brief = sub.add_parser("brief", help="print current eras, hard constraints, active findings, and open questions")
+    p_brief = sub.add_parser("brief", help="print current eras, active goals/claims, hard constraints, findings, and open questions")
     p_brief.set_defaults(func=cmd_brief)
+
+    p_next = sub.add_parser("next", help="atomically claim the next unclaimed active goal or open question")
+    p_next.add_argument("--owner", required=True, help="agent identifier claiming the slice")
+    p_next.add_argument("--area", help="optional research area filter")
+    p_next.add_argument("--scope", help="optional file/directory scope note")
+    p_next.add_argument("--ttl-hours", type=float, default=4.0, help="claim expiry in hours (default: 4)")
+    p_next.set_defaults(func=cmd_next)
+
+    p_claim = sub.add_parser("claim", help="atomically claim a specific task/goal ID")
+    p_claim.add_argument("id")
+    p_claim.add_argument("--owner", required=True)
+    p_claim.add_argument("--scope", help="optional file/directory scope note")
+    p_claim.add_argument("--ttl-hours", type=float, default=4.0)
+    p_claim.set_defaults(func=cmd_claim)
+
+    p_rel = sub.add_parser("release", help="release a claimed task/goal ID")
+    p_rel.add_argument("id")
+    p_rel.set_defaults(func=cmd_release)
+
+    p_claims = sub.add_parser("claims", help="list currently active local agent claims")
+    p_claims.set_defaults(func=cmd_claims)
 
     p_map = sub.add_parser("map", help="display the knowledge graph grouped by research area")
     p_map.add_argument("--area", help="filter to a single research area")

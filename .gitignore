@@ -36,3 +36,4 @@ __pycache__/
 .venv/
 r_libs/
 .vscode/
+/.agent/claims/

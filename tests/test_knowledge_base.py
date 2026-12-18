@@ -155,3 +155,69 @@ def test_cli_add_map_graph_query_and_stale(tmp_path: Path, capsys: pytest.Captur
     out = capsys.readouterr().out
     assert "X-99" in out
     assert "method=coast (current: coast_v2)" in out
+
+
+def test_atomic_claim_next_and_ttl_expiry(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    kb_mod = _load_kb_module()
+    kb_path = tmp_path / "knowledge.json"
+    claims_dir = tmp_path / "claims"
+    kb_path.write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "eras": {"method": {"current": "coast", "since": "2026-11-12"}},
+                "entries": [
+                    {
+                        "id": "G-1",
+                        "kind": "goal",
+                        "area": "aki_injury",
+                        "topic": ["aki"],
+                        "title": "Goal 1",
+                        "summary": "First slice.",
+                        "trust": "human_confirmed",
+                        "under": {"method": "coast"},
+                        "sources": [],
+                        "date": "2026-12-18",
+                    },
+                    {
+                        "id": "Q-1",
+                        "kind": "open_question",
+                        "area": "generality",
+                        "topic": ["organs"],
+                        "title": "Question 1",
+                        "summary": "Second slice.",
+                        "trust": "agent_claim",
+                        "under": {"method": "coast"},
+                        "sources": [],
+                        "date": "2026-12-18",
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    # First agent auto-claims G-1
+    assert kb_mod.main(["--kb", str(kb_path), "--claims-dir", str(claims_dir), "next", "--owner", "agent-a"]) == 0
+    assert "CLAIMED NEXT SLICE: G-1" in capsys.readouterr().out
+
+    # Second concurrent agent automatically gets Q-1 (zero overlap!)
+    assert kb_mod.main(["--kb", str(kb_path), "--claims-dir", str(claims_dir), "next", "--owner", "agent-b"]) == 0
+    assert "CLAIMED NEXT SLICE: Q-1" in capsys.readouterr().out
+
+    # Third agent sees everything claimed
+    assert kb_mod.main(["--kb", str(kb_path), "--claims-dir", str(claims_dir), "next", "--owner", "agent-c"]) == 1
+    assert "currently claimed" in capsys.readouterr().out
+
+    # Releasing G-1 makes it claimable again
+    assert kb_mod.main(["--kb", str(kb_path), "--claims-dir", str(claims_dir), "release", "G-1"]) == 0
+    capsys.readouterr()
+    assert kb_mod.main(["--kb", str(kb_path), "--claims-dir", str(claims_dir), "next", "--owner", "agent-c"]) == 0
+    assert "CLAIMED NEXT SLICE: G-1" in capsys.readouterr().out
+
+    # Expired TTL claim is automatically cleaned and taken over
+    ok, _ = kb_mod.atomic_claim("G-2", "crashed-agent", ttl_hours=-0.01, claims_dir=claims_dir)
+    assert ok
+    ok2, meta2 = kb_mod.atomic_claim("G-2", "fresh-agent", ttl_hours=4.0, claims_dir=claims_dir)
+    assert ok2 and meta2["owner"] == "fresh-agent"
+
