@@ -1809,6 +1809,31 @@
           "target": "D-005"
         }
       ]
+    },
+    {
+      "id": "D-007",
+      "kind": "decision",
+      "area": "reconstruction",
+      "topic": [
+        "manuscript",
+        "draft2",
+        "figures",
+        "outline",
+        "fig4",
+        "fig5"
+      ],
+      "title": "Current manuscript text is pseudonephron_draft2.docx (5-figure outline: Fig. 4 AKI, Fig. 5 Human-vs-Mouse; no Fig. 6)",
+      "summary": "User confirmed (2026-12-18) that local pseudonephron_draft2.docx (paired with pseudonephron_supplementary_draft2 2.pdf) is the canonical up-to-date manuscript text and figure outline: Fig. 1 Overview, Fig. 2 Nephron order, Fig. 3 Healthy mouse PT, Fig. 4 AKI vs Control PT (a-d set, final row e-h open), Fig. 5 Human vs Mouse PT (a-e set, final row open). There is no Fig. 6. Older Dec 9 6-figure manuscript_nature_methods.md numbering is superseded.",
+      "trust": "human_confirmed",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "AGENTS.md",
+        "docs/paper/README.md"
+      ],
+      "date": "2026-12-18"
     }
   ]
 }
