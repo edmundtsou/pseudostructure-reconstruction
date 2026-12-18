@@ -1868,6 +1868,37 @@
           "target": "F-022"
         }
       ]
+    },
+    {
+      "id": "D-009",
+      "kind": "decision",
+      "area": "cross-species",
+      "topic": [
+        "hvm-final-row"
+      ],
+      "title": "Locked Fig. 5e-g Human-vs-Mouse final row (Biology-first: 61 reversed genes + mirror heatmap; two-burst transitions to Supplementary)",
+      "summary": "User chose the biology-first split for Fig. 5 (matching pseudonephron_draft2.docx): Main Fig. 5e-g (analysis/paper/fig5_hvm_reversals_row.py) shows (e) mouse-vs-human PT slope scatter of all 61 audited reversed-direction genes (33 Mouse up/Human down, 28 Mouse down/Human up; 0 swap nulls), (f) 61-gene Mouse-vs-Human mirror heatmap along COAST [0.15, 0.90], and (g) four translational examples (Mme, Hpgd, Slc17a3, Slc5a11). The audited label-free two-burst PT transition row (analysis/paper/fig5_transitions_figure.py, F-023) is assigned to Extended Data / Supplementary.",
+      "trust": "human_confirmed",
+      "under": {},
+      "sources": [
+        "analysis/paper/fig5_hvm_reversals_row.py",
+        "analysis/paper/fig5_transitions_figure.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-007"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-023"
+        }
+      ]
     }
   ]
 }
