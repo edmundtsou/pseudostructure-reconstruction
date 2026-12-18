@@ -3,9 +3,10 @@
 Biological 4-panel row (Fig. 4e-h, matching pseudonephron_draft2.docx):
   e  Ordered axial staging of seven AKI injury/repair programmes along COAST [0, 1]
      with conditional 200-draw tubule-bootstrap intervals.
-  f  Individual opposing genes inside PT-S2 grouped by programme (Damage/heme rising:
-     Havcr1, Hmox1, Anxa3; Secretory/stress falling: Fgg, Spp1, Igfbp7) after removing
-     library size and hull-boundary depth, with Control S2 on the shared AKI SD scale.
+  f  Individual opposing genes inside PT-S2 grouped by panel-e programme
+     (KIM-1/Dediff. rising: Havcr1, Krt20, Anxa3; Fibrinogen/Spp1 falling:
+     Fgg, Fga, Spp1) after removing library size and hull-boundary depth,
+     with Control S2 on the shared AKI SD scale.
   g  All 31 audited AKI-only within-S2 gradient genes (Control S2 vs AKI S2,
      [0, 0, 0, 0] mixed-pair swap null).
   h  Raw vs COAST-adjusted 2D spatial Moran's I separating focal 2D niches
@@ -500,11 +501,11 @@ def main(argv: list[str] | None = None) -> int:
     ax.spines[['top', 'right']].set_visible(False)
     ax.text(-0.34, 1.08, 'e', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
-    # Panel f: Individual opposing genes inside PT-S2, grouped by programme (controls scaled by AKI SD so flat at 0)
+    # Panel f: Individual opposing genes inside PT-S2, aligned 1-to-1 with panels e & h (controls scaled by AKI SD so flat at 0)
     ax = axes[1]
     ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
-    indiv_rising = [('Havcr1', '#B03A2E', '-'), ('Hmox1', '#E67E22', '-'), ('Anxa3', '#C0392B', '--')]
-    indiv_falling = [('Fgg', '#1B4F72', '-'), ('Spp1', '#2E86C1', '-'), ('Igfbp7', '#5DADE2', '--')]
+    indiv_rising = [('Havcr1', '#B03A2E', '-'), ('Krt20', '#E67E22', '-'), ('Anxa3', '#C0392B', '--')]
+    indiv_falling = [('Fgg', '#1B4F72', '-'), ('Fga', '#2E86C1', '--'), ('Spp1', '#3B8EA5', '-')]
     for glist in (indiv_rising, indiv_falling):
         for g, col, ls in glist:
             y_g = _get_gene(g)
@@ -546,12 +547,12 @@ def main(argv: list[str] | None = None) -> int:
         Line2D([], [], color='#C0392B', lw=1.2, ls='--'),
         blank,
         Line2D([], [], color='#1B4F72', lw=1.2, ls='-'),
-        Line2D([], [], color='#2E86C1', lw=1.2, ls='-'),
-        Line2D([], [], color='#5DADE2', lw=1.2, ls='--'),
+        Line2D([], [], color='#2E86C1', lw=1.2, ls='--'),
+        Line2D([], [], color='#3B8EA5', lw=1.2, ls='-'),
     ]
     prog_labels = [
-        'Damage/heme', r'$\it{Havcr1}$', r'$\it{Hmox1}$', r'$\it{Anxa3}$',
-        'Secretory/stress', r'$\it{Fgg}$', r'$\it{Spp1}$', r'$\it{Igfbp7}$',
+        'KIM-1 / Dediff.', r'$\it{Havcr1}$', r'$\it{Krt20}$', r'$\it{Anxa3}$',
+        'Fibrinogen / Spp1', r'$\it{Fgg}$', r'$\it{Fga}$', r'$\it{Spp1}$',
     ]
     leg_prog = ax.legend(
         prog_handles, prog_labels, frameon=False, fontsize=4.3, ncol=2,
@@ -578,7 +579,7 @@ def main(argv: list[str] | None = None) -> int:
     ax.axvline(n_bins, color='white', lw=2.0)
     ax.set_xticks([3.5, n_bins + 1 + 3.5])
     ax.set_xticklabels(['Ctrl S2', 'AKI S2'], fontsize=5.5)
-    key_labels = ['Havcr1', 'Anxa3', 'Hmox1', 'Rrm2', 'Igfbp7', 'Slc13a1', 'Fgg']
+    key_labels = ['Havcr1', 'Anxa3', 'Krt20', 'Rrm2', 'Igfbp7', 'Slc13a1', 'Fgg']
     yt, ytl = [], []
     for idx_g, g in enumerate(sig_genes):
         if g in key_labels:
