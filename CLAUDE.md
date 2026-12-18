@@ -47,7 +47,7 @@ regenerating or overwriting a notebook, check that its source does not diverge f
 
 Notebooks 31 and 32 finish the PT pathway analysis: 31 chooses the method with a balanced
 specimen-relabeling control (`pseudospace/pathway_calibration.py`), and 32 builds the paper story
-from 31's frozen list. Read `docs/results/pt-pathway-method-selection.md` before quoting pathway
+from 31's frozen list. Read `docs/results/archive/pt-pathway-method-selection.md` before quoting pathway
 counts. Constant-offset pathway screens (whole-PT, S1/S2/S3, `T_level`, `T_total`) are not
 specific in this cohort; the primary pathway statistic is `T_spatial`.
 
@@ -61,8 +61,8 @@ manuscript claims, residual-geography supplements, and cross-tissue generality r
 
 **Repeated-structure ("pseudostructure") exploration archive (notebooks 15–114).** Earlier method
 development and benchmark notebooks (15–53 pre-COAST; 56–114 package/ablation/biology screens).
-`docs/results/pseudostructure-current-state.md` is a historical pre-COAST checkpoint (2026-10-05) and
-`docs/results/pseudostructure-research-ledger.md` holds detailed pre-COAST protocols and results.
+`docs/results/archive/pseudostructure-current-state.md` is a historical pre-COAST checkpoint (2026-10-05) and
+`docs/results/archive/pseudostructure-research-ledger.md` holds detailed pre-COAST protocols and results.
 Do not treat pre-`v4fix`/pre-COAST dead ends as permanent bans without checking `python tools/kb.py query`
 for their `under` era and `reopen_if` trigger. When adding a new experiment notebook, follow the same
 self-contained skeleton:

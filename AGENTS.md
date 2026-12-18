@@ -112,9 +112,11 @@ tracks project eras, human-confirmed constraints, measured findings, dead ends, 
 questions so agents build on prior work without letting stale assumptions or past mistakes harden into
 dogma.
 
-- **Before starting non-trivial exploration or modeling:** run `python tools/kb.py brief` and
-  `python tools/kb.py query <topic>`. Do not repeat a recorded `dead_end` unless its `reopen_if`
-  condition is met or its `under` era is flagged `ERA-STALE` (e.g., pre-`v4fix` or pre-COAST).
+- **Before starting non-trivial exploration or modeling:** run `python tools/kb.py brief`,
+  `python tools/kb.py map` (area-by-area view of analyses, dead ends, and literature reviews), and
+  `python tools/kb.py query <topic>` (use `kb.py graph <ID>` to trace provenance links). Do not
+  repeat a recorded `dead_end` unless its `reopen_if` condition is met or its `under` era is
+  flagged `ERA-STALE` (e.g., pre-`v4fix` or pre-COAST).
 - **Respect trust tiers:** `human_confirmed` entries are hard constraints; `measured` entries hold
   only under their recorded `under` scope; `agent_claim` entries are leads to verify, not ground
   truth; `retracted` entries record past mistakes (`why_wrong`) so nobody repeats or builds on them.

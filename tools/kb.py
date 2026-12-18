@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""Git-native temporal knowledge base CLI for multi-agent research coordination.
+"""Git-native temporal knowledge graph CLI for multi-agent research coordination.
 
-Stores decisions, measured findings, dead ends, retractions, and open questions in
-``docs/knowledge.json`` with explicit validity scopes (``under``), revisit triggers
-(``reopen_if``), and epistemic trust tiers (``trust``).
+Stores decisions, measured findings, dead ends, literature reviews, retractions,
+and open questions in ``docs/knowledge.json`` with explicit research areas
+(``area``), typed graph edges (``links``), validity scopes (``under``), revisit
+triggers (``reopen_if``), and epistemic trust tiers (``trust``).
 
 Usage:
     python tools/kb.py brief
-    python tools/kb.py query <term> [<term> ...] [--all] [--json]
+    python tools/kb.py map [--area AREA] [--current-only]
+    python tools/kb.py graph <ID>
+    python tools/kb.py query <term> [<term> ...] [--area AREA] [--kind KIND] [--current-only] [--json]
     python tools/kb.py stale [--if key=value ...]
-    python tools/kb.py show <id>
-    python tools/kb.py add --id ID --kind KIND --title TITLE --summary SUMMARY ...
+    python tools/kb.py show <ID>
+    python tools/kb.py add --id ID --kind KIND --area AREA --title TITLE --summary SUMMARY ...
     python tools/kb.py validate
 """
 from __future__ import annotations
@@ -20,14 +23,16 @@ import datetime as dt
 import json
 import re
 import sys
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_KB_PATH = REPO_ROOT / "docs" / "knowledge.json"
 
-VALID_KINDS = ("decision", "finding", "dead_end", "retracted", "open_question")
+VALID_KINDS = ("decision", "finding", "dead_end", "literature_review", "retracted", "open_question")
 VALID_TRUST = ("human_confirmed", "measured", "agent_claim", "retracted")
+VALID_RELS = ("builds_on", "supports", "contradicts", "supersedes", "reviews", "depends_on")
 FORBIDDEN_PATH_MARKERS = ("/" + "home/", "/" + "Users/")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -118,7 +123,7 @@ def validate_kb(
         if trust not in VALID_TRUST:
             errors.append(f"{eid}: invalid trust {trust!r} (expected one of {VALID_TRUST})")
 
-        for req in ("title", "summary", "date"):
+        for req in ("title", "summary", "date", "area"):
             if not isinstance(entry.get(req), str) or not entry[req].strip():
                 errors.append(f"{eid}: missing non-empty string '{req}'")
 
@@ -147,6 +152,23 @@ def validate_kb(
             elif superseded == eid:
                 errors.append(f"{eid}: cannot supersede itself")
 
+        links = entry.get("links", [])
+        if not isinstance(links, list):
+            errors.append(f"{eid}: 'links' must be a list of {{rel, target}} objects")
+        else:
+            for link in links:
+                if not isinstance(link, dict):
+                    errors.append(f"{eid}: link must be an object, got {link!r}")
+                    continue
+                rel = link.get("rel")
+                target = link.get("target")
+                if rel not in VALID_RELS:
+                    errors.append(f"{eid}: invalid link rel {rel!r} (expected one of {VALID_RELS})")
+                if not isinstance(target, str) or target not in all_ids:
+                    errors.append(f"{eid}: link target {target!r} does not reference a known id")
+                elif target == eid:
+                    errors.append(f"{eid}: link cannot target itself")
+
         sources = entry.get("sources", [])
         if not isinstance(sources, list):
             errors.append(f"{eid}: 'sources' must be a list of repo-relative paths")
@@ -166,13 +188,16 @@ def validate_kb(
 def format_entry(entry: dict[str, Any], eras: dict[str, str], *, verbose: bool = False) -> str:
     tag = entry_status_tag(entry, eras)
     lines = [
-        f"[{entry['id']}] ({entry['kind']} | {entry['trust']} | {tag}) {entry['title']}",
+        f"[{entry['id']}] ({entry['area']} | {entry['kind']} | {entry['trust']} | {tag}) {entry['title']}",
         f"  Summary: {entry['summary']}",
     ]
     if entry.get("reopen_if"):
         lines.append(f"  Reopen if: {entry['reopen_if']}")
     if entry.get("why_wrong"):
         lines.append(f"  Why wrong: {entry['why_wrong']}")
+    if entry.get("links"):
+        link_str = ", ".join(f"{l['rel']}->{l['target']}" for l in entry["links"])
+        lines.append(f"  Links: {link_str}")
     if verbose or tag != "CURRENT":
         if entry.get("under"):
             under_str = ", ".join(f"{k}={v}" for k, v in entry["under"].items())
@@ -188,6 +213,7 @@ def search_entries(
     terms: list[str],
     *,
     kind: str | None = None,
+    area: str | None = None,
     include_inactive: bool = True,
 ) -> list[dict[str, Any]]:
     eras = current_era_map(kb)
@@ -196,11 +222,14 @@ def search_entries(
     for entry in kb.get("entries", []):
         if kind and entry.get("kind") != kind:
             continue
+        if area and entry.get("area", "").lower() != area.lower():
+            continue
         if not include_inactive and entry_status_tag(entry, eras) != "CURRENT":
             continue
         haystack = " ".join(
             [
                 str(entry.get("id", "")),
+                str(entry.get("area", "")),
                 str(entry.get("kind", "")),
                 str(entry.get("title", "")),
                 str(entry.get("summary", "")),
@@ -226,6 +255,16 @@ def parse_kv(pairs: list[str]) -> dict[str, str]:
     return out
 
 
+def parse_links(raw_links: list[str]) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    for item in raw_links:
+        if ":" not in item:
+            raise ValueError(f"expected rel:TARGET_ID, got {item!r}")
+        rel, target = item.split(":", 1)
+        out.append({"rel": rel.strip(), "target": target.strip()})
+    return out
+
+
 def cmd_brief(args: argparse.Namespace) -> int:
     kb = load_kb(args.kb)
     eras = current_era_map(kb)
@@ -245,6 +284,7 @@ def cmd_brief(args: argparse.Namespace) -> int:
         and e.get("trust") != "human_confirmed"
         and entry_status_tag(e, eras) == "CURRENT"
     ]
+    lit_reviews = [e for e in entries if e.get("kind") == "literature_review" and entry_status_tag(e, eras) == "CURRENT"]
     open_qs = [e for e in entries if e.get("kind") == "open_question" and entry_status_tag(e, eras) == "CURRENT"]
     dead_ends = [e for e in entries if e.get("kind") == "dead_end"]
     stale_count = sum(1 for e in entries if stale_reasons(e, eras) and not e.get("superseded_by"))
@@ -252,29 +292,110 @@ def cmd_brief(args: argparse.Namespace) -> int:
 
     print(f"\n=== HARD CONSTRAINTS (human_confirmed: {len(confirmed)}) ===")
     for e in confirmed:
-        print(f"  [{e['id']}] {e['title']}")
+        print(f"  [{e['id']}] ({e['area']}) {e['title']}")
 
     print(f"\n=== ACTIVE FINDINGS & DECISIONS ({len(active_findings)}) ===")
     for e in active_findings:
-        print(f"  [{e['id']}] ({e['trust']}) {e['title']}")
+        print(f"  [{e['id']}] ({e['area']} | {e['trust']}) {e['title']}")
+
+    print(f"\n=== LITERATURE REVIEWS ({len(lit_reviews)}) ===")
+    for e in lit_reviews:
+        print(f"  [{e['id']}] ({e['area']}) {e['title']}")
 
     if open_qs:
         print(f"\n=== OPEN QUESTIONS ({len(open_qs)}) ===")
         for e in open_qs:
-            print(f"  [{e['id']}] {e['title']}")
+            print(f"  [{e['id']}] ({e['area']}) {e['title']}")
 
     print(
-        f"\nIndex totals: {len(entries)} entries | {len(dead_ends)} dead_ends "
-        f"({stale_count} era-stale across index, {retracted_count} retracted)."
+        f"\nIndex totals: {len(entries)} entries | {len(lit_reviews)} lit reviews | "
+        f"{len(dead_ends)} dead_ends ({stale_count} era-stale across index, {retracted_count} retracted)."
     )
-    print("Tip: run `python tools/kb.py query <topic>` before starting an experiment.")
+    print("Tip: run `python tools/kb.py map` for an area-by-area view, or `kb.py query <topic>`.")
+    return 0
+
+
+def cmd_map(args: argparse.Namespace) -> int:
+    kb = load_kb(args.kb)
+    eras = current_era_map(kb)
+    by_area: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for entry in kb.get("entries", []):
+        if args.area and entry.get("area", "").lower() != args.area.lower():
+            continue
+        if args.current_only and entry_status_tag(entry, eras) != "CURRENT":
+            continue
+        by_area[entry.get("area", "uncategorized")].append(entry)
+
+    if not by_area:
+        print("No matching entries.")
+        return 0
+
+    for area in sorted(by_area):
+        items = by_area[area]
+        print(f"\n=== AREA: {area} ({len(items)} entries) ===")
+        for e in items:
+            tag = entry_status_tag(e, eras)
+            short_tag = "CURRENT" if tag == "CURRENT" else tag.split(":")[0]
+            links = ""
+            if e.get("links"):
+                links = " [" + ", ".join(f"{l['rel']}->{l['target']}" for l in e["links"]) + "]"
+            print(f"  [{e['id']}] ({e['kind']:17s} | {short_tag:10s}) {e['title']}{links}")
+    return 0
+
+
+def cmd_graph(args: argparse.Namespace) -> int:
+    kb = load_kb(args.kb)
+    eras = current_era_map(kb)
+    by_id = {e["id"]: e for e in kb.get("entries", [])}
+    target = by_id.get(args.id)
+    if not target:
+        print(f"Entry not found: {args.id}", file=sys.stderr)
+        return 1
+
+    print(format_entry(target, eras, verbose=True))
+
+    outgoing = list(target.get("links", []))
+    if target.get("superseded_by"):
+        outgoing.append({"rel": "superseded_by", "target": target["superseded_by"]})
+
+    incoming: list[tuple[str, str]] = []
+    for other in kb.get("entries", []):
+        if other["id"] == args.id:
+            continue
+        for link in other.get("links", []):
+            if link["target"] == args.id:
+                incoming.append((other["id"], link["rel"]))
+        if other.get("superseded_by") == args.id:
+            incoming.append((other["id"], "superseded_by"))
+
+    print("\nOutgoing edges:")
+    if not outgoing:
+        print("  (none)")
+    for edge in outgoing:
+        other = by_id.get(edge["target"])
+        title = other["title"] if other else "(missing)"
+        print(f"  --{edge['rel']}--> [{edge['target']}] {title}")
+
+    print("\nIncoming edges:")
+    if not incoming:
+        print("  (none)")
+    for src_id, rel in incoming:
+        other = by_id.get(src_id)
+        title = other["title"] if other else "(missing)"
+        print(f"  [{src_id}] --{rel}--> {args.id}  ({title})")
     return 0
 
 
 def cmd_query(args: argparse.Namespace) -> int:
     kb = load_kb(args.kb)
     eras = current_era_map(kb)
-    hits = search_entries(kb, args.terms, kind=args.kind, include_inactive=not args.current_only)
+    hits = search_entries(
+        kb,
+        args.terms,
+        kind=args.kind,
+        area=args.area,
+        include_inactive=not args.current_only,
+    )
     if args.json:
         payload = [{**e, "_status": entry_status_tag(e, eras)} for e in hits]
         print(json.dumps(payload, indent=2, ensure_ascii=False))
@@ -310,7 +431,7 @@ def cmd_stale(args: argparse.Namespace) -> int:
         reasons = stale_reasons(entry, eras)
         if reasons:
             found += 1
-            print(f"[{entry['id']}] ({entry['kind']} | {entry['trust']}) {entry['title']}")
+            print(f"[{entry['id']}] ({entry['area']} | {entry['kind']} | {entry['trust']}) {entry['title']}")
             print(f"  Stale because: {'; '.join(reasons)}")
             if entry.get("reopen_if"):
                 print(f"  Reopen if: {entry['reopen_if']}")
@@ -324,6 +445,7 @@ def cmd_add(args: argparse.Namespace) -> int:
     entry: dict[str, Any] = {
         "id": args.id,
         "kind": args.kind,
+        "area": args.area.strip(),
         "topic": [t.strip() for t in args.topic.split(",") if t.strip()],
         "title": args.title.strip(),
         "summary": args.summary.strip(),
@@ -332,6 +454,8 @@ def cmd_add(args: argparse.Namespace) -> int:
         "sources": [s.strip() for s in (args.sources or []) if s.strip()],
         "date": args.date or dt.date.today().isoformat(),
     }
+    if args.links:
+        entry["links"] = parse_links(args.links)
     if args.reopen_if:
         entry["reopen_if"] = args.reopen_if.strip()
     if args.why_wrong:
@@ -373,9 +497,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_brief = sub.add_parser("brief", help="print current eras, hard constraints, active findings, and open questions")
     p_brief.set_defaults(func=cmd_brief)
 
+    p_map = sub.add_parser("map", help="display the knowledge graph grouped by research area")
+    p_map.add_argument("--area", help="filter to a single research area")
+    p_map.add_argument("--current-only", action="store_true", help="only show CURRENT entries")
+    p_map.set_defaults(func=cmd_map)
+
+    p_graph = sub.add_parser("graph", help="inspect incoming and outgoing provenance edges around an entry ID")
+    p_graph.add_argument("id")
+    p_graph.set_defaults(func=cmd_graph)
+
     p_query = sub.add_parser("query", help="search entries by keyword(s) with automatic era-staleness flags")
     p_query.add_argument("terms", nargs="*", help="search terms (all must match)")
     p_query.add_argument("--kind", choices=VALID_KINDS, help="filter by entry kind")
+    p_query.add_argument("--area", help="filter by research area")
     p_query.add_argument("--current-only", action="store_true", help="only show CURRENT entries")
     p_query.add_argument("-v", "--verbose", action="store_true", help="show under/sources/date for all hits")
     p_query.add_argument("--json", action="store_true", help="emit JSON output")
@@ -393,11 +527,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_add = sub.add_parser("add", help="append a validated entry to knowledge.json")
     p_add.add_argument("--id", required=True)
     p_add.add_argument("--kind", required=True, choices=VALID_KINDS)
+    p_add.add_argument("--area", required=True, help="research area (e.g. reconstruction, cross_species, aki_injury, residual_niche, generality, pathways_statistics, literature, segmentation)")
     p_add.add_argument("--topic", required=True, help="comma-separated topic tags")
     p_add.add_argument("--title", required=True)
     p_add.add_argument("--summary", required=True)
     p_add.add_argument("--trust", default="agent_claim", choices=VALID_TRUST)
     p_add.add_argument("--under", action="append", metavar="KEY=VALUE", help="assumption/era dependency (repeatable)")
+    p_add.add_argument("--link", dest="links", action="append", metavar="REL:TARGET_ID", help="typed graph edge, e.g. builds_on:D-002 (repeatable)")
     p_add.add_argument("--reopen-if", help="required for dead_end: what would justify revisiting")
     p_add.add_argument("--why-wrong", help="required for retracted: why the prior claim was wrong")
     p_add.add_argument("--superseded-by", help="ID of the entry that supersedes this one")

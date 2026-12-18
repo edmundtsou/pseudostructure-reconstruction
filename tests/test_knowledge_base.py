@@ -1,4 +1,4 @@
-"""Tests for the git-native temporal knowledge base (docs/knowledge.json + tools/kb.py)."""
+"""Tests for the git-native temporal knowledge graph (docs/knowledge.json + tools/kb.py)."""
 from __future__ import annotations
 
 import importlib.util
@@ -45,7 +45,7 @@ def test_staleness_and_status_tags() -> None:
     assert kb_mod.entry_status_tag(retracted, eras) == "RETRACTED"
 
 
-def test_validation_enforces_guardrails() -> None:
+def test_validation_enforces_guardrails_and_links() -> None:
     kb_mod = _load_kb_module()
     bad_kb = {
         "eras": {"method": {"current": "coast", "since": "2026-11-12"}},
@@ -53,15 +53,18 @@ def test_validation_enforces_guardrails() -> None:
             {
                 "id": "X-1",
                 "kind": "dead_end",
+                "area": "generality",
                 "topic": ["test"],
                 "title": "Missing reopen_if",
                 "summary": "Failed.",
                 "trust": "measured",
+                "links": [{"rel": "builds_on", "target": "DOES-NOT-EXIST"}],
                 "date": "2026-12-18",
             },
             {
                 "id": "R-1",
                 "kind": "retracted",
+                "area": "generality",
                 "topic": ["test"],
                 "title": "Missing why_wrong",
                 "summary": "Was wrong.",
@@ -72,19 +75,33 @@ def test_validation_enforces_guardrails() -> None:
     }
     errors = kb_mod.validate_kb(bad_kb, repo_root=REPO_ROOT, check_sources=False)
     assert any("reopen_if" in e for e in errors)
+    assert any("DOES-NOT-EXIST" in e for e in errors)
     assert any("trust='retracted'" in e for e in errors)
     assert any("why_wrong" in e for e in errors)
 
 
-def test_cli_add_query_and_stale_simulation(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_add_map_graph_query_and_stale(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     kb_mod = _load_kb_module()
     kb_path = tmp_path / "knowledge.json"
     kb_path.write_text(
         json.dumps(
             {
-                "schema_version": 1,
+                "schema_version": 2,
                 "eras": {"method": {"current": "coast", "since": "2026-11-12"}},
-                "entries": [],
+                "entries": [
+                    {
+                        "id": "D-1",
+                        "kind": "decision",
+                        "area": "reconstruction",
+                        "topic": ["coast"],
+                        "title": "Use COAST",
+                        "summary": "Finalized.",
+                        "trust": "human_confirmed",
+                        "under": {"method": "coast"},
+                        "sources": [],
+                        "date": "2026-11-12",
+                    }
+                ],
             }
         ),
         encoding="utf-8",
@@ -99,6 +116,8 @@ def test_cli_add_query_and_stale_simulation(tmp_path: Path, capsys: pytest.Captu
             "X-99",
             "--kind",
             "dead_end",
+            "--area",
+            "generality",
             "--topic",
             "liver,tiles",
             "--title",
@@ -109,6 +128,8 @@ def test_cli_add_query_and_stale_simulation(tmp_path: Path, capsys: pytest.Captu
             "measured",
             "--under",
             "method=coast",
+            "--link",
+            "builds_on:D-1",
             "--reopen-if",
             "Segmented single-hepatocyte units are available.",
             "--date",
@@ -118,12 +139,16 @@ def test_cli_add_query_and_stale_simulation(tmp_path: Path, capsys: pytest.Captu
     )
     assert rc == 0
 
-    rc = kb_mod.main(["--kb", str(kb_path), "query", "liver"])
+    rc = kb_mod.main(["--kb", str(kb_path), "map", "--area", "generality"])
     assert rc == 0
     out = capsys.readouterr().out
-    assert "X-99" in out
-    assert "CURRENT" in out
-    assert "Segmented single-hepatocyte units" in out
+    assert "AREA: generality" in out
+    assert "builds_on->D-1" in out
+
+    rc = kb_mod.main(["--kb", str(kb_path), "graph", "D-1"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "[X-99] --builds_on--> D-1" in out
 
     rc = kb_mod.main(["--kb", str(kb_path), "stale", "--if", "method=coast_v2"])
     assert rc == 0
