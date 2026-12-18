@@ -2,6 +2,8 @@
 
 This audit rechecks G-001 against the current v4fix COAST fit (stage 02 and 04 written 2026-12-14). Two control and two injured mouse kidneys are the biological replicates. All screens and comparisons are exploratory. Previous numbers in F-012, F-016, F-018 and F-020 are historical measurements or undocumented screens; use this report for the current row.
 
+The [next exploratory round](aki-alternative-ideas.md) adds PT-assigned-cell validation of the opposing programmes and a separate, validated SLC6 transporter-ratio candidate row. It also records weaker differential hypotheses and their controls.
+
 ## Coordinate and cohort
 
 The preceding row scaled COAST with the control 1st and 99th percentiles but shaded the S2 boundaries from the main paper's control-quantile axis. The corrected script uses the same `quantile_axis` and control-derived boundary estimator as the main paper. The current S1–S2 and S2–S3 cuts are 0.327 and 0.676. The sample counts are 2,863, 2,758, 3,352 and 5,071 PT profiles (control, then AKI, A2 before A4).

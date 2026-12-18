@@ -1640,6 +1640,135 @@
           "target": "X-002"
         }
       ]
+    },
+    {
+      "id": "F-025",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "fig5",
+        "transporters",
+        "ratio",
+        "within-segment"
+      ],
+      "title": "Alternative AKI figure row: SLC6A13/SLC6A19 transcript-ratio gradient is attenuated within S2 despite weak segment means",
+      "summary": "Of 944 measured within-family transporter pairs (736 eligible within S2), only Slc6a13/Slc6a19 meets replicated >=1 log2 interior differential interaction with all four absolute whole-S2 contrasts <0.5; mixed orientations [0,0,0,0]. Minimum interaction 1.17 reference, 1.50 target-withheld matched tubules, 1.89 target-withheld PT-assigned-cell counts (whole-S2 max 0.36 and 0.23). Conditional count model on concordant common S2 interior: control log2 ratio slope 3.59/3.56 vs AKI 1.22/1.26 on target-withheld coordinate; tile-adjusted 3.84/3.82 vs 1.46/1.21. Both targets withheld; independent Kirita sham nuclei reproduce ascending ratio in all 3 controls but acute samples have insufficient pair counts for replicated attenuation. Pair previously appeared in min-max handoff analysis; new result is absolute ratio gradient within label, not transport flux. Candidate row rendered separately; no change to chosen F-021 row yet.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/aki-alternative-ideas.md",
+        "analysis/paper/fig5_aki_alternative_ideas.py",
+        "analysis/paper/fig5_aki_ratio_validation.py",
+        "analysis/paper/fig5_aki_ratio_candidate.py",
+        "analysis/paper/fig5_aki_cell_validation.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-001"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-004"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-026",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "fig5",
+        "PT-cells",
+        "cell-restricted",
+        "validation"
+      ],
+      "title": "Opposing S2 injury programmes reproduce in counts assigned to PT cells",
+      "summary": "Rejoined current v4fix polygon IDs and verified every analyzed nucleus containment and library size. Concordant interior S2, target-withheld axis, cell-only counts adjusted for morphology, library, neighborhood composition and 500 um tiles: fibrinogen rho -0.30/-0.25, KIM1/dediff +0.28/+0.18 in AKI; weak controls. Held-out SSE improves 5%/5% and 2%/4%. Per-tubule mean PT-cell fib-any detection early 56%/56% -> late 39%/40%; Havcr1 72%/63% -> 88%/80%; co-detection 41%/35% early and 35%/33% late demonstrates frequent coexistence, so programme gradients cannot justify exclusive fate language. Same tissue assay and two biological replicates/condition.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/aki-alternative-ideas.md",
+        "analysis/paper/fig5_aki_cell_validation.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-001"
+        },
+        {
+          "rel": "supports",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-005"
+        }
+      ]
+    },
+    {
+      "id": "X-008",
+      "kind": "dead_end",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "alternative-hypotheses",
+        "sign-reversal",
+        "coexpression",
+        "ctal"
+      ],
+      "title": "Single-gene and pathway reversals, conditional transporter coexpression, cTAL gradient leads weaker than S2 ratio/programme results",
+      "summary": "Reference interior sign-reversal screen (all four contrasts >=0.5 log2 in opposite directions, detection >=5% every microbin) returns 0 single genes in every PT segment; Agt clears strict threshold only on withheld axis and cell counts miss detection criterion. No curated set passes reversal at 0.3 log2; no confirmed transporter pair has consistent residual-correlation change >=0.20. cTAL 8857-gene explicit repeat: magnitude-only all-label calls 13 reference or 36 withheld, mixed splits nonzero; 9 each on concordant interior, 3 overlap (Tmem189/Ccnd1/Chchd10), zero tile maximum-statistic calls. Earlier 97 cTAL count remains unsupported on robust current spec. No stronger standalone main-row lead here.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/aki-alternative-ideas.md",
+        "analysis/paper/fig5_aki_alternative_ideas.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-002"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-025"
+        }
+      ],
+      "reopen_if": "Independent higher-depth IRI cohorts, validated non-PT anatomical coordinate, or a prospectively motivated functional target with matched spatial support; avoid choosing weaker thresholds post hoc."
     }
   ]
 }
