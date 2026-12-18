@@ -30,7 +30,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_KB_PATH = REPO_ROOT / "docs" / "knowledge.json"
 
-VALID_KINDS = ("decision", "finding", "dead_end", "literature_review", "retracted", "open_question")
+VALID_KINDS = ("goal", "decision", "finding", "dead_end", "literature_review", "retracted", "open_question")
 VALID_TRUST = ("human_confirmed", "measured", "agent_claim", "retracted")
 VALID_RELS = ("builds_on", "supports", "contradicts", "supersedes", "reviews", "depends_on")
 FORBIDDEN_PATH_MARKERS = ("/" + "home/", "/" + "Users/")
@@ -276,7 +276,14 @@ def cmd_brief(args: argparse.Namespace) -> int:
         note = meta.get("note", "")
         print(f"  - {key}: {meta['current']} (since {since}){' — ' + note if note else ''}")
 
-    confirmed = [e for e in entries if e.get("trust") == "human_confirmed" and entry_status_tag(e, eras) == "CURRENT"]
+    goals = [e for e in entries if e.get("kind") == "goal" and entry_status_tag(e, eras) == "CURRENT"]
+    confirmed = [
+        e
+        for e in entries
+        if e.get("trust") == "human_confirmed"
+        and e.get("kind") != "goal"
+        and entry_status_tag(e, eras) == "CURRENT"
+    ]
     active_findings = [
         e
         for e in entries
@@ -289,6 +296,15 @@ def cmd_brief(args: argparse.Namespace) -> int:
     dead_ends = [e for e in entries if e.get("kind") == "dead_end"]
     stale_count = sum(1 for e in entries if stale_reasons(e, eras) and not e.get("superseded_by"))
     retracted_count = sum(1 for e in entries if e.get("kind") == "retracted")
+
+    if goals:
+        print(f"\n=== ACTIVE GOALS ({len(goals)}) ===")
+        for e in goals:
+            links = ""
+            if e.get("links"):
+                links = " [" + ", ".join(f"{l['rel']}->{l['target']}" for l in e["links"]) + "]"
+            print(f"  [{e['id']}] ({e['area']}) {e['title']}{links}")
+            print(f"          {e['summary']}")
 
     print(f"\n=== HARD CONSTRAINTS (human_confirmed: {len(confirmed)}) ===")
     for e in confirmed:

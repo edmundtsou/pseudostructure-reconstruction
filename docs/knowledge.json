@@ -24,6 +24,71 @@
   },
   "entries": [
     {
+      "id": "G-001",
+      "kind": "goal",
+      "area": "aki_injury",
+      "topic": ["goal", "paper", "aki", "fig5", "fig6", "coast"],
+      "title": "Finish last row of AKI mouse figure: pick and build the strongest COAST-highlighting, significant, biologically interesting analysis",
+      "summary": "Based on pseudonephron draft 2 and supplementary draft 2, the main AKI figure structure is set except for the final row. Identify the analysis that best highlights COAST's continuous resolution over discrete segments, passes rigorous significance/null checks, and tells a compelling biological story, then build the final figure row to complete the AKI section.",
+      "trust": "human_confirmed",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "links": [
+        {"rel": "builds_on", "target": "F-004"},
+        {"rel": "builds_on", "target": "F-005"},
+        {"rel": "depends_on", "target": "D-002"},
+        {"rel": "depends_on", "target": "D-004"}
+      ],
+      "sources": ["docs/paper/story_freeze.md", "docs/paper/fig6-aki-along-pt.md", "docs/paper/open_items.md", "docs/results/pt-residual-geography.md"],
+      "date": "2026-12-18"
+    },
+    {
+      "id": "G-002",
+      "kind": "goal",
+      "area": "cross_species",
+      "topic": ["goal", "paper", "human-vs-mouse", "fig4", "fig5", "coast"],
+      "title": "Finish last row of human-vs-mouse figure: pick and build the strongest COAST-highlighting, significant, biologically interesting analysis",
+      "summary": "Based on pseudonephron draft 2 and supplementary draft 2, the main human-vs-mouse figure structure is set except for the final row. Identify the analysis that best highlights COAST's continuous cross-species resolution, is statistically rigorous (respecting the 1-human-donor cortex caveat and shared measured genes), and is biologically compelling, then build the final figure row to complete the section.",
+      "trust": "human_confirmed",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "links": [
+        {"rel": "builds_on", "target": "F-003"},
+        {"rel": "builds_on", "target": "F-007"},
+        {"rel": "depends_on", "target": "D-002"},
+        {"rel": "depends_on", "target": "D-003"},
+        {"rel": "depends_on", "target": "D-005"}
+      ],
+      "sources": ["docs/paper/story_freeze.md", "docs/paper/fig5-human-vs-mouse-along-pt.md", "docs/paper/open_items.md"],
+      "date": "2026-12-18"
+    },
+    {
+      "id": "G-003",
+      "kind": "goal",
+      "area": "generality",
+      "topic": ["goal", "paper", "coast", "other-tissues", "generality", "organs"],
+      "title": "Expand COAST beyond kidney by testing it on additional organs with repeated anatomical structures",
+      "summary": "Generalize COAST past kidney (and mouse testis, which already works and is paper-ready in F-006) by applying it to additional organs/tissues. Prioritize datasets with cleanly segmented single-cell-type repeated anatomical units rather than mixed-cell-type square grid tiles (which failed in intestine villus and liver in X-002).",
+      "trust": "human_confirmed",
+      "under": {
+        "method": "coast"
+      },
+      "links": [
+        {"rel": "builds_on", "target": "F-006"},
+        {"rel": "depends_on", "target": "D-002"}
+      ],
+      "sources": ["docs/results/other-tissues-generality.md", "docs/paper/open_items.md"],
+      "date": "2026-12-18"
+    },
+    {
       "id": "D-001",
       "kind": "decision",
       "area": "segmentation",
