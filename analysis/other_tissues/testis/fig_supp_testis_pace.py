@@ -38,6 +38,7 @@ for tb, g in cells[~cells["tubule"].str.startswith("0_")].groupby("tubule"):
     if len(g) >= 10 and tb in germ.index and germ[tb] in STAGE: p = g[["x", "y"]].to_numpy(); P.append(p[ConvexHull(p).vertices]); C_.append(STAGE[germ[tb]])
 ax.add_collection(PolyCollection(P, facecolors=C_, edgecolors="none", zorder=3))
 ax.set_aspect("equal"); ax.invert_yaxis(); ax.axis("off")
+bb = gs[0, 0].get_position(fig); ax.set_position([0.01, bb.y0 - 0.04, bb.x1 - 0.01 + 0.04, bb.height + 0.06])   # section uses the left margin and part of the gap
 x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim(); ax.plot([x0 + 0.05 * (x1 - x0), x0 + 0.05 * (x1 - x0) + 500], [y0 + 0.04 * (y1 - y0)] * 2, c="k", lw=1.5, solid_capstyle="butt")
 # b: UMAP with the COAST curve, coloured by the coordinate
 ax = fig.add_subplot(gs[0, 1]); U = u.obsm["X_umap"]; o_ = np.random.default_rng(0).permutation(u.n_obs)
