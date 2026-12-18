@@ -1592,6 +1592,54 @@
           "target": "D-005"
         }
       ]
+    },
+    {
+      "id": "F-024",
+      "kind": "finding",
+      "area": "generality",
+      "topic": [
+        "coast",
+        "generality",
+        "baseline",
+        "pca",
+        "testis",
+        "liver",
+        "cortex",
+        "kidney"
+      ],
+      "title": "COAST beats a single principal component on the whole nephron, not on testis, liver or cortex",
+      "summary": "Same data and truth as the original scripts. Kidney segment order, 8 sections: COAST 0.94-0.98 vs PC1 0.78-0.86 and PC1-2 angle 0.78-0.93; within the PT, PC5 alone equals COAST (0.71-0.93 vs 0.72-0.93). Liver: PC2 0.806 beats COAST 0.690 (difference -0.12 to -0.11). Cortex: COAST 0.749 vs PC1 0.721, equal against a neighbour-based layer field (0.911 vs 0.903). Testis: angle of Harmony components 1-2 gives 0.995/0.945 vs COAST 0.983/0.945 with equal cut freedom; with an arc of stages missing the angle errs 12-17 deg vs COAST 10-16, so most of the gain over scPrisma in F-006 comes from joint integration. So F-014 does not confirm X-002's boundary condition by X-002's own standard (beat PC1). The pace claim in F-006 was not tested.",
+      "trust": "measured",
+      "under": {
+        "method": "coast"
+      },
+      "sources": [
+        "docs/results/coast-vs-single-component.md",
+        "analysis/other_tissues/pc_baselines.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-003"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-014"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-015"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-006"
+        },
+        {
+          "rel": "builds_on",
+          "target": "X-002"
+        }
+      ]
     }
   ]
 }

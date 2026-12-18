@@ -57,6 +57,10 @@ To ensure no stronger COAST-specific biological story was missed, all 9 orthogon
 
 ## 3. G-003 — Multi-organ COAST expansion (`analysis/other_tissues/`)
 
+**Update (2026-12-18):** [COAST against a single principal component](coast-vs-single-component.md) qualifies this section. In the liver PC2 alone
+(0.806) beats COAST (0.690), and in the cortex PC1 (0.721) is within 0.03 of COAST (0.749). Both tissues show that COAST recovers a known axis. Neither
+shows that the curve is needed.
+
 1. **Mouse Liver Lobules — cleanly cell-segmented MERFISH hepatocytes** (`analysis/other_tissues/liver_merfish/run_liver_merfish.py`, Figshare `19310672`, `n = 26,615` hepatocytes, 307 genes):
    - **Independent physical truth:** `d_portal / (d_portal + d_central)` computed strictly from non-hepatocyte vascular/ductal landmarks (`periportal endothelial + bile duct` vs `pericentral endothelial`).
    - **Result:** COAST (expression only, no `x/y`) achieves **Spearman ρ = `0.691`** vs non-hepatocyte vascular landmarks (`PC1 = 0.161`, `PC2 = 0.806`, 50-shuffle null max `|ρ| = 0.021`), **ρ = `0.813`** vs hepatocyte zone annotation, and orders canonical portal→central markers monotonically (`Cyp2f2 −0.74`, `Pck1 −0.57`, `Hal −0.53`, `Oat +0.67`, `Glul +0.30`), visibly reconstructing repeating hepatic lobules in 2D tissue space.
