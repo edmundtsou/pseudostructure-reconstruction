@@ -2,8 +2,8 @@
 Top row, context: a section (mouse 0525) with tubules coloured by germ-cell stage; b UMAP of per-tubule Sertoli profiles
 with the COAST curve; c Harmonized PC1-PC2 coloured by stage, with the mean position of each 30 deg window
 of Tubule Angle (equal time steps): close steps = slow, far steps = fast.
-Bottom row (shares of the cycle's total expression change; band = range of the two mice): d cumulative share against
-time; e share per 30 deg window; f each method's share against the measured share. Measured = no model. Old text: d COAST coordinate, measured from stage-I onset (paper angle 0), against the paper's Tubule Angle (time; tubule sections
+Bottom row (shares of the cycle's total expression change; band = range of the two mice): d same order: COAST rank vs
+the original's Tubule Angle; e share per 30 deg window; f each method's share against the measured share. Measured = no model. Old text: d COAST coordinate, measured from stage-I onset (paper angle 0), against the paper's Tubule Angle (time; tubule sections
 are random time points). Dashed: even pace, which the original pipeline imposes by spacing tubules evenly.
 e Model-free pace (no COAST): de-noised change between consecutive 30 deg windows of Sertoli-enriched genes
 (testis_speed.py), plotted at the window boundary. f COAST step per window against the model-free pace.
@@ -62,21 +62,25 @@ pace["coast"] = pace["coast_step"]; pace["even"] = 1 / 12
 pace["x"] = pace["boundary"].replace(0, 360)
 METH = [("meas", "k", "Measured (no model)"), ("coast", "#2a78d6", "COAST"), ("even", "#eb6834", "Original (even spacing)")]
 wide = {k: pace.pivot(index="x", columns="mouse", values=k).sort_index() for k, _, _ in METH}
-# d: cumulative share of expression change against time
-ax = axs[0]
-for k, col, lab in METH:
-    c = wide[k].cumsum(); x = np.r_[0, c.index]; lo, hi, mu = (np.r_[0, f(c, 1)] for f in (np.min, np.max, np.mean))
-    ax.fill_between(x, lo, hi, color=col, alpha=0.2, lw=0); ax.plot(x, mu, c=col, lw=1.3, ls="--" if k == "even" else "-", label=lab)
-ax.set_xlim(0, 360); ax.set_ylim(0, 1); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_xlabel("Tubule angle (°)")
-ax.set_ylabel("Cumulative share of expression change"); ax.legend(frameon=False, fontsize=5.5, loc="lower right", handlelength=1.6); strip(ax)
+# d: same order: each tubule's rank under COAST (from stage-I onset) against its rank under the original (Tubule Angle)
+ax = axs[0]; from scipy.stats import spearmanr, rankdata
+rk = (rankdata(s) - 0.5) / len(s) * 360
+for k_, (col, lab) in MOUSE.items():
+    q = m == k_; ax.scatter(ang[q], rk[q], s=4, c=col, lw=0, label=lab, rasterized=True)
+ax.plot([0, 360], [0, 360], c="#bbbbbb", lw=0.6, zorder=0)
+dd = np.abs(ang - rk); dd = np.minimum(dd, 360 - dd)
+ax.text(0.96, 0.04, f"median |Δ| = {np.median(dd):.0f}°", transform=ax.transAxes, ha="right", va="bottom", fontsize=6)
+ax.set_xlim(0, 360); ax.set_ylim(0, 360); ax.set_aspect("equal"); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_yticks([0, 90, 180, 270, 360])
+ax.set_xlabel("Order, original (°)"); ax.set_ylabel("Order, COAST (°)"); ax.legend(frameon=False, fontsize=5.5, loc="upper left", handletextpad=0.1, markerscale=1.5); strip(ax)
 # e: share per 30 deg window
 ax = axs[1]
 for k, col, lab in METH:
     w = wide[k]; x = np.r_[0, w.index]; f_ = lambda fn: np.r_[fn(w.iloc[-1:], 1), fn(w, 1)]
     ax.fill_between(x, f_(np.min), f_(np.max), color=col, alpha=0.2, lw=0)
     ax.plot(x, f_(np.mean), c=col, lw=1.3, ls="--" if k == "even" else "-", marker="" if k == "even" else "o", ms=2.5)
-ax.set_xlim(0, 360); ax.set_ylim(0, 0.17); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_xlabel("Tubule angle (°)")
+ax.set_xlim(0, 360); ax.set_ylim(0, 0.235); ax.set_yticks([0, 0.05, 0.1, 0.15, 0.2]); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_xlabel("Tubule angle (°)")
 ax.set_ylabel("Share of expression change per 30°"); strip(ax)
+ax.legend([plt.Line2D([], [], c=c_, ls="--" if k == "even" else "-") for k, c_, _ in METH], [l_ for _, _, l_ in METH], frameon=False, fontsize=5.5, loc="upper right", handlelength=1.6)
 # f: each method's share against the measured share; one point per window per mouse
 ax = axs[2]; lim = 0.17
 ax.plot([0, lim], [0, lim], c="#bbbbbb", lw=0.6, zorder=0)

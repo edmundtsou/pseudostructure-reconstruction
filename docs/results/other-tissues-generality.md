@@ -87,7 +87,8 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
 - Supplementary figure (`fig_supp_testis_pace.py` → `out/fig_supp_testis_pace.png`): top row a section with tubules by
   stage, b UMAP with curve, c Harmonized PC1–PC2 with equal time steps; bottom row on one scale, the share of the cycle's
   expression change per 30° window: measured (no model), COAST step, and the original's even spacing (1/12 by
-  construction). d cumulative share vs time; e share per window; f method share vs measured share (COAST r 0.79,
+  construction). d same order first (COAST rank vs the original's Tubule
+  Angle, median circular difference 6°); e share per window; f method share vs measured share (COAST r 0.79,
   24 windows; the original is a vertical line). COAST's one miss is the 330°→0° step (0.13–0.15 vs measured
   0.04–0.10), where its coordinate is measured from stage-I onset.
 - **Literature check on the pace finding (2026-12-17; full texts read unless noted).**
