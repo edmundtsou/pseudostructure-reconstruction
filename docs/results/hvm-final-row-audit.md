@@ -127,6 +127,18 @@ Fitting the human sections alone gives a PT order that agrees with the shared ax
 kidneys alone. Its two bursts match the shared-axis bursts in gene content (cosine 1.07 and 1.13, against 0.24 and 0.31 for the
 other burst).
 
+## Human-only gradients beyond the PT (Q-002)
+
+Q-002 asks whether the human-only gradients reported inside DCT1 and CNT (35 genes each) are real. We recounted them with the paper's
+classes: 35 in DCT1 and 29 in CNT, with none in the section swaps.
+
+The label artifact found in S1 does not apply here. Both labels cover the same stretch in both species: 0.56–0.69 for DCT1 and
+0.70–0.91 for CNT. Read depth differs, though. Median counts per tubule in CNT are 1,520 and 2,309 in mouse against 4,800
+and 4,652 in human. Thinning the human counts to the mouse library sizes leaves 24 of the 35 DCT1 genes and 6 of the 29 CNT genes.
+
+The DCT1 result is therefore a usable lead, including *Rcan1*, *Rcan2*, *Dsg2* and *Plcg2*. Four genes run in opposite directions in DCT1 with and without
+thinning: *Spp1*, *Hspa8*, *Pvalb* and *Spink1*. The CNT count is mostly a depth effect. One human donor limits both.
+
 ## Reproduce
 
 ```bash
@@ -134,7 +146,8 @@ python analysis/paper/fig5_last_row_audit.py        # what failed, what holds
 python analysis/paper/fig5_transition_fits.py       # species-only and gene-half COAST fits
 python analysis/paper/fig5_transitions.py           # rates, shares, gene calls
 python analysis/paper/fig5_transitions_figure.py    # the row
+python analysis/paper/fig5_distal_gradient_check.py # DCT1 and CNT
 pytest tests/test_transition_rate.py
 ```
 
-Outputs are in `results/paper_figures/fig5/transitions/` and `results/paper_figures/fig5/last_row_audit/`.
+Outputs are in `results/paper_figures/fig5/{transitions,last_row_audit,distal_check}/`.
