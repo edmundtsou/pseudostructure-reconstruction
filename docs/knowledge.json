@@ -1769,6 +1769,46 @@
         }
       ],
       "reopen_if": "Independent higher-depth IRI cohorts, validated non-PT anatomical coordinate, or a prospectively motivated functional target with matched spatial support; avoid choosing weaker thresholds post hoc."
+    },
+    {
+      "id": "F-027",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "human-vs-mouse",
+        "distal-nephron",
+        "dct1",
+        "cnt",
+        "read-depth",
+        "h9"
+      ],
+      "title": "Human-only gradients inside DCT1 mostly survive matching read depth; those inside CNT mostly do not",
+      "summary": "Answers the human-vs-mouse half of Q-002. DCT1 and CNT labels cover the same COAST stretch in both species, so the S1 label artifact (F-023) does not apply. Recount: 35 human-only genes in DCT1 and 29 in CNT, 0 in both section swaps. After thinning human counts to mouse library sizes (CNT medians 1,520/2,309 mouse vs 4,800/4,652 human) 24 of 35 DCT1 genes remain but only 6 of 29 CNT genes. Spp1, Hspa8, Pvalb and Spink1 reverse in DCT1 either way. One human donor; the AKI cTAL half of Q-002 was not checked here.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-final-row-audit.md",
+        "analysis/paper/fig5_distal_gradient_check.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-002"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-023"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-005"
+        }
+      ]
     }
   ]
 }
