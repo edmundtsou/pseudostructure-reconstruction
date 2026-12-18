@@ -1834,6 +1834,40 @@
         "docs/paper/README.md"
       ],
       "date": "2026-12-18"
+    },
+    {
+      "id": "D-008",
+      "kind": "decision",
+      "area": "aki-mouse",
+      "topic": [
+        "aki-final-row"
+      ],
+      "title": "Locked Fig. 4e-h AKI final row (Build B: axial staging, programme-grouped S2 genes, 31-gene heatmap, 2D Moran's I)",
+      "summary": "User locked Build B into analysis/paper/fig5_aki_last_row.py for Fig. 4e-h (matching pseudonephron_draft2.docx): (e) axial AKI staging of 7 programmes, (f) individual opposing S2 genes grouped by Damage/heme (Havcr1, Hmox1, Anxa3) vs Secretory/stress (Fgg, Spp1, Igfbp7) with Control S2 plotted on the shared AKI SD scale, (g) all 31 audited AKI-only S2 genes heatmap, and (h) raw vs COAST-adjusted 2D spatial Moran's I (focal 2D niches Spp1/Fgg/Fga vs 1D axial Havcr1/Krt20/Mki67). Technical validation panels (held-out interior S2 prediction + genome-wide partial-rho scatter) moved to companion fig5_aki_last_row_validation.{pdf,png}.",
+      "trust": "human_confirmed",
+      "under": {},
+      "sources": [
+        "analysis/paper/fig5_aki_last_row.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-001"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-007"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-022"
+        }
+      ]
     }
   ]
 }

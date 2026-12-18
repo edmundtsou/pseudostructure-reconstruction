@@ -1,18 +1,19 @@
-"""Final row for Fig. 5 (AKI mouse PT): COAST-specific intra-segment injury staging.
+"""Final row for Fig. 4 (AKI mouse PT): COAST-specific intra-segment injury staging.
 
-Descriptive evidence of continuous position within the discrete PT labels:
-  a  Ordered axial staging of seven AKI injury/repair programmes along COAST [0, 1]
-     with conditional 200-draw tubule-bootstrap intervals and a sensitivity fit
-     excluding current injury-responsive and plotted genes from integration features.
-  b  Opposing AKI-only gradients inside PT-S2 after removing segment labels, library
-     size, and hull-boundary depth: Fibrinogen (Fga/Fgb/Fgg) falls across S2 while
-     KIM-1/Dedifferentiation (Havcr1/Krt8/Krt20/Anxa2/Anxa3) rises in both AKI
-     kidneys (flat in both controls; invisible to segment means).
-  c  Spatially held-out prediction improvement inside the control S2 interior
-     on the reference and target-withheld axes (matched S2 labels).
-  d  Per-gene within-S2 residual Spearman rho (AKI mean vs Control mean) after
-     covarying library size and hull-boundary depth, calibrated against within-S2
-     permutations and balanced mixed-pair swaps.
+Biological 4-panel row (Fig. 4e-h, matching pseudonephron_draft2.docx):
+  e  Ordered axial staging of seven AKI injury/repair programmes along COAST [0, 1]
+     with conditional 200-draw tubule-bootstrap intervals.
+  f  Individual opposing genes inside PT-S2 grouped by programme (Damage/heme rising:
+     Havcr1, Hmox1, Anxa3; Secretory/stress falling: Fgg, Spp1, Igfbp7) after removing
+     library size and hull-boundary depth, with Control S2 on the shared AKI SD scale.
+  g  All 31 audited AKI-only within-S2 gradient genes (Control S2 vs AKI S2,
+     [0, 0, 0, 0] mixed-pair swap null).
+  h  Raw vs COAST-adjusted 2D spatial Moran's I separating focal 2D niches
+     (Spp1, Fgg, Fga) from 1D axial vulnerability programmes (Havcr1, Krt20, Mki67).
+
+Companion Extended Data validation figure (fig5_aki_last_row_validation.{pdf,png}):
+  - Spatially held-out interior S2 prediction improvement (reference vs target-withheld).
+  - Genome-wide within-S2 residual Spearman rho (AKI mean vs Control mean).
 
 Inputs:
   - <results-root>/coast_runs/aki/02_qc/units_qc.h5ad
@@ -24,6 +25,7 @@ Outputs (under <results-root>/paper_figures/fig5_aki/last_row/):
   - programme_peaks.csv
   - within_s2_gradients.csv
   - fig5_aki_last_row.{pdf,svg,png}
+  - fig5_aki_last_row_validation.{pdf,png}
 """
 from __future__ import annotations
 
@@ -422,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
                 rs_bin.append(np.nan)
         bif_curves[sec] = rs_bin
 
-    # --- Build 4-panel Nature Methods figure row (183 mm x 58 mm) ---
+    # --- Build 4-panel Nature Methods biological row (Fig. 4e-h, 183 mm x 58 mm) ---
     plt.rcParams.update({
         'font.family': 'sans-serif',
         'font.sans-serif': ['DejaVu Sans', 'Arial'],
@@ -433,9 +435,52 @@ def main(argv: list[str] | None = None) -> int:
         'xtick.major.width': 0.6,
         'ytick.major.width': 0.6,
     })
-    fig, axes = plt.subplots(1, 4, figsize=(183 / 25.4, 58 / 25.4), gridspec_kw={'wspace': 0.42})
 
-    # Panel a: Axial staging of 7 AKI programmes
+    # Precompute 31-gene S2 heatmap (Control vs AKI, depth + library residualized)
+    sig_genes = grad_df[grad_df['aki_only_s2_gradient']].sort_values('rho_aki_mean', ascending=False)['gene'].tolist()
+    n_bins = 8
+    qs_hm = np.linspace(0.0, 1.0, n_bins + 1)
+    ctrl_hm = np.zeros((len(sig_genes), n_bins))
+    aki_hm = np.zeros((len(sig_genes), n_bins))
+    for gi, g in enumerate(sig_genes):
+        y_all = _get_gene(g)
+        for group, target in [(CTRL, ctrl_hm), (AKI, aki_hm)]:
+            mats = []
+            for sec in group:
+                m = ((ps['sample'] == sec) & (ps['segment_class'] == 'PT-S2')).to_numpy()
+                cov = np.column_stack([ps.loc[m, 'log_lib'].to_numpy(), _poly_design(ps.loc[m, 'depth'].to_numpy(), deg=3)])
+                t_s = ps.loc[m, 't'].to_numpy()
+                y_r = _residualize(y_all[m, None], cov).ravel()
+                edges = np.quantile(t_s, qs_hm)
+                mats.append([float(np.mean(y_r[(t_s >= edges[k]) & (t_s <= edges[k + 1] if k == n_bins - 1 else t_s < edges[k + 1])])) for k in range(n_bins)])
+            target[gi] = np.mean(mats, axis=0)
+    joint_sd = np.std(np.hstack([ctrl_hm, aki_hm]), axis=1, keepdims=True) + 1e-6
+    ctrl_z, aki_z = ctrl_hm / joint_sd, aki_hm / joint_sd
+
+    # Precompute raw vs COAST-adjusted 2D spatial Moran's I (k=6 neighbors) for focal vs 1D-axial genes
+    moran_genes = ['Spp1', 'Fgg', 'Fga', 'Havcr1', 'Krt20', 'Mki67']
+    moran_raw, moran_adj = {g: [] for g in moran_genes}, {g: [] for g in moran_genes}
+    for sec in AKI:
+        m = (ps['sample'] == sec).to_numpy()
+        xy_sec = adata.obs.loc[ps.index[m], ['x_centroid', 'y_centroid']].to_numpy(float)
+        _, nbrs = cKDTree(xy_sec).query(xy_sec, k=7)
+        nbrs = nbrs[:, 1:]
+        n_s = int(m.sum())
+        W = sparse.csr_matrix((np.full(n_s * 6, 1.0 / 6.0), (np.repeat(np.arange(n_s), 6), nbrs.ravel())), shape=(n_s, n_s))
+        t_s = ps.loc[m, 't'].to_numpy()
+        segs = pd.get_dummies(ps.loc[m, 'segment_class'], drop_first=True).to_numpy(float)
+        D_m = np.column_stack([np.ones(n_s), t_s, t_s**2, t_s**3, t_s**4, t_s**5, ps.loc[m, 'log_lib'].to_numpy(), segs])
+        for g in moran_genes:
+            y = _get_gene(g)[m]
+            yr = y - y.mean()
+            moran_raw[g].append(float((yr @ (W @ yr)) / max(float(yr @ yr), 1e-12)))
+            ya = y - D_m @ np.linalg.lstsq(D_m, y, rcond=None)[0]
+            ya -= ya.mean()
+            moran_adj[g].append(float((ya @ (W @ ya)) / max(float(ya @ ya), 1e-12)))
+
+    fig, axes = plt.subplots(1, 4, figsize=(183 / 25.4, 58 / 25.4), gridspec_kw={'width_ratios': [1.0, 1.2, 1.0, 1.05], 'wspace': 0.42})
+
+    # Panel e: Axial staging of 7 AKI programmes
     ax = axes[0]
     y_pos = np.arange(len(peaks_df))
     ax.axvspan(b12, b23, color='#F1F1F1', zorder=0)
@@ -446,90 +491,124 @@ def main(argv: list[str] | None = None) -> int:
         ax.plot([r['ci_lo_IR2A4'], r['ci_hi_IR2A4']], [i + 0.14, i + 0.14], color=c, lw=1.1, alpha=0.55)
         ax.scatter(r['peak_IR2A4'], i + 0.14, color=c, s=13, marker='s', facecolors='white', edgecolors=c, lw=0.8, zorder=3)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(peaks_df['programme'], fontsize=5.4)
+    ax.set_yticklabels(peaks_df['programme'], fontsize=5.3)
     ax.invert_yaxis()
-    ax.set_xlim(0, 1.02)
-    ax.set_xticks([0, 0.25, 0.50, 0.75, 1.0])
+    ax.set_xlim(0.20, 1.02)
+    ax.set_xticks([0.25, 0.50, 0.75, 1.0])
     ax.set_xlabel('COAST PT position', fontsize=5.8)
-    ax.set_title('Axial AKI staging', fontsize=6.5, fontweight='bold', pad=4)
+    ax.set_title('Axial AKI staging', fontsize=6.4, fontweight='bold', pad=4)
     ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.24, 1.08, 'a', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
+    ax.text(-0.34, 1.08, 'e', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
-    # Panel b: Opposing AKI-only gradients inside PT-S2 (beyond segment label + depth + lib)
+    # Panel f: Individual opposing genes inside PT-S2, grouped by programme (controls scaled by AKI SD so flat at 0)
     ax = axes[1]
-    ax.axhline(0.0, color='#888888', lw=0.6, ls=':', label='Seg. mean (0)')
-    for sec, ls in zip(AKI, ['-', '--']):
-        c = s2_curves[sec]
-        ax.plot(c['x'], c['fib'], color='#2C6FAC', lw=1.2, ls=ls, label='Fibrinogen' if ls == '-' else None)
-        ax.plot(c['x'], c['inj'], color='#C0392B', lw=1.2, ls=ls, label='KIM-1/Dediff' if ls == '-' else None)
-    for sec, ls in zip(CTRL, ['-', '--']):
-        c = s2_curves[sec]
-        ax.plot(c['x'], c['fib'], color='#999999', lw=0.6, ls=ls, alpha=0.6)
-        ax.plot(c['x'], c['inj'], color='#BBBBBB', lw=0.6, ls=ls, alpha=0.6)
-    ax.set_xlabel('COAST pos. in PT-S2', fontsize=5.8)
-    ax.set_ylabel('Residual score', fontsize=5.8)
-    ax.set_title('Opposing S2 gradients', fontsize=6.5, fontweight='bold', pad=4)
-    ax.legend(frameon=False, fontsize=5, loc='upper center', ncol=1)
-    ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.24, 1.08, 'b', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
-
-    # Panel c: held-out prediction within concordantly labeled, interior S2.
-    ax = axes[2]
     ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
-    select = matched[(matched['segment'] == 'PT-S2') & (matched['subset'] == 'interior_agree')]
-    for j, (target, color) in enumerate([('Fibrinogen', '#2C6FAC'), ('KIM1/dediff', '#C0392B')]):
-        for i, axis in enumerate(['reference', 'withheld']):
-            v = select[(select['target'] == target) & (select['axis'] == axis)].set_index('sample')
-            for sec, dx, marker in zip(ALL_SEC, [-.18, -.06, .06, .18], ['o', 's', 'o', 's']):
-                ax.scatter(2*j+i+dx, 100*v.loc[sec, 'heldout_sse_gain'], s=14, marker=marker,
-                           color=color if sec in AKI else '#AAAAAA', linewidths=0.6, zorder=3)
-    ax.set_xlim(-.45, 3.45)
-    ax.set_xticks(range(4), ['Ref.', 'Withheld', 'Ref.', 'Withheld'], fontsize=5)
-    ax.set_ylabel('Held-out error reduction (%)', fontsize=5.8)
-    ax.set_title('Interior S2 prediction', fontsize=6.5, fontweight='bold', pad=4)
-    ax.text(.5, -.16, 'Fibrinogen', color='#2C6FAC', ha='center', transform=ax.get_xaxis_transform(), fontsize=5)
-    ax.text(2.5, -.16, 'KIM-1/Dediff', color='#C0392B', ha='center', transform=ax.get_xaxis_transform(), fontsize=5)
-    ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.24, 1.08, 'c', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
+    indiv_rising = [('Havcr1', '#B03A2E', '-'), ('Hmox1', '#E67E22', '-'), ('Anxa3', '#C0392B', '--')]
+    indiv_falling = [('Fgg', '#1B4F72', '-'), ('Spp1', '#2E86C1', '-'), ('Igfbp7', '#5DADE2', '--')]
+    for glist in (indiv_rising, indiv_falling):
+        for g, col, ls in glist:
+            y_g = _get_gene(g)
+            # Compute AKI SD as common scale so flat controls stay on the exact same units
+            aki_res_list, a_xs, a_ys = [], [], []
+            for sec in AKI:
+                m = ((ps['sample'] == sec) & (ps['segment_class'] == 'PT-S2')).to_numpy()
+                cov = np.column_stack([ps.loc[m, 'log_lib'].to_numpy(), _poly_design(ps.loc[m, 'depth'].to_numpy(), deg=3)])
+                t_s = ps.loc[m, 't'].to_numpy()
+                yr = _residualize(y_g[m, None], cov).ravel()
+                aki_res_list.append(yr)
+                edges = np.quantile(t_s, qs_hm)
+                a_xs.append([np.median(t_s[(t_s >= edges[k]) & (t_s <= edges[k + 1] if k == n_bins - 1 else t_s < edges[k + 1])]) for k in range(n_bins)])
+                a_ys.append([np.mean(yr[(t_s >= edges[k]) & (t_s <= edges[k + 1] if k == n_bins - 1 else t_s < edges[k + 1])]) for k in range(n_bins)])
+            common_sd = float(np.std(np.concatenate(aki_res_list))) + 1e-6
 
-    # Panel d: Per-gene within-S2 partial Spearman rho (Control vs AKI)
-    ax = axes[3]
-    ax.axhline(0, color='#CCCCCC', lw=0.5, zorder=0)
-    ax.axvline(0, color='#CCCCCC', lw=0.5, zorder=0)
-    bg = ~grad_df['aki_only_s2_gradient']
-    ax.scatter(grad_df.loc[bg, 'rho_ctrl_mean'], grad_df.loc[bg, 'rho_aki_mean'], s=2.0, color='#CCCCCC', alpha=0.45, lw=0, rasterized=True)
-    sig_pos = grad_df['aki_only_s2_gradient'] & (grad_df['rho_aki_mean'] > 0)
-    sig_neg = grad_df['aki_only_s2_gradient'] & (grad_df['rho_aki_mean'] < 0)
-    ax.scatter(grad_df.loc[sig_pos, 'rho_ctrl_mean'], grad_df.loc[sig_pos, 'rho_aki_mean'], s=5, color='#C0392B', alpha=0.8, lw=0, rasterized=True)
-    ax.scatter(grad_df.loc[sig_neg, 'rho_ctrl_mean'], grad_df.loc[sig_neg, 'rho_aki_mean'], s=5, color='#2C6FAC', alpha=0.8, lw=0, rasterized=True)
-    label_offsets = {
-        'Havcr1': (-0.03, 0.01, 'right'),
-        'Anxa3': (0.03, 0.02, 'left'),
-        'Krt20': (-0.03, 0.04, 'right'),
-        'Hmox1': (0.07, 0.02, 'left'),
-        'Slc48a1': (0.03, -0.02, 'left'),
-        'Fga': (0.03, 0.00, 'left'),
-        'Spp1': (-0.08, 0.02, 'right'),
-        'Fgg': (-0.08, -0.05, 'right'),
-        'Igfbp7': (-0.08, 0.05, 'right'),
-        'Spink1': (0.03, 0.02, 'left'),
-        'Cyp24a1': (0.02, 0.06, 'center'),
-        'Slc34a1': (0.05, -0.05, 'left'),
-    }
-    for g in ['Fgg', 'Spp1', 'Igfbp7', 'Havcr1', 'Hmox1', 'Cyp24a1', 'Slc34a1']:
-        sub = grad_df[grad_df['gene'] == g]
-        if len(sub) == 1:
-            x, y = float(sub['rho_ctrl_mean'].iloc[0]), float(sub['rho_aki_mean'].iloc[0])
-            ax.scatter([x], [y], s=11, color='#111111', zorder=4)
-            dx, dy, ha = label_offsets.get(g, (0.025, 0.0, 'left'))
-            ax.text(x + dx, y + dy, g, fontsize=5, style='italic', va='center', ha=ha, zorder=5)
-    ax.set_xlim(-0.64, 0.54)
-    ax.set_ylim(-0.58, 0.60)
-    ax.set_xlabel('Ctrl within-S2 ρ', fontsize=5.8)
-    ax.set_ylabel('AKI within-S2 ρ', fontsize=5.8)
-    ax.set_title(f"S2 genes: {int(grad_df['aki_only_s2_gradient'].sum())} / {max(null_calls)} mixed", fontsize=6.2, fontweight='bold', pad=4)
+            c_xs, c_ys = [], []
+            for sec in CTRL:
+                m = ((ps['sample'] == sec) & (ps['segment_class'] == 'PT-S2')).to_numpy()
+                cov = np.column_stack([ps.loc[m, 'log_lib'].to_numpy(), _poly_design(ps.loc[m, 'depth'].to_numpy(), deg=3)])
+                t_s = ps.loc[m, 't'].to_numpy()
+                yr = _residualize(y_g[m, None], cov).ravel() / common_sd
+                edges = np.quantile(t_s, qs_hm)
+                c_xs.append([np.median(t_s[(t_s >= edges[k]) & (t_s <= edges[k + 1] if k == n_bins - 1 else t_s < edges[k + 1])]) for k in range(n_bins)])
+                c_ys.append([np.mean(yr[(t_s >= edges[k]) & (t_s <= edges[k + 1] if k == n_bins - 1 else t_s < edges[k + 1])]) for k in range(n_bins)])
+            ax.plot(np.mean(c_xs, 0), np.mean(c_ys, 0), color='#BDBDBD', lw=0.65, alpha=0.75, zorder=1)
+            ax.plot(np.mean(a_xs, 0), np.mean(a_ys, 0) / common_sd, color=col, lw=1.2, ls=ls, zorder=3)
+    ax.set_ylim(-1.50, 1.00)
+    ax.set_xlabel('COAST pos. in PT-S2', fontsize=5.8)
+    ax.set_ylabel('Std. S2 residual (AKI SD)', fontsize=5.6)
+    ax.set_title('Opposing genes inside S2', fontsize=6.4, fontweight='bold', pad=4)
+    # Grouped programme legend in clean lower band + Control S2 swatch in clean upper-center band
+    from matplotlib.lines import Line2D
+    blank = Line2D([], [], color='none', lw=0)
+    prog_handles = [
+        blank,
+        Line2D([], [], color='#B03A2E', lw=1.2, ls='-'),
+        Line2D([], [], color='#E67E22', lw=1.2, ls='-'),
+        Line2D([], [], color='#C0392B', lw=1.2, ls='--'),
+        blank,
+        Line2D([], [], color='#1B4F72', lw=1.2, ls='-'),
+        Line2D([], [], color='#2E86C1', lw=1.2, ls='-'),
+        Line2D([], [], color='#5DADE2', lw=1.2, ls='--'),
+    ]
+    prog_labels = [
+        'Damage/heme', r'$\it{Havcr1}$', r'$\it{Hmox1}$', r'$\it{Anxa3}$',
+        'Secretory/stress', r'$\it{Fgg}$', r'$\it{Spp1}$', r'$\it{Igfbp7}$',
+    ]
+    leg_prog = ax.legend(
+        prog_handles, prog_labels, frameon=False, fontsize=4.3, ncol=2,
+        loc='lower center', bbox_to_anchor=(0.55, -0.02),
+        handlelength=1.3, handletextpad=0.4, columnspacing=0.8, labelspacing=0.18,
+    )
+    for txt in (leg_prog.get_texts()[0], leg_prog.get_texts()[4]):
+        txt.set_fontweight('bold')
+    leg_prog.get_texts()[0].set_color('#922B21')
+    leg_prog.get_texts()[4].set_color('#1B4F72')
+    ax.add_artist(leg_prog)
+    ctrl_handle = Line2D([], [], color='#BDBDBD', lw=0.9)
+    ax.legend(
+        [ctrl_handle], ['Control S2 (same 6 genes)'], frameon=False, fontsize=4.3,
+        loc='upper center', bbox_to_anchor=(0.56, 1.02), handlelength=1.3, handletextpad=0.4,
+    )
     ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.24, 1.08, 'd', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
+    ax.text(-0.24, 1.08, 'f', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
+
+    # Panel g: All 31 audited AKI-only S2 genes heatmap (Control S2 vs AKI S2)
+    ax = axes[2]
+    hm = np.hstack([ctrl_z, np.full((len(sig_genes), 1), np.nan), aki_z])
+    ax.imshow(hm, aspect='auto', cmap='RdBu_r', vmin=-2.2, vmax=2.2, interpolation='nearest')
+    ax.axvline(n_bins, color='white', lw=2.0)
+    ax.set_xticks([3.5, n_bins + 1 + 3.5])
+    ax.set_xticklabels(['Ctrl S2', 'AKI S2'], fontsize=5.5)
+    key_labels = ['Havcr1', 'Anxa3', 'Hmox1', 'Rrm2', 'Igfbp7', 'Slc13a1', 'Fgg']
+    yt, ytl = [], []
+    for idx_g, g in enumerate(sig_genes):
+        if g in key_labels:
+            yt.append(idx_g)
+            ytl.append(g)
+    ax.set_yticks(yt)
+    ax.set_yticklabels(ytl, fontsize=4.9, style='italic')
+    ax.set_title(f'{len(sig_genes)} AKI-only S2 genes', fontsize=6.4, fontweight='bold', pad=4)
+    ax.text(-0.30, 1.08, 'g', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
+
+    # Panel h: Raw vs COAST-adjusted 2D spatial Moran's I (focal 2D niches vs 1D axial genes)
+    ax = axes[3]
+    yp = np.arange(len(moran_genes))
+    for i, g in enumerate(moran_genes):
+        rm = float(np.mean(moran_raw[g]))
+        ra = float(np.mean(moran_adj[g]))
+        ax.plot([rm, ra], [i, i], color='#BBBBBB', lw=1.0, zorder=1)
+        ax.scatter(moran_raw[g], [i, i], color='#888888', s=14, marker='o', zorder=3, label='Raw 2D' if i == 0 else None)
+        col = '#2C6FAC' if i < 3 else '#C0392B'
+        lbl = 'COAST-adj (2D niche)' if i == 0 else ('COAST-adj (1D axial)' if i == 3 else None)
+        ax.scatter(moran_adj[g], [i, i], color=col, s=16, marker='s', zorder=4, label=lbl)
+    ax.set_yticks(yp)
+    ax.set_yticklabels(moran_genes, fontsize=5.3, style='italic')
+    ax.invert_yaxis()
+    ax.set_xlim(-0.02, 0.46)
+    ax.set_xlabel("2D spatial Moran's I", fontsize=5.8)
+    ax.set_title('2D niches vs 1D axial', fontsize=6.4, fontweight='bold', pad=4)
+    ax.legend(frameon=False, fontsize=4.3, loc='lower right', handletextpad=0.3, labelspacing=0.22)
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.text(-0.26, 1.08, 'h', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
     fig.subplots_adjust(left=0.105, right=0.985, top=0.86, bottom=0.20)
     if args.audit_alignment:
@@ -539,6 +618,45 @@ def main(argv: list[str] | None = None) -> int:
     fig.savefig(out_dir / 'fig5_aki_last_row.svg', dpi=300)
     fig.savefig(out_dir / 'fig5_aki_last_row.png', dpi=300)
     plt.close(fig)
+
+    # --- Companion Extended Data validation figure (held-out S2 prediction + genome-wide scatter) ---
+    sig_pos = grad_df['aki_only_s2_gradient'] & (grad_df['rho_aki_mean'] > 0)
+    sig_neg = grad_df['aki_only_s2_gradient'] & (grad_df['rho_aki_mean'] < 0)
+    fig_v, axes_v = plt.subplots(1, 2, figsize=(110 / 25.4, 58 / 25.4), gridspec_kw={'wspace': 0.38})
+    ax = axes_v[0]
+    ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
+    select = matched[(matched['segment'] == 'PT-S2') & (matched['subset'] == 'interior_agree')]
+    for j, (target, color) in enumerate([('Fibrinogen', '#2C6FAC'), ('KIM1/dediff', '#C0392B')]):
+        for i, axis in enumerate(['reference', 'withheld']):
+            v = select[(select['target'] == target) & (select['axis'] == axis)].set_index('sample')
+            for sec, dx, marker in zip(ALL_SEC, [-.18, -.06, .06, .18], ['o', 's', 'o', 's']):
+                ax.scatter(2 * j + i + dx, 100 * v.loc[sec, 'heldout_sse_gain'], s=14, marker=marker,
+                           color=color if sec in AKI else '#AAAAAA', linewidths=0.6, zorder=3)
+    ax.set_xlim(-.45, 3.45)
+    ax.set_xticks(range(4), ['Ref.', 'Withheld', 'Ref.', 'Withheld'], fontsize=5)
+    ax.set_ylabel('Held-out error reduction (%)', fontsize=5.8)
+    ax.set_title('Interior S2 prediction', fontsize=6.5, fontweight='bold', pad=4)
+    ax.text(.5, -.16, 'Fibrinogen', color='#2C6FAC', ha='center', transform=ax.get_xaxis_transform(), fontsize=5)
+    ax.text(2.5, -.16, 'KIM-1/Dediff', color='#C0392B', ha='center', transform=ax.get_xaxis_transform(), fontsize=5)
+    ax.spines[['top', 'right']].set_visible(False)
+
+    ax = axes_v[1]
+    ax.axhline(0, color='#CCCCCC', lw=0.5, zorder=0)
+    ax.axvline(0, color='#CCCCCC', lw=0.5, zorder=0)
+    bg = ~grad_df['aki_only_s2_gradient']
+    ax.scatter(grad_df.loc[bg, 'rho_ctrl_mean'], grad_df.loc[bg, 'rho_aki_mean'], s=2.0, color='#CCCCCC', alpha=0.45, lw=0, rasterized=True)
+    ax.scatter(grad_df.loc[sig_pos, 'rho_ctrl_mean'], grad_df.loc[sig_pos, 'rho_aki_mean'], s=5, color='#C0392B', alpha=0.8, lw=0, rasterized=True)
+    ax.scatter(grad_df.loc[sig_neg, 'rho_ctrl_mean'], grad_df.loc[sig_neg, 'rho_aki_mean'], s=5, color='#2C6FAC', alpha=0.8, lw=0, rasterized=True)
+    ax.set_xlim(-0.64, 0.54)
+    ax.set_ylim(-0.58, 0.60)
+    ax.set_xlabel('Ctrl within-S2 ρ', fontsize=5.8)
+    ax.set_ylabel('AKI within-S2 ρ', fontsize=5.8)
+    ax.set_title(f"S2 genes: {int(grad_df['aki_only_s2_gradient'].sum())} / {max(null_calls)} mixed", fontsize=6.2, fontweight='bold', pad=4)
+    ax.spines[['top', 'right']].set_visible(False)
+    fig_v.subplots_adjust(left=0.12, right=0.97, top=0.86, bottom=0.20)
+    fig_v.savefig(out_dir / 'fig5_aki_last_row_validation.pdf', dpi=300)
+    fig_v.savefig(out_dir / 'fig5_aki_last_row_validation.png', dpi=300)
+    plt.close(fig_v)
 
     summary = {
         'axis': 'control PT quantile',
