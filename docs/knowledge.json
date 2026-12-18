@@ -1238,6 +1238,116 @@
           "target": "D-005"
         }
       ]
+    },
+    {
+      "id": "F-018",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "novelty",
+        "bifurcation",
+        "morphology",
+        "dilation",
+        "cyp24a1",
+        "fig5"
+      ],
+      "title": "AKI Inflammatory-vs-Regenerative fate bifurcation peaks sharply in an S2-S3 window (t=0.6-0.8), couples to H&E tubule dilation, and shifts Cyp24a1 into S3",
+      "summary": "Within-decile partial correlation (t and log_lib removed) between Inflammatory/Secretory and Regenerative AKI programs peaks sharply at t=0.6-0.8 (IR2A2/IR2A4 r=-0.50/-0.37 in [0.6,0.7), -0.60/-0.48 in [0.7,0.8)) and collapses in terminal S3 ([0.8,0.9): -0.10/-0.04; controls flat ~0). At matched COAST position, H&E tubule dilation log(area_um2) tracks inflammatory/fibrinogen (+0.15/+0.09 vs +0.02/+0.01 ctrl) and opposes KIM-1 (-0.06/-0.09). Cyp24a1 distally translates its falling gradient from S2 into S3 (S3 AKI -0.31/-0.35, blind -0.29/-0.25 vs ctrl 0.00/-0.03).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_aki_last_row.py",
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-001"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-012"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-016"
+        }
+      ]
+    },
+    {
+      "id": "F-019",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "human-vs-mouse",
+        "novelty",
+        "mme",
+        "agt",
+        "ace",
+        "slc16",
+        "mct",
+        "pdk4",
+        "psat1",
+        "fig4"
+      ],
+      "title": "Complete axial inversions of Neprilysin (MME) vs AGT/ACE and the SLC16 monocarboxylate transporter family between mouse and human PT",
+      "summary": "Along COAST [0.19, 0.875], MME (neprilysin) vs AGT flips from +0.99/+0.99 (mouse) to -0.98/-0.93 (human) and MME vs ACE flips +0.92/+0.91 -> -0.97/-0.99 (ACE vs AGT conserved). Unbiased within-SLC-family scan reveals complete SLC16 family co-zonation inversion: Slc16a1 vs Slc16a4 (-0.98 -> +0.94), Slc16a1 vs Slc16a9 (-0.96 -> +0.94), Slc16a1 vs Slc16a12 (+0.99 -> -0.86). MME (p=1.28e-6), PDK4 (p=2.43e-5), and PSAT1 (p=1.54e-5) inversions also replicate across 8 independent human vs 18 mouse Census donors.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig4_hvm_last_row.py",
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-013"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-017"
+        }
+      ]
+    },
+    {
+      "id": "X-006",
+      "kind": "dead_end",
+      "area": "generality",
+      "topic": [
+        "coast",
+        "cortex",
+        "starmap",
+        "alzheimer",
+        "generality"
+      ],
+      "title": "Joint COAST on multi-region Alzheimer STARmap PLUS brain cortex (S5+S6) fails to track white-matter depth (rho=0.105)",
+      "summary": "Unlike healthy single-region segmented mouse cortex (F-015, rho=0.749), pooling 4,923 CTX-Ex neurons across Alzheimer STARmap PLUS sections S5+S6 (Figshare 35020597) yields rho=0.105 vs Corpus Callosum distance because regional cortical-area variation and AD pathology dominate PCs over laminar depth.",
+      "trust": "measured",
+      "under": {
+        "method": "coast"
+      },
+      "sources": [
+        "docs/results/coast-final-rows-and-organs.md"
+      ],
+      "date": "2026-12-18",
+      "reopen_if": "Healthy single-cortical-area multi-mouse MERFISH/STARmap datasets with explicit laminar annotations are tested."
     }
   ]
 }

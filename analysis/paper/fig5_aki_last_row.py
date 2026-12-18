@@ -352,16 +352,35 @@ def main(argv: list[str] | None = None) -> int:
                 yi.append(float(np.mean(i_res[bk])))
         s2_curves[sec] = {'x': xs, 'fib': yf, 'inj': yi}
 
-    # --- Build 3-panel Nature Methods figure row (183 mm x 64 mm) ---
+    # --- Analysis 3: Position-resolved Inflammatory vs Regenerative Fate-Bifurcation Window ---
+    infl_score = _prog_score(['Fga', 'Fgb', 'Fgg', 'Lrg1', 'C3', 'Cxcl1', 'Lcn2', 'Cebpd', 'Osmr'])
+    regen_score = _prog_score(['Krt8', 'Krt20', 'Anxa3', 'Rrm2', 'Mki67', 'Pcna'])
+    bif_edges = np.linspace(0.0, 1.0, 11)
+    bif_centers = 0.5 * (bif_edges[:-1] + bif_edges[1:])
+    bif_curves = {}
+    for sec in ALL_SEC:
+        rs_bin = []
+        for k in range(10):
+            mk = ((ps['sample'] == sec) & (ps['t'] >= bif_edges[k]) & (ps['t'] < bif_edges[k + 1] + (1e-9 if k == 9 else 0))).to_numpy()
+            if mk.sum() >= 30:
+                cov_k = np.column_stack([ps.loc[mk, 't'].to_numpy(), ps.loc[mk, 'log_lib'].to_numpy()])
+                ri = _residualize(infl_score[mk, None], cov_k).ravel()
+                rr = _residualize(regen_score[mk, None], cov_k).ravel()
+                rs_bin.append(float(spearmanr(ri, rr).statistic))
+            else:
+                rs_bin.append(np.nan)
+        bif_curves[sec] = rs_bin
+
+    # --- Build 4-panel Nature Methods figure row (183 mm x 58 mm) ---
     plt.rcParams.update({
         'font.family': 'sans-serif',
         'font.sans-serif': ['DejaVu Sans', 'Arial'],
-        'font.size': 6.5,
+        'font.size': 6.0,
         'axes.linewidth': 0.6,
         'xtick.major.width': 0.6,
         'ytick.major.width': 0.6,
     })
-    fig, axes = plt.subplots(1, 3, figsize=(183 / 25.4, 64 / 25.4), gridspec_kw={'width_ratios': [1.05, 1.15, 1.05], 'wspace': 0.36})
+    fig, axes = plt.subplots(1, 4, figsize=(183 / 25.4, 58 / 25.4), gridspec_kw={'width_ratios': [1.0, 1.05, 1.0, 1.05], 'wspace': 0.42})
 
     # Panel a: Axial staging of 7 AKI programmes
     ax = axes[0]
@@ -369,57 +388,76 @@ def main(argv: list[str] | None = None) -> int:
     ax.axvspan(0.323, 0.678, color='#F1F1F1', zorder=0)
     for i, r in peaks_df.iterrows():
         c = r['color']
-        ax.plot([r['ci_lo_IR2A2'], r['ci_hi_IR2A2']], [i - 0.14, i - 0.14], color=c, lw=1.2, alpha=0.85)
-        ax.scatter(r['peak_IR2A2'], i - 0.14, color=c, s=16, marker='o', zorder=3)
-        ax.plot([r['ci_lo_IR2A4'], r['ci_hi_IR2A4']], [i + 0.14, i + 0.14], color=c, lw=1.2, alpha=0.55)
-        ax.scatter(r['peak_IR2A4'], i + 0.14, color=c, s=16, marker='s', facecolors='white', edgecolors=c, lw=0.9, zorder=3)
+        ax.plot([r['ci_lo_IR2A2'], r['ci_hi_IR2A2']], [i - 0.14, i - 0.14], color=c, lw=1.1, alpha=0.85)
+        ax.scatter(r['peak_IR2A2'], i - 0.14, color=c, s=13, marker='o', zorder=3)
+        ax.plot([r['ci_lo_IR2A4'], r['ci_hi_IR2A4']], [i + 0.14, i + 0.14], color=c, lw=1.1, alpha=0.55)
+        ax.scatter(r['peak_IR2A4'], i + 0.14, color=c, s=13, marker='s', facecolors='white', edgecolors=c, lw=0.8, zorder=3)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels(peaks_df['programme'], fontsize=6)
+    ax.set_yticklabels(peaks_df['programme'], fontsize=5.4)
     ax.invert_yaxis()
     ax.set_xlim(0.20, 1.02)
     ax.set_xticks([0.25, 0.50, 0.75, 1.0])
-    ax.set_xlabel('COAST PT position (peak ± 95% CI)')
-    ax.set_title('Axial staging of AKI programmes', fontsize=7, fontweight='bold', pad=4)
-    ax.text(0.50, -0.02, 'S2', transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=5.5, color='#666666')
+    ax.set_xlabel('COAST PT position', fontsize=5.8)
+    ax.set_title('Axial AKI staging', fontsize=6.5, fontweight='bold', pad=4)
+    ax.text(0.50, -0.02, 'S2', transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=5.0, color='#666666')
     ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.22, 1.08, 'a', transform=ax.transAxes, fontsize=9, fontweight='bold')
+    ax.text(-0.34, 1.08, 'a', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
     # Panel b: Opposing AKI-only gradients inside PT-S2 (beyond segment label + depth + lib)
     ax = axes[1]
-    ax.axhline(0.0, color='#888888', lw=0.7, ls=':', label='Segment mean (0)')
+    ax.axhline(0.0, color='#888888', lw=0.6, ls=':', label='Seg. mean (0)')
     for sec, ls in zip(AKI, ['-', '--']):
         c = s2_curves[sec]
-        ax.plot(c['x'], c['fib'], color='#2C6FAC', lw=1.3, ls=ls, label=f'Fibrinogen ({sec})' if ls == '-' else None)
-        ax.plot(c['x'], c['inj'], color='#C0392B', lw=1.3, ls=ls, label=f'KIM-1/Dediff ({sec})' if ls == '-' else None)
+        ax.plot(c['x'], c['fib'], color='#2C6FAC', lw=1.2, ls=ls, label='Fibrinogen' if ls == '-' else None)
+        ax.plot(c['x'], c['inj'], color='#C0392B', lw=1.2, ls=ls, label='KIM-1/Dediff' if ls == '-' else None)
     for sec, ls in zip(CTRL, ['-', '--']):
         c = s2_curves[sec]
-        ax.plot(c['x'], c['fib'], color='#999999', lw=0.7, ls=ls, alpha=0.65)
-        ax.plot(c['x'], c['inj'], color='#BBBBBB', lw=0.7, ls=ls, alpha=0.65)
-    ax.set_xlabel('COAST position within PT-S2')
-    ax.set_ylabel('Residual score (depth & lib adjusted)')
-    ax.set_title('Opposing AKI gradients inside S2', fontsize=7, fontweight='bold', pad=4)
-    ax.legend(frameon=False, fontsize=5.2, loc='upper center', ncol=1)
+        ax.plot(c['x'], c['fib'], color='#999999', lw=0.6, ls=ls, alpha=0.6)
+        ax.plot(c['x'], c['inj'], color='#BBBBBB', lw=0.6, ls=ls, alpha=0.6)
+    ax.set_xlabel('COAST pos. in PT-S2', fontsize=5.8)
+    ax.set_ylabel('Residual score', fontsize=5.8)
+    ax.set_title('Opposing S2 gradients', fontsize=6.5, fontweight='bold', pad=4)
+    ax.legend(frameon=False, fontsize=4.8, loc='upper center', ncol=1)
     ax.text(
         0.03, 0.04,
-        f"AKI ρ: Fib {prog_s2_stats['IR2A2']['fib_rho']:.2f}/{prog_s2_stats['IR2A4']['fib_rho']:.2f}\n"
-        f"       Inj +{prog_s2_stats['IR2A2']['inj_rho']:.2f}/+{prog_s2_stats['IR2A4']['inj_rho']:.2f}",
-        transform=ax.transAxes, fontsize=5.2, va='bottom',
-        bbox=dict(fc='white', ec='#CCCCCC', lw=0.4, pad=1.5),
+        f"Fib {prog_s2_stats['IR2A2']['fib_rho']:.2f}/{prog_s2_stats['IR2A4']['fib_rho']:.2f}\n"
+        f"Inj +{prog_s2_stats['IR2A2']['inj_rho']:.2f}/+{prog_s2_stats['IR2A4']['inj_rho']:.2f}",
+        transform=ax.transAxes, fontsize=4.8, va='bottom',
+        bbox=dict(fc='white', ec='#CCCCCC', lw=0.35, pad=1.2),
     )
     ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.18, 1.08, 'b', transform=ax.transAxes, fontsize=9, fontweight='bold')
+    ax.text(-0.24, 1.08, 'b', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
-    # Panel c: Per-gene within-S2 partial Spearman rho (Control vs AKI)
+    # Panel c: Position-resolved Fate-Bifurcation Window (Inflammatory vs Regenerative)
     ax = axes[2]
+    ax.axvspan(0.60, 0.80, color='#FDEBD0', zorder=0)
+    ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
+    for sec, ls in zip(AKI, ['-', '--']):
+        ax.plot(bif_centers, bif_curves[sec], color='#922B21', lw=1.25, ls=ls, marker='o', ms=2.5, label=sec)
+    for sec, ls in zip(CTRL, ['-', '--']):
+        ax.plot(bif_centers, bif_curves[sec], color='#999999', lw=0.7, ls=ls, alpha=0.65)
+    ax.set_xlim(0.0, 1.0)
+    ax.set_ylim(-0.68, 0.15)
+    ax.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_xlabel('COAST PT position', fontsize=5.8)
+    ax.set_ylabel('Infl. vs Regen. partial r', fontsize=5.8)
+    ax.set_title('Fate-bifurcation zone', fontsize=6.5, fontweight='bold', pad=4)
+    ax.text(0.70, 0.06, 'S2–S3\nbifurcation', ha='center', va='center', fontsize=4.6, color='#922B21')
+    ax.legend(frameon=False, fontsize=4.8, loc='lower left')
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.text(-0.24, 1.08, 'c', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
+
+    # Panel d: Per-gene within-S2 partial Spearman rho (Control vs AKI)
+    ax = axes[3]
     ax.axhline(0, color='#CCCCCC', lw=0.5, zorder=0)
     ax.axvline(0, color='#CCCCCC', lw=0.5, zorder=0)
     ax.plot([-0.6, 0.6], [-0.6, 0.6], color='#DDDDDD', lw=0.6, ls='--', zorder=0)
     bg = ~grad_df['aki_only_s2_gradient']
-    ax.scatter(grad_df.loc[bg, 'rho_ctrl_mean'], grad_df.loc[bg, 'rho_aki_mean'], s=2.5, color='#CCCCCC', alpha=0.45, lw=0, rasterized=True)
+    ax.scatter(grad_df.loc[bg, 'rho_ctrl_mean'], grad_df.loc[bg, 'rho_aki_mean'], s=2.0, color='#CCCCCC', alpha=0.45, lw=0, rasterized=True)
     sig_pos = grad_df['aki_only_s2_gradient'] & (grad_df['rho_aki_mean'] > 0)
     sig_neg = grad_df['aki_only_s2_gradient'] & (grad_df['rho_aki_mean'] < 0)
-    ax.scatter(grad_df.loc[sig_pos, 'rho_ctrl_mean'], grad_df.loc[sig_pos, 'rho_aki_mean'], s=6, color='#C0392B', alpha=0.8, lw=0)
-    ax.scatter(grad_df.loc[sig_neg, 'rho_ctrl_mean'], grad_df.loc[sig_neg, 'rho_aki_mean'], s=6, color='#2C6FAC', alpha=0.8, lw=0)
+    ax.scatter(grad_df.loc[sig_pos, 'rho_ctrl_mean'], grad_df.loc[sig_pos, 'rho_aki_mean'], s=5, color='#C0392B', alpha=0.8, lw=0)
+    ax.scatter(grad_df.loc[sig_neg, 'rho_ctrl_mean'], grad_df.loc[sig_neg, 'rho_aki_mean'], s=5, color='#2C6FAC', alpha=0.8, lw=0)
     label_offsets = {
         'Havcr1': (-0.03, 0.01, 'right'),
         'Anxa3': (0.03, 0.02, 'left'),
@@ -438,18 +476,18 @@ def main(argv: list[str] | None = None) -> int:
         sub = grad_df[grad_df['gene'] == g]
         if len(sub) == 1:
             x, y = float(sub['rho_ctrl_mean'].iloc[0]), float(sub['rho_aki_mean'].iloc[0])
-            ax.scatter([x], [y], s=14, color='#111111', zorder=4)
+            ax.scatter([x], [y], s=11, color='#111111', zorder=4)
             dx, dy, ha = label_offsets.get(g, (0.025, 0.0, 'left'))
-            ax.text(x + dx, y + dy, g, fontsize=5.2, style='italic', va='center', ha=ha, zorder=5)
+            ax.text(x + dx, y + dy, g, fontsize=4.8, style='italic', va='center', ha=ha, zorder=5)
     ax.set_xlim(-0.64, 0.54)
     ax.set_ylim(-0.58, 0.60)
-    ax.set_xlabel('Control within-S2 partial ρ')
-    ax.set_ylabel('AKI within-S2 partial ρ')
-    ax.set_title(f"AKI-only S2 gradients (n={int(grad_df['aki_only_s2_gradient'].sum())}, null=0/0)", fontsize=6.5, fontweight='bold', pad=4)
+    ax.set_xlabel('Ctrl within-S2 ρ', fontsize=5.8)
+    ax.set_ylabel('AKI within-S2 ρ', fontsize=5.8)
+    ax.set_title(f"AKI-only S2 (n={int(grad_df['aki_only_s2_gradient'].sum())}, null=0)", fontsize=6.2, fontweight='bold', pad=4)
     ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.18, 1.08, 'c', transform=ax.transAxes, fontsize=9, fontweight='bold')
+    ax.text(-0.24, 1.08, 'd', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
-    fig.subplots_adjust(left=0.125, right=0.98, top=0.86, bottom=0.19)
+    fig.subplots_adjust(left=0.105, right=0.985, top=0.86, bottom=0.20)
     fig.savefig(out_dir / 'fig5_aki_last_row.pdf', dpi=300)
     fig.savefig(out_dir / 'fig5_aki_last_row.png', dpi=300)
     plt.close(fig)
@@ -462,6 +500,7 @@ def main(argv: list[str] | None = None) -> int:
         'n_aki_only_s2_negative': int(sig_neg.sum()),
         'mixed_pair_swap_null_calls': null_calls,
         'programme_s2_partial_rho': prog_s2_stats,
+        'bifurcation_window_r_by_decile': {'centers': bif_centers.tolist(), **bif_curves},
         'programme_peaks': peaks_df.to_dict(orient='records'),
         'highlight_genes': grad_df[grad_df['gene'].isin(HIGHLIGHT_GENES)][
             ['gene', 'rho_Ctrl1A2', 'rho_Ctrl1A4', 'rho_IR2A2', 'rho_IR2A4']

@@ -251,17 +251,41 @@ def main(argv: list[str] | None = None) -> int:
     pdk4_curves, pdk4_stats = _binned_seg_curves('Pdk4', 'PT-S2')
     mme_curves, mme_stats = _binned_seg_curves('Mme', 'PT-S2')
 
-    # --- Build 3-panel Nature Methods figure row (183 mm x 64 mm) ---
+    # Compute continuous functional-pair axial correlation flips from fig5/screen/all_curves.npz
+    pair_flips = []
+    screen_npz = root / 'paper_figures' / 'fig5' / 'screen' / 'all_curves.npz'
+    if screen_npz.exists():
+        z = np.load(screen_npz, allow_pickle=True)
+        gn = np.asarray(z['genes']).astype(str)
+        grid = z['grid'].astype(float)
+        win = (grid >= 0.19) & (grid <= 0.875)
+        g2i_s = {g: i for i, g in enumerate(gn)}
+        curated_pairs = [
+            ('MME vs AGT', 'Mme', 'Agt'),
+            ('MME vs ACE', 'Mme', 'Ace'),
+            ('MCT1 vs MCT5', 'Slc16a1', 'Slc16a4'),
+            ('MCT1 vs MCT9', 'Slc16a1', 'Slc16a9'),
+            ('MCT1 vs MCT12', 'Slc16a1', 'Slc16a12'),
+            ('NPT4 vs URAT1', 'Slc17a3', 'Slc22a12'),
+            ('OAT3 vs MRP2', 'Slc22a8', 'Abcc2'),
+            ('SGLT2 vs SGLT1', 'Slc5a2', 'Slc5a1'),
+        ]
+        for label, g1, g2 in curated_pairs:
+            if g1 in g2i_s and g2 in g2i_s:
+                rs = {s: float(np.corrcoef(z[f'curve|{s}'][g2i_s[g1], win], z[f'curve|{s}'][g2i_s[g2], win])[0, 1]) for s in ALL_SEC}
+                pair_flips.append({'pair': label, 'g1': g1, 'g2': g2, **rs})
+
+    # --- Build 4-panel Nature Methods figure row (183 mm x 62 mm) ---
     plt.rcParams.update({
         'font.family': 'sans-serif',
         'font.sans-serif': ['DejaVu Sans', 'Arial'],
-        'font.size': 6.5,
+        'font.size': 6.0,
         'axes.linewidth': 0.6,
         'xtick.major.width': 0.6,
         'ytick.major.width': 0.6,
     })
-    fig = plt.figure(figsize=(183 / 25.4, 64 / 25.4))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.15, 1.15], wspace=0.35, left=0.075, right=0.985, top=0.86, bottom=0.19)
+    fig = plt.figure(figsize=(183 / 25.4, 62 / 25.4))
+    gs = fig.add_gridspec(1, 4, width_ratios=[0.95, 1.05, 1.05, 1.05], wspace=0.40, left=0.065, right=0.985, top=0.86, bottom=0.19)
 
     # Panel a: Grouped bar chart of within-segment nuclear gradients across S1, S2, S3
     ax = fig.add_subplot(gs[0, 0])
@@ -274,17 +298,17 @@ def main(argv: list[str] | None = None) -> int:
     ax.bar(x, c_vals, width=w, color='#666666', label='Conserved')
     ax.bar(x + w, h_vals, width=w, color=HUMAN_C, label='Human-only')
     for xi, mv, cv, hv in zip(x, m_vals, c_vals, h_vals):
-        ax.text(xi - w, mv + 1.2, str(mv), ha='center', va='bottom', fontsize=5.2, color=MOUSE_C)
-        ax.text(xi, cv + 1.2, str(cv), ha='center', va='bottom', fontsize=5.2, color='#444444')
-        ax.text(xi + w, hv + 1.2, str(hv), ha='center', va='bottom', fontsize=5.2, color=HUMAN_C)
+        ax.text(xi - w, mv + 1.2, str(mv), ha='center', va='bottom', fontsize=4.8, color=MOUSE_C)
+        ax.text(xi, cv + 1.2, str(cv), ha='center', va='bottom', fontsize=4.8, color='#444444')
+        ax.text(xi + w, hv + 1.2, str(hv), ha='center', va='bottom', fontsize=4.8, color=HUMAN_C)
     ax.set_xticks(x)
-    ax.set_xticklabels(['PT-S1', 'PT-S2', 'PT-S3'])
-    ax.set_ylabel('Nuclear genes (beyond labels/depth/mito)')
+    ax.set_xticklabels(['S1', 'S2', 'S3'])
+    ax.set_ylabel('Nuclear genes (beyond labels/mito)', fontsize=5.6)
     ax.set_ylim(0, max(m_vals + c_vals + h_vals) * 1.22)
-    ax.set_title('Within-segment gradients (S1/S3 null=0)', fontsize=6.5, fontweight='bold', pad=4)
-    ax.legend(frameon=False, fontsize=5.2, loc='upper right')
+    ax.set_title('Within-seg. (S1/S3 null=0)', fontsize=6.2, fontweight='bold', pad=4)
+    ax.legend(frameon=False, fontsize=4.6, loc='upper right')
     ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.22, 1.08, 'a', transform=ax.transAxes, fontsize=9, fontweight='bold')
+    ax.text(-0.28, 1.08, 'a', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
     # Panel b: Within-S1 partial Spearman rho (Mouse vs Human)
     ax = fig.add_subplot(gs[0, 1])
@@ -293,7 +317,7 @@ def main(argv: list[str] | None = None) -> int:
     ax.axvline(0, color='#CCCCCC', lw=0.5, zorder=0)
     ax.plot([-0.65, 0.72], [-0.65, 0.72], color='#DDDDDD', lw=0.6, ls='--', zorder=0)
     cat_colors = {'none': '#D0D0D0', 'mouse_only': MOUSE_C, 'human_only': HUMAN_C, 'conserved': '#444444', 'inverted': '#8E44AD'}
-    for cat, size, alpha in [('none', 2.5, 0.4), ('conserved', 5.5, 0.65), ('mouse_only', 6.5, 0.8), ('human_only', 6.5, 0.85), ('inverted', 12, 0.95)]:
+    for cat, size, alpha in [('none', 2.0, 0.4), ('conserved', 4.5, 0.65), ('mouse_only', 5.5, 0.8), ('human_only', 5.5, 0.85), ('inverted', 10, 0.95)]:
         sub = s1[s1['category'] == cat]
         ax.scatter(sub['rho_mouse'], sub['rho_human'], s=size, color=cat_colors[cat], alpha=alpha, lw=0, rasterized=(cat == 'none'))
 
@@ -312,50 +336,71 @@ def main(argv: list[str] | None = None) -> int:
         sub = s1[s1['gene'] == g]
         if len(sub) == 1:
             gx, gy = float(sub['rho_mouse'].iloc[0]), float(sub['rho_human'].iloc[0])
-            ax.scatter([gx], [gy], s=14, color='#111111', zorder=4)
-            ax.text(gx + dx, gy + dy, g, fontsize=5.2, style='italic', va='center', ha=ha, zorder=5)
+            ax.scatter([gx], [gy], s=11, color='#111111', zorder=4)
+            ax.text(gx + dx, gy + dy, g, fontsize=4.8, style='italic', va='center', ha=ha, zorder=5)
     ax.set_xlim(-0.55, 0.74)
     ax.set_ylim(-0.55, 0.55)
-    ax.set_xlabel('Mouse within-S1 partial ρ')
-    ax.set_ylabel('Human within-S1 partial ρ')
-    ax.set_title('Intra-S1 rewiring (beyond labels & mito)', fontsize=6.8, fontweight='bold', pad=4)
+    ax.set_xlabel('Mouse within-S1 ρ', fontsize=5.8)
+    ax.set_ylabel('Human within-S1 ρ', fontsize=5.8)
+    ax.set_title('Intra-S1 rewiring', fontsize=6.2, fontweight='bold', pad=4)
     ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.18, 1.08, 'b', transform=ax.transAxes, fontsize=9, fontweight='bold')
+    ax.text(-0.24, 1.08, 'b', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
-    # Panel c: Split stacked sub-panels for novel intra-segment discoveries:
-    # c1: Human-specific intra-S1 organic-anion handoff (OAT3 falling vs OAT2 rising in Human S1)
-    # c2: Species-inverted intra-S2 fuel-switch & neprilysin (PDK4 & MME)
-    sub_gs = gs[0, 2].subgridspec(2, 1, hspace=0.50)
+    # Panel c: Complete functional pair axial correlation flips (MME/AGT, MME/ACE, SLC16 family, Urate, OAT3/MRP2)
+    ax = fig.add_subplot(gs[0, 2])
+    if pair_flips:
+        pf = pd.DataFrame(pair_flips)
+        yp = np.arange(len(pf))
+        ax.axvline(0.0, color='#888888', lw=0.6, ls=':')
+        for i, r in pf.iterrows():
+            rm = 0.5 * (r['Ctrl1A2'] + r['Ctrl1A4'])
+            rh = 0.5 * (r['HUK1_COR1'] + r['HUK1_MED1'])
+            ax.plot([rm, rh], [i, i], color='#CCCCCC', lw=1.0, zorder=1)
+            ax.scatter([r['Ctrl1A2'], r['Ctrl1A4']], [i, i], color=MOUSE_C, s=13, zorder=3, label='Mouse' if i == 0 else None)
+            ax.scatter([r['HUK1_COR1'], r['HUK1_MED1']], [i, i], color=HUMAN_C, s=13, marker='s', zorder=3, label='Human' if i == 0 else None)
+        ax.set_yticks(yp)
+        ax.set_yticklabels(pf['pair'], fontsize=5.0)
+        ax.invert_yaxis()
+        ax.set_xlim(-1.08, 1.08)
+        ax.set_xticks([-1, 0, 1])
+        ax.set_xlabel('Axial curve Pearson r', fontsize=5.8)
+        ax.set_title('Coupled-pair flips', fontsize=6.2, fontweight='bold', pad=4)
+        ax.legend(frameon=False, fontsize=4.6, loc='lower left')
+    ax.spines[['top', 'right']].set_visible(False)
+    ax.text(-0.34, 1.08, 'c', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
-    # c1: Human intra-S1 OAT3 -> OAT2 handoff (mouse OAT3 rises, OAT2 flat)
+    # Panel d: Split stacked sub-panels for novel intra-segment discoveries:
+    sub_gs = gs[0, 3].subgridspec(2, 1, hspace=0.52)
+
+    # d1: Human intra-S1 OAT3 -> OAT2 handoff
     ax = fig.add_subplot(sub_gs[0, 0])
     ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
     for sec, ls in zip(HUMAN, ['-', '--']):
-        ax.plot(oat3_curves[sec]['x'], oat3_curves[sec]['y'], color=HUMAN_C, lw=1.25, ls=ls, label='Human OAT3' if ls == '-' else None)
-        ax.plot(oat2_curves[sec]['x'], oat2_curves[sec]['y'], color='#E08A1E', lw=1.25, ls=ls, label='Human OAT2' if ls == '-' else None)
+        ax.plot(oat3_curves[sec]['x'], oat3_curves[sec]['y'], color=HUMAN_C, lw=1.2, ls=ls, label='H OAT3' if ls == '-' else None)
+        ax.plot(oat2_curves[sec]['x'], oat2_curves[sec]['y'], color='#E08A1E', lw=1.2, ls=ls, label='H OAT2' if ls == '-' else None)
     for sec, ls in zip(MOUSE, ['-', '--']):
-        ax.plot(oat3_curves[sec]['x'], oat3_curves[sec]['y'], color=MOUSE_C, lw=0.95, ls=ls, alpha=0.75, label='Mouse OAT3' if ls == '-' else None)
-    ax.set_title('Human intra-S1 OAT3 → OAT2 handoff', fontsize=5.8, fontweight='bold', pad=2)
-    ax.set_ylabel('Resid.', fontsize=5.5)
-    ax.legend(frameon=False, fontsize=4.6, loc='lower left', ncol=2)
-    ax.text(-0.22, 1.24, 'c', transform=ax.transAxes, fontsize=9, fontweight='bold')
+        ax.plot(oat3_curves[sec]['x'], oat3_curves[sec]['y'], color=MOUSE_C, lw=0.9, ls=ls, alpha=0.75, label='M OAT3' if ls == '-' else None)
+    ax.set_title('Intra-S1 OAT3→OAT2', fontsize=5.6, fontweight='bold', pad=2)
+    ax.set_ylabel('Resid.', fontsize=5.2)
+    ax.legend(frameon=False, fontsize=4.2, loc='lower left', ncol=2)
+    ax.text(-0.26, 1.24, 'd', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
     ax.spines[['top', 'right']].set_visible(False)
 
-    # c2: Species-inverted PDK4 inside PT-S2 (rising in mouse, falling in human)
+    # d2: Species-inverted PDK4 inside PT-S2 (MME similar)
     ax = fig.add_subplot(sub_gs[1, 0])
     ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
     for sec, ls in zip(MOUSE, ['-', '--']):
-        ax.plot(pdk4_curves[sec]['x'], pdk4_curves[sec]['y'], color=MOUSE_C, lw=1.25, ls=ls, label='Mouse PDK4' if ls == '-' else None)
+        ax.plot(pdk4_curves[sec]['x'], pdk4_curves[sec]['y'], color=MOUSE_C, lw=1.2, ls=ls)
     for sec, ls in zip(HUMAN, ['-', '--']):
-        ax.plot(pdk4_curves[sec]['x'], pdk4_curves[sec]['y'], color=HUMAN_C, lw=1.25, ls=ls, label='Human PDK4' if ls == '-' else None)
-    ax.set_title('Inverted PDK4 inside S2 (MME similar)', fontsize=5.8, fontweight='bold', pad=2)
-    ax.set_ylabel('Resid.', fontsize=5.5)
-    ax.set_xlabel('COAST position within segment', fontsize=6)
+        ax.plot(pdk4_curves[sec]['x'], pdk4_curves[sec]['y'], color=HUMAN_C, lw=1.2, ls=ls)
+    ax.set_title('Inverted PDK4 in S2', fontsize=5.6, fontweight='bold', pad=2)
+    ax.set_ylabel('Resid.', fontsize=5.2)
+    ax.set_xlabel('COAST pos. in seg.', fontsize=5.6)
     ax.text(
         0.03, 0.06,
         f"M {pdk4_stats['Ctrl1A2']:+.2f}/{pdk4_stats['Ctrl1A4']:+.2f} | H {pdk4_stats['HUK1_COR1']:+.2f}/{pdk4_stats['HUK1_MED1']:+.2f}",
-        transform=ax.transAxes, fontsize=4.8,
-        bbox=dict(fc='white', ec='#CCCCCC', lw=0.35, pad=1.0),
+        transform=ax.transAxes, fontsize=4.4,
+        bbox=dict(fc='white', ec='#CCCCCC', lw=0.35, pad=0.8),
     )
     ax.spines[['top', 'right']].set_visible(False)
 
@@ -366,6 +411,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         'n_screened_shared_nuclear_genes': int(len(keep_genes)),
         'segment_summary': seg_summary,
+        'functional_pair_flips': pair_flips,
         'exemplars': {
             'Slc22a8_PT-S1': oat3_stats,
             'Slc22a7_PT-S1': oat2_stats,
