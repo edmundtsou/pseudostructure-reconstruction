@@ -1,5 +1,9 @@
 """Final row for Fig. 4 (Mouse vs Human PT): COAST-specific intra-segment divergence.
 
+Superseded on 2026-12-18 by fig5_transitions.py and fig5_transitions_figure.py. The within-label contrasts below compare
+different stretches of the PT in the two species; the OAT3 inversion disappears at matched position. See
+docs/results/hvm-final-row-audit.md. Kept because fig5_last_row_audit.py reuses its functions.
+
 Mirrors the beyond-labels analysis of Fig. 5 (AKI) on the cross-species arm,
 testing what COAST resolves inside discrete PT-S1, PT-S2, and PT-S3 segments
 after removing segment labels, library size, 2D cortical depth, and mitochondrial

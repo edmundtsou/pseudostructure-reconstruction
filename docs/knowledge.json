@@ -1082,7 +1082,8 @@
           "rel": "depends_on",
           "target": "D-005"
         }
-      ]
+      ],
+      "superseded_by": "F-023"
     },
     {
       "id": "F-014",
@@ -1239,7 +1240,8 @@
           "rel": "depends_on",
           "target": "D-005"
         }
-      ]
+      ],
+      "superseded_by": "F-023"
     },
     {
       "id": "F-018",
@@ -1327,7 +1329,8 @@
           "rel": "builds_on",
           "target": "F-017"
         }
-      ]
+      ],
+      "superseded_by": "F-023"
     },
     {
       "id": "X-006",
@@ -1526,6 +1529,67 @@
         {
           "rel": "depends_on",
           "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-023",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "human-vs-mouse",
+        "coast",
+        "fig5",
+        "last-row",
+        "transitions",
+        "oat3",
+        "oat2",
+        "validation"
+      ],
+      "title": "Audited final human-vs-mouse row: both PTs change in two bursts, but few genes carry the human ones; OAT3 inversion was a label artifact",
+      "summary": "Human S1 labels span PT 0.15-0.65, mouse 0.02-0.31/0.36. At matched position 0.15-0.65 OAT3 falls (M -0.41/-0.51, H -0.44/-0.44) and OAT2 rises (M +0.30/+0.34, H +0.27/+0.25) in both species: no inversion, no human-specific handoff. Pair flips (F-019) occur in 11% of all gene pairs. MME and PCK1 still reverse at 0.32-0.68. Over all 3,912 orthologs, without labels, expression changes in two bursts in mouse (0.275, 0.70) and human (0.325, 0.725), also on gene-withheld and human-only axes. Gene calls: first 121 mouse, 16 human, 6 shared; second 229, 29, 18. Human repeats 14% of the mouse first change at its first burst and 20% at its second, so F-003's delay holds in part but 'human switches once' does not. S1/S2/S3 label contrasts recover the same change vectors. One human donor; intervals resample tubules.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-final-row-audit.md",
+        "analysis/paper/fig5_transitions.py",
+        "analysis/paper/fig5_transitions_figure.py",
+        "analysis/paper/fig5_last_row_audit.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "supersedes",
+          "target": "F-013"
+        },
+        {
+          "rel": "supersedes",
+          "target": "F-017"
+        },
+        {
+          "rel": "supersedes",
+          "target": "F-019"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-005"
         }
       ]
     }

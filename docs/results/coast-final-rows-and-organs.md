@@ -19,6 +19,11 @@ Recorded 2026-12-18 under `segmentation=v4fix`, `method=coast`, `paper_story=202
 
 ## 2. G-002 — Human-vs-mouse figure final row (`analysis/paper/fig4_hvm_last_row.py`)
 
+**Update (2026-12-18):** The [human-vs-mouse audit](hvm-final-row-audit.md) supersedes this section. At matched position OAT3 and OAT2 run
+the same way in both species, so the "human-specific handoff" and the OAT3 inversion were produced by the S1 label covering a longer stretch in
+human. The pair "complete inversions" are common by chance. *MME* and *PCK1* still reverse. Use the new row (`fig5_transitions_figure.py`). The text
+below is kept for provenance.
+
 **Why this highlights COAST:** Mirrors the exact same beyond-labels framework on the cross-species arm (`results/coast_runs/hvm`, 8,081 shared nuclear genes), additionally covarying **mitochondrial fraction** (`log_lib + mito_frac + poly(depth, 3)`) and excluding `mt-*` genes so results cannot be attributed to human/mouse mitochondrial differences.
 
 - **Outputs:** `results/paper_figures/fig5/last_row/fig4_hvm_last_row.{pdf,png}`, `hvm_last_row_summary.json`, `within_segment_gradients.csv`.
