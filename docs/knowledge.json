@@ -1899,6 +1899,83 @@
           "target": "F-023"
         }
       ]
+    },
+    {
+      "id": "F-032",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "fig5",
+        "inositol",
+        "within-S2",
+        "discrete-comparator",
+        "external-validation"
+      ],
+      "title": "Inositol-associated PT expression reverses inside matched S2 and on independent molecular proxies",
+      "summary": "Current v4fix/COAST: all 61 locked reversal directions are recovered from discrete S3-S1 labels, 48 at >=0.5 log2; only eight genes retain opposing label-adjusted gradients (abs rho>=0.05) plus positive tile-held-out gain in all four sections on reference and 73-target-withheld fits, none inside identical S2 units. Four-gene Slc5a11/Miox/Dcxr/Aldh3b1 module has S2 rho -0.249/-0.261 vs +0.283/+0.187 on reference, -0.226/-0.231 vs +0.236/+0.293 withheld; same 599/667/99/55 units, 4.3–17.5% held-out error reduction. Ranks 9/20,475 same-direction four-gene sets by weakest signed rho, descriptive post-hoc context. Lake 13 normal cortical donors and Chen 3 mice support full S3-S1 directions; separately trained leave-donor-out S1/S3 molecular proxy excluding all 73 genes correlates positively with module in 8/8 human S2 donors and negatively in 6/6 mature mouse S2 animals (some near zero). Proxy does not measure physical position; primary human spatial cohort one donor. No transport/flux or causal mechanism claim.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-inositol-candidate.md",
+        "analysis/paper/fig5_hvm_inositol_audit.py",
+        "analysis/paper/fig5_hvm_external_position.py",
+        "analysis/paper/fig5_hvm_discrete_audit_figure.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-023"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-009"
+        }
+      ]
+    },
+    {
+      "id": "X-017",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "coast",
+        "within-S2",
+        "pathway",
+        "transporter",
+        "ratio"
+      ],
+      "title": "Strict S2 hidden single-gene, family-ratio and curated pathway searches yield no stronger human–mouse candidate",
+      "summary": "Common S2 support 599/667 mouse and 99/55 human tubules on both current and 73-target-withheld COAST axes. With >=25 raw reads and >=15% detection per early/late section window, >=1 log2 replicated interaction and <=0.5 log2 bulk max contrast, zero hidden genes or family ratios on both fits (235/205 genes and 13/11 ratios eligible separately). Curated 1,156 set scores from 4,269 detected genes, 5–100 members, equal-weight section-standardized logCP10k, yielded zero opposing minimum rho>=0.10 with positive tile-held-out gain on both fits; KEGG inositol phosphate metabolism top by min rho .078, negative min gain. The specific inositol-associated four-gene aggregate has stronger evidence. Limited human S2 support bounds inference.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-inositol-candidate.md",
+        "analysis/paper/fig5_hvm_ratio_screen.py",
+        "analysis/paper/fig5_hvm_pathway_screen.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-032"
+        }
+      ],
+      "reopen_if": "Additional independent human spatial donors or deeper common S2 coverage, or a prespecified biologically motivated family/set with an independent withheld-coordinate validation."
     }
   ]
 }
