@@ -1,28 +1,29 @@
 """Final row for Fig. 5 (AKI mouse PT): COAST-specific intra-segment injury staging.
 
-Shows what a continuous COAST axis resolves in AKI that discrete S1/S2/S3 segment
-labels and 2D spatial depth cannot:
+Descriptive evidence of continuous position within the discrete PT labels:
   a  Ordered axial staging of seven AKI injury/repair programmes along COAST [0, 1]
-     with 200-draw tubule-bootstrap 95% CIs, verified on the injury-blind axis
-     (3,635 injury genes withheld).
+     with conditional 200-draw tubule-bootstrap intervals and a sensitivity fit
+     excluding current injury-responsive and plotted genes from integration features.
   b  Opposing AKI-only gradients inside PT-S2 after removing segment labels, library
-     size, and 2D cortical depth: Fibrinogen (Fga/Fgb/Fgg) falls across S2 while
+     size, and hull-boundary depth: Fibrinogen (Fga/Fgb/Fgg) falls across S2 while
      KIM-1/Dedifferentiation (Havcr1/Krt8/Krt20/Anxa2/Anxa3) rises in both AKI
      kidneys (flat in both controls; invisible to segment means).
-  c  Per-gene within-S2 partial Spearman rho (AKI mean vs Control mean) after
-     covarying library size and 2D cortical depth, calibrated against within-S2
+  c  Spatially held-out prediction improvement inside the control S2 interior
+     on the reference and target-withheld axes (matched S2 labels).
+  d  Per-gene within-S2 residual Spearman rho (AKI mean vs Control mean) after
+     covarying library size and hull-boundary depth, calibrated against within-S2
      permutations and balanced mixed-pair swaps.
 
 Inputs:
   - <results-root>/coast_runs/aki/02_qc/units_qc.h5ad
   - <results-root>/coast_runs/aki/04_pseudospace/pseudospace.parquet
-  - <results-root>/paper_figures/fig6/placement/injury_blind.parquet (optional control)
+  - <results-root>/paper_figures/fig5_aki/last_row/validation/ (run fig5_aki_sensitivity.py first)
 
 Outputs (under <results-root>/paper_figures/fig5_aki/last_row/):
   - aki_last_row_summary.json
   - programme_peaks.csv
   - within_s2_gradients.csv
-  - fig5_aki_last_row.{pdf,png}
+  - fig5_aki_last_row.{pdf,svg,png}
 """
 from __future__ import annotations
 
@@ -39,7 +40,9 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy import sparse  # noqa: E402
 from scipy.spatial import ConvexHull, cKDTree  # noqa: E402
-from scipy.stats import spearmanr  # noqa: E402
+from scipy.stats import rankdata, spearmanr  # noqa: E402
+
+from fig4_screen import boundary, quantile_axis
 
 REPO = Path(__file__).resolve().parents[2]
 CTRL = ('Ctrl1A2', 'Ctrl1A4')
@@ -60,6 +63,8 @@ PROGRAMMES = [
 FIB_GENES = ['Fga', 'Fgb', 'Fgg']
 INJ_GENES = ['Havcr1', 'Krt8', 'Krt20', 'Anxa2', 'Anxa3']
 HIGHLIGHT_GENES = ['Fgg', 'Fga', 'Spp1', 'Igfbp7', 'Spink1', 'Havcr1', 'Anxa3', 'Krt20', 'Hmox1', 'Slc48a1', 'Cyp24a1', 'Slc34a1']
+INFL_GENES = ['Fga', 'Fgb', 'Fgg', 'Lrg1', 'C3', 'Cxcl1', 'Lcn2', 'Cebpd', 'Osmr']
+REGEN_GENES = ['Krt8', 'Krt20', 'Anxa3', 'Rrm2', 'Mki67', 'Pcna']
 
 
 def _radial_boundary_depth(xy: np.ndarray) -> np.ndarray:
@@ -90,11 +95,11 @@ def _residualize(Y: np.ndarray, X: np.ndarray) -> np.ndarray:
 
 
 def _normalize_pt_axis(ps: pd.DataFrame, col: str) -> pd.Series:
-    """Normalize PT pseudospace to [0, 1] using pooled-control [1%, 99%] quantiles."""
-    ctrl_vals = ps.loc[ps['sample'].isin(CTRL), col].to_numpy(float)
-    lo, hi = np.nanpercentile(ctrl_vals, [1.0, 99.0])
-    t = (ps[col].to_numpy(float) - lo) / (hi - lo)
-    return pd.Series(np.clip(t, 0.0, 1.0), index=ps.index)
+    """Use the same control-referenced quantile coordinate as the main AKI panels."""
+    values = ps[col].to_numpy(float)
+    if not np.isfinite(values).all():
+        raise ValueError(f'Nonfinite position in {col}')
+    return pd.Series(quantile_axis(values, ps['sample'].isin(CTRL).to_numpy()), index=ps.index)
 
 
 def _programme_peak_ci(
@@ -148,14 +153,48 @@ def _programme_peak_ci(
 
 def _rank_matrix(M: np.ndarray) -> np.ndarray:
     """Column-wise rank transform for fast vectorized Spearman correlations."""
-    order = np.argsort(M, axis=0)
-    ranks = np.empty_like(M, dtype=float)
-    rows = np.arange(M.shape[0])[:, None]
-    ranks[order, np.arange(M.shape[1])[None, :]] = rows
+    ranks = rankdata(M, axis=0, method='average')
+    ranks[:, np.ptp(M, axis=0) <= 1e-10] = 0.
     ranks -= ranks.mean(axis=0, keepdims=True)
     norms = np.linalg.norm(ranks, axis=0, keepdims=True)
     norms[norms == 0] = 1.0
     return ranks / norms
+
+
+def _gradient_calls(rho, perm_p, positive, negative):
+    """Directional, replicated effect-size screen for one specified 2-vs-2 split."""
+    a, b = (rho[s] for s in positive)
+    return ((np.sign(a) == np.sign(b)) & (np.minimum(np.abs(a), np.abs(b)) >= .20)
+            & (np.maximum(*(np.abs(rho[s]) for s in negative)) < .15)
+            & (np.maximum(*(perm_p[s] for s in positive)) <= .01))
+
+
+def _mixed_counts(rho, perm_p):
+    """Both orientations of each mixed split, since the screen is directional."""
+    splits = [((AKI[0], CTRL[1]), (AKI[1], CTRL[0])), ((AKI[0], CTRL[0]), (AKI[1], CTRL[1]))]
+    return [int(_gradient_calls(rho, perm_p, a, b).sum())
+            for pair in splits for a, b in (pair, pair[::-1])]
+
+
+def _tile_screen(t, y, cov, tiles, seed=731, n_perm=499):
+    """Conditional within-section reference: remove tile means and shuffle within tiles.
+
+    The maximum across genes calibrates the screen under the shuffle model;
+    fine-scale spatial dependence may remain, so these are diagnostic values.
+    """
+    tile_cov = np.column_stack([cov, pd.get_dummies(tiles, drop_first=True).to_numpy(float)])
+    t_rank = _rank_matrix(_residualize(t[:, None], tile_cov)).ravel().astype(np.float32)
+    y_rank = _rank_matrix(_residualize(y, tile_cov)).astype(np.float32)
+    rho = y_rank.T @ t_rank
+    rng = np.random.default_rng(seed)
+    shuffled = np.repeat(t_rank[:, None], n_perm, axis=1)
+    for tile in np.unique(tiles):
+        idx = np.flatnonzero(tiles == tile)
+        for j in range(n_perm):
+            shuffled[idx, j] = rng.permutation(t_rank[idx])
+    maximum = np.abs(y_rank.T @ shuffled).max(axis=0)
+    p_max = (1 + (maximum[None, :] >= np.abs(rho[:, None])).sum(axis=1)) / (n_perm + 1)
+    return rho, p_max
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -165,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=Path(os.environ.get('PSEUDOSPACE_RESULTS_ROOT', REPO / 'results')),
     )
+    parser.add_argument('--audit-alignment', action='store_true', help='run the optional nature-figure layout auditor')
     args = parser.parse_args(argv)
     root = args.results_root
     out_dir = root / 'paper_figures' / 'fig5_aki' / 'last_row'
@@ -173,15 +213,32 @@ def main(argv: list[str] | None = None) -> int:
     ps = pd.read_parquet(root / 'coast_runs' / 'aki' / '04_pseudospace' / 'pseudospace.parquet')
     ps = ps[ps['segment_class'].isin(PT_SEGS)].copy()
     ps['t'] = _normalize_pt_axis(ps, 'pseudospace')
+    control = ps['sample'].isin(CTRL)
+    labels = ps.loc[control, 'segment_class'].map(dict(zip(PT_SEGS, range(3)))).to_numpy(int)
+    b12, b23 = (boundary(ps.loc[control, 't'].to_numpy(), labels, i) for i in (0, 1))
 
-    # Optional injury-blind circularity control
-    blind_path = root / 'paper_figures' / 'fig6' / 'placement' / 'injury_blind.parquet'
-    has_blind = blind_path.exists()
-    if has_blind:
-        bl = pd.read_parquet(blind_path)
-        bl = bl[bl['segment_class'].isin(PT_SEGS)].copy()
-        bl['t_blind'] = _normalize_pt_axis(bl, 't')
-        ps = ps.join(bl[['t_blind']], how='left')
+    # Current target-withheld integration sensitivity
+    validation = out_dir / 'validation'
+    blind_path = validation / 'injury_blind_current.parquet'
+    from fig5_aki_sensitivity import input_fingerprints
+    matched_summary = validation / 'matched_summary.json'
+    if (not blind_path.exists() or not matched_summary.exists()
+            or json.loads(matched_summary.read_text())['inputs'] != input_fingerprints(root, validation)):
+        raise ValueError('Run fig5_aki_sensitivity.py on the current inputs before generating this row')
+    matched = pd.read_csv(validation / 'matched_gradients.csv')
+    bl = pd.read_parquet(blind_path)
+    # Keep the reference cohort and labels fixed for the sensitivity analysis.
+    # Coordinate availability and label agreement are reported separately.
+    bl = ps[['sample', 'segment_class']].join(bl[['t', 'sample', 'segment_class']].rename(
+        columns={'sample': 'blind_sample', 'segment_class': 'blind_label', 't': 'raw_blind'}), how='inner')
+    if not (bl['sample'].astype(str) == bl['blind_sample'].astype(str)).all():
+        raise ValueError('Injury-withheld fit has mismatched section identifiers')
+    meta = json.loads(blind_path.with_suffix('.json').read_text())
+    targets = set(HIGHLIGHT_GENES + INFL_GENES + REGEN_GENES + [g for _, gs, _ in PROGRAMMES for g in gs])
+    if not targets.issubset(meta['genes']):
+        raise ValueError('Injury-withheld run must withdraw all plotted target genes')
+    bl['t_blind'] = _normalize_pt_axis(bl, 'raw_blind')
+    ps = ps.join(bl[['t_blind', 'blind_label']], how='left')
 
     adata = ad.read_h5ad(root / 'coast_runs' / 'aki' / '02_qc' / 'units_qc.h5ad')
     adata = adata[ps.index].copy()
@@ -224,14 +281,13 @@ def main(argv: list[str] | None = None) -> int:
             row[f'peak_{sec}'] = res['peak']
             row[f'ci_lo_{sec}'] = res['ci_lo']
             row[f'ci_hi_{sec}'] = res['ci_hi']
-            if has_blind:
-                mb = m & ps['t_blind'].notna().to_numpy()
-                cb = ctrl_mask & ps['t_blind'].notna().to_numpy()
-                res_b = _programme_peak_ci(
-                    ps.loc[mb, 't_blind'].to_numpy(), score[mb],
-                    ps.loc[cb, 't_blind'].to_numpy(), score[cb], n_boot=100,
-                )
-                row[f'blind_peak_{sec}'] = res_b['peak']
+            mb = m & ps['t_blind'].notna().to_numpy()
+            cb = ctrl_mask & ps['t_blind'].notna().to_numpy()
+            res_b = _programme_peak_ci(
+                ps.loc[mb, 't_blind'].to_numpy(), score[mb],
+                ps.loc[cb, 't_blind'].to_numpy(), score[cb], n_boot=100,
+            )
+            row[f'blind_peak_{sec}'] = res_b['peak']
         row['peak_mean'] = 0.5 * (row['peak_IR2A2'] + row['peak_IR2A4'])
         peak_rows.append(row)
     peaks_df = pd.DataFrame(peak_rows).sort_values('peak_mean').reset_index(drop=True)
@@ -250,6 +306,8 @@ def main(argv: list[str] | None = None) -> int:
     s2_rho = {}
     s2_perm_p = {}
     s2_blind_rho = {}
+    s2_tile_rho = {}
+    s2_tile_pmax = {}
     rng = np.random.default_rng(123)
     n_perm = 100
 
@@ -272,19 +330,25 @@ def main(argv: list[str] | None = None) -> int:
             exceed += (np.abs(r_null) >= np.abs(rho))
         s2_perm_p[sec] = (exceed + 1) / (n_perm + 1)
 
-        if has_blind:
-            mb = m & ps['t_blind'].notna().to_numpy()
-            cov_b = np.column_stack([ps.loc[mb, 'log_lib'].to_numpy(), _poly_design(ps.loc[mb, 'depth'].to_numpy(), deg=3)])
-            tb_res = _residualize(ps.loc[mb, 't_blind'].to_numpy()[:, None], cov_b).ravel()
-            Yb_res = _residualize(X_dense[mb], cov_b)
-            s2_blind_rho[sec] = _rank_matrix(Yb_res).T @ _rank_matrix(tb_res[:, None]).ravel()
+        obs = adata.obs.loc[ps.index[m]]
+        mpp = np.sqrt(obs.area_um2 / obs.polygon_area_px).to_numpy(float)
+        xy = obs[['x_centroid', 'y_centroid']].to_numpy(float) * mpp[:, None]
+        _, tiles = np.unique(np.floor(xy / 500).astype(int), axis=0, return_inverse=True)
+        s2_tile_rho[sec], s2_tile_pmax[sec] = _tile_screen(ps.loc[m, 't'].to_numpy(), X_dense[m], cov, tiles)
+
+        mb = m & ps['t_blind'].notna().to_numpy()
+        cov_b = np.column_stack([ps.loc[mb, 'log_lib'].to_numpy(), _poly_design(ps.loc[mb, 'depth'].to_numpy(), deg=3)])
+        tb_res = _residualize(ps.loc[mb, 't_blind'].to_numpy()[:, None], cov_b).ravel()
+        Yb_res = _residualize(X_dense[mb], cov_b)
+        s2_blind_rho[sec] = _rank_matrix(Yb_res).T @ _rank_matrix(tb_res[:, None]).ravel()
 
     grad_df = pd.DataFrame({'gene': keep_genes})
     for sec in ALL_SEC:
         grad_df[f'rho_{sec}'] = s2_rho[sec]
         grad_df[f'perm_p_{sec}'] = s2_perm_p[sec]
-        if has_blind:
-            grad_df[f'blind_rho_{sec}'] = s2_blind_rho[sec]
+        grad_df[f'tile_rho_{sec}'] = s2_tile_rho[sec]
+        grad_df[f'tile_max_p_{sec}'] = s2_tile_pmax[sec]
+        grad_df[f'blind_rho_{sec}'] = s2_blind_rho[sec]
 
     grad_df['rho_aki_mean'] = 0.5 * (grad_df['rho_IR2A2'] + grad_df['rho_IR2A4'])
     grad_df['rho_ctrl_mean'] = 0.5 * (grad_df['rho_Ctrl1A2'] + grad_df['rho_Ctrl1A4'])
@@ -295,23 +359,11 @@ def main(argv: list[str] | None = None) -> int:
     mixed_2 = 0.5 * (grad_df['rho_IR2A2'] + grad_df['rho_Ctrl1A2']) - 0.5 * (grad_df['rho_IR2A4'] + grad_df['rho_Ctrl1A4'])
     grad_df['max_mixed_abs_delta'] = np.maximum(np.abs(mixed_1), np.abs(mixed_2))
 
-    # Replicated AKI-specific within-S2 gradient calls
-    aki_agree = (np.sign(grad_df['rho_IR2A2']) == np.sign(grad_df['rho_IR2A4'])) & (
-        np.minimum(np.abs(grad_df['rho_IR2A2']), np.abs(grad_df['rho_IR2A4'])) >= 0.20
-    )
-    ctrl_flat = np.maximum(np.abs(grad_df['rho_Ctrl1A2']), np.abs(grad_df['rho_Ctrl1A4'])) < 0.15
-    perm_sig = (grad_df['perm_p_IR2A2'] <= 0.01) & (grad_df['perm_p_IR2A4'] <= 0.01)
-    grad_df['aki_only_s2_gradient'] = aki_agree & ctrl_flat & perm_sig
-
-    # Same call criteria applied to mixed-pair swaps (null count)
-    null_calls = []
-    for (a1, a2), (b1, b2) in [((AKI[0], CTRL[1]), (AKI[1], CTRL[0])), ((AKI[0], CTRL[0]), (AKI[1], CTRL[1]))]:
-        m_agree = (np.sign(grad_df[f'rho_{a1}']) == np.sign(grad_df[f'rho_{a2}'])) & (
-            np.minimum(np.abs(grad_df[f'rho_{a1}']), np.abs(grad_df[f'rho_{a2}'])) >= 0.20
-        )
-        m_flat = np.maximum(np.abs(grad_df[f'rho_{b1}']), np.abs(grad_df[f'rho_{b2}'])) < 0.15
-        m_sig = (grad_df[f'perm_p_{a1}'] <= 0.01) & (grad_df[f'perm_p_{a2}'] <= 0.01)
-        null_calls.append(int((m_agree & m_flat & m_sig).sum()))
+    # A descriptive screen, using conditional tubule permutations as a reference.
+    grad_df['aki_only_s2_gradient'] = _gradient_calls(s2_rho, s2_perm_p, AKI, CTRL)
+    null_calls = _mixed_counts(s2_rho, s2_perm_p)
+    grad_df['tile_screen_call'] = _gradient_calls(s2_tile_rho, s2_tile_pmax, AKI, CTRL)
+    tile_null_calls = _mixed_counts(s2_tile_rho, s2_tile_pmax)
 
     grad_df.sort_values('delta_rho', key=np.abs, ascending=False).to_csv(out_dir / 'within_s2_gradients.csv', index=False)
 
@@ -331,14 +383,13 @@ def main(argv: list[str] | None = None) -> int:
         rf, pf = spearmanr(t_res, f_res)
         ri, pi = spearmanr(t_res, i_res)
         stat = {'fib_rho': float(rf), 'inj_rho': float(ri), 'n_s2': int(m.sum())}
-        if has_blind:
-            mb = m & ps['t_blind'].notna().to_numpy()
-            cov_b = np.column_stack([ps.loc[mb, 'log_lib'].to_numpy(), _poly_design(ps.loc[mb, 'depth'].to_numpy(), deg=3)])
-            tb_res = _residualize(ps.loc[mb, 't_blind'].to_numpy()[:, None], cov_b).ravel()
-            fb_res = _residualize(fib_score[mb, None], cov_b).ravel()
-            ib_res = _residualize(inj_score[mb, None], cov_b).ravel()
-            stat['blind_fib_rho'] = float(spearmanr(tb_res, fb_res).statistic)
-            stat['blind_inj_rho'] = float(spearmanr(tb_res, ib_res).statistic)
+        mb = m & ps['t_blind'].notna().to_numpy()
+        cov_b = np.column_stack([ps.loc[mb, 'log_lib'].to_numpy(), _poly_design(ps.loc[mb, 'depth'].to_numpy(), deg=3)])
+        tb_res = _residualize(ps.loc[mb, 't_blind'].to_numpy()[:, None], cov_b).ravel()
+        fb_res = _residualize(fib_score[mb, None], cov_b).ravel()
+        ib_res = _residualize(inj_score[mb, None], cov_b).ravel()
+        stat['blind_fib_rho'] = float(spearmanr(tb_res, fb_res).statistic)
+        stat['blind_inj_rho'] = float(spearmanr(tb_res, ib_res).statistic)
         prog_s2_stats[sec] = stat
 
         # Binned residual curves across S2 position quantiles for clean plotting
@@ -353,8 +404,8 @@ def main(argv: list[str] | None = None) -> int:
         s2_curves[sec] = {'x': xs, 'fib': yf, 'inj': yi}
 
     # --- Analysis 3: Position-resolved Inflammatory vs Regenerative Fate-Bifurcation Window ---
-    infl_score = _prog_score(['Fga', 'Fgb', 'Fgg', 'Lrg1', 'C3', 'Cxcl1', 'Lcn2', 'Cebpd', 'Osmr'])
-    regen_score = _prog_score(['Krt8', 'Krt20', 'Anxa3', 'Rrm2', 'Mki67', 'Pcna'])
+    infl_score = _prog_score(INFL_GENES)
+    regen_score = _prog_score(REGEN_GENES)
     bif_edges = np.linspace(0.0, 1.0, 11)
     bif_centers = 0.5 * (bif_edges[:-1] + bif_edges[1:])
     bif_curves = {}
@@ -376,16 +427,18 @@ def main(argv: list[str] | None = None) -> int:
         'font.family': 'sans-serif',
         'font.sans-serif': ['DejaVu Sans', 'Arial'],
         'font.size': 6.0,
+        'pdf.fonttype': 42,
+        'svg.fonttype': 'none',
         'axes.linewidth': 0.6,
         'xtick.major.width': 0.6,
         'ytick.major.width': 0.6,
     })
-    fig, axes = plt.subplots(1, 4, figsize=(183 / 25.4, 58 / 25.4), gridspec_kw={'width_ratios': [1.0, 1.05, 1.0, 1.05], 'wspace': 0.42})
+    fig, axes = plt.subplots(1, 4, figsize=(183 / 25.4, 58 / 25.4), gridspec_kw={'wspace': 0.42})
 
     # Panel a: Axial staging of 7 AKI programmes
     ax = axes[0]
     y_pos = np.arange(len(peaks_df))
-    ax.axvspan(0.323, 0.678, color='#F1F1F1', zorder=0)
+    ax.axvspan(b12, b23, color='#F1F1F1', zorder=0)
     for i, r in peaks_df.iterrows():
         c = r['color']
         ax.plot([r['ci_lo_IR2A2'], r['ci_hi_IR2A2']], [i - 0.14, i - 0.14], color=c, lw=1.1, alpha=0.85)
@@ -395,13 +448,12 @@ def main(argv: list[str] | None = None) -> int:
     ax.set_yticks(y_pos)
     ax.set_yticklabels(peaks_df['programme'], fontsize=5.4)
     ax.invert_yaxis()
-    ax.set_xlim(0.20, 1.02)
-    ax.set_xticks([0.25, 0.50, 0.75, 1.0])
+    ax.set_xlim(0, 1.02)
+    ax.set_xticks([0, 0.25, 0.50, 0.75, 1.0])
     ax.set_xlabel('COAST PT position', fontsize=5.8)
     ax.set_title('Axial AKI staging', fontsize=6.5, fontweight='bold', pad=4)
-    ax.text(0.50, -0.02, 'S2', transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=5.0, color='#666666')
     ax.spines[['top', 'right']].set_visible(False)
-    ax.text(-0.34, 1.08, 'a', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
+    ax.text(-0.24, 1.08, 'a', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
     # Panel b: Opposing AKI-only gradients inside PT-S2 (beyond segment label + depth + lib)
     ax = axes[1]
@@ -417,33 +469,26 @@ def main(argv: list[str] | None = None) -> int:
     ax.set_xlabel('COAST pos. in PT-S2', fontsize=5.8)
     ax.set_ylabel('Residual score', fontsize=5.8)
     ax.set_title('Opposing S2 gradients', fontsize=6.5, fontweight='bold', pad=4)
-    ax.legend(frameon=False, fontsize=4.8, loc='upper center', ncol=1)
-    ax.text(
-        0.03, 0.04,
-        f"Fib {prog_s2_stats['IR2A2']['fib_rho']:.2f}/{prog_s2_stats['IR2A4']['fib_rho']:.2f}\n"
-        f"Inj +{prog_s2_stats['IR2A2']['inj_rho']:.2f}/+{prog_s2_stats['IR2A4']['inj_rho']:.2f}",
-        transform=ax.transAxes, fontsize=4.8, va='bottom',
-        bbox=dict(fc='white', ec='#CCCCCC', lw=0.35, pad=1.2),
-    )
+    ax.legend(frameon=False, fontsize=5, loc='upper center', ncol=1)
     ax.spines[['top', 'right']].set_visible(False)
     ax.text(-0.24, 1.08, 'b', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
-    # Panel c: Position-resolved Fate-Bifurcation Window (Inflammatory vs Regenerative)
+    # Panel c: held-out prediction within concordantly labeled, interior S2.
     ax = axes[2]
-    ax.axvspan(0.60, 0.80, color='#FDEBD0', zorder=0)
     ax.axhline(0.0, color='#888888', lw=0.6, ls=':')
-    for sec, ls in zip(AKI, ['-', '--']):
-        ax.plot(bif_centers, bif_curves[sec], color='#922B21', lw=1.25, ls=ls, marker='o', ms=2.5, label=sec)
-    for sec, ls in zip(CTRL, ['-', '--']):
-        ax.plot(bif_centers, bif_curves[sec], color='#999999', lw=0.7, ls=ls, alpha=0.65)
-    ax.set_xlim(0.0, 1.0)
-    ax.set_ylim(-0.68, 0.15)
-    ax.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_xlabel('COAST PT position', fontsize=5.8)
-    ax.set_ylabel('Infl. vs Regen. partial r', fontsize=5.8)
-    ax.set_title('Fate-bifurcation zone', fontsize=6.5, fontweight='bold', pad=4)
-    ax.text(0.70, 0.06, 'S2–S3\nbifurcation', ha='center', va='center', fontsize=4.6, color='#922B21')
-    ax.legend(frameon=False, fontsize=4.8, loc='lower left')
+    select = matched[(matched['segment'] == 'PT-S2') & (matched['subset'] == 'interior_agree')]
+    for j, (target, color) in enumerate([('Fibrinogen', '#2C6FAC'), ('KIM1/dediff', '#C0392B')]):
+        for i, axis in enumerate(['reference', 'withheld']):
+            v = select[(select['target'] == target) & (select['axis'] == axis)].set_index('sample')
+            for sec, dx, marker in zip(ALL_SEC, [-.18, -.06, .06, .18], ['o', 's', 'o', 's']):
+                ax.scatter(2*j+i+dx, 100*v.loc[sec, 'heldout_sse_gain'], s=14, marker=marker,
+                           color=color if sec in AKI else '#AAAAAA', linewidths=0.6, zorder=3)
+    ax.set_xlim(-.45, 3.45)
+    ax.set_xticks(range(4), ['Ref.', 'Withheld', 'Ref.', 'Withheld'], fontsize=5)
+    ax.set_ylabel('Held-out error reduction (%)', fontsize=5.8)
+    ax.set_title('Interior S2 prediction', fontsize=6.5, fontweight='bold', pad=4)
+    ax.text(.5, -.16, 'Fibrinogen', color='#2C6FAC', ha='center', transform=ax.get_xaxis_transform(), fontsize=5)
+    ax.text(2.5, -.16, 'KIM-1/Dediff', color='#C0392B', ha='center', transform=ax.get_xaxis_transform(), fontsize=5)
     ax.spines[['top', 'right']].set_visible(False)
     ax.text(-0.24, 1.08, 'c', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
@@ -451,60 +496,72 @@ def main(argv: list[str] | None = None) -> int:
     ax = axes[3]
     ax.axhline(0, color='#CCCCCC', lw=0.5, zorder=0)
     ax.axvline(0, color='#CCCCCC', lw=0.5, zorder=0)
-    ax.plot([-0.6, 0.6], [-0.6, 0.6], color='#DDDDDD', lw=0.6, ls='--', zorder=0)
     bg = ~grad_df['aki_only_s2_gradient']
     ax.scatter(grad_df.loc[bg, 'rho_ctrl_mean'], grad_df.loc[bg, 'rho_aki_mean'], s=2.0, color='#CCCCCC', alpha=0.45, lw=0, rasterized=True)
     sig_pos = grad_df['aki_only_s2_gradient'] & (grad_df['rho_aki_mean'] > 0)
     sig_neg = grad_df['aki_only_s2_gradient'] & (grad_df['rho_aki_mean'] < 0)
-    ax.scatter(grad_df.loc[sig_pos, 'rho_ctrl_mean'], grad_df.loc[sig_pos, 'rho_aki_mean'], s=5, color='#C0392B', alpha=0.8, lw=0)
-    ax.scatter(grad_df.loc[sig_neg, 'rho_ctrl_mean'], grad_df.loc[sig_neg, 'rho_aki_mean'], s=5, color='#2C6FAC', alpha=0.8, lw=0)
+    ax.scatter(grad_df.loc[sig_pos, 'rho_ctrl_mean'], grad_df.loc[sig_pos, 'rho_aki_mean'], s=5, color='#C0392B', alpha=0.8, lw=0, rasterized=True)
+    ax.scatter(grad_df.loc[sig_neg, 'rho_ctrl_mean'], grad_df.loc[sig_neg, 'rho_aki_mean'], s=5, color='#2C6FAC', alpha=0.8, lw=0, rasterized=True)
     label_offsets = {
         'Havcr1': (-0.03, 0.01, 'right'),
         'Anxa3': (0.03, 0.02, 'left'),
         'Krt20': (-0.03, 0.04, 'right'),
-        'Hmox1': (0.03, 0.01, 'left'),
+        'Hmox1': (0.07, 0.02, 'left'),
         'Slc48a1': (0.03, -0.02, 'left'),
         'Fga': (0.03, 0.00, 'left'),
-        'Spp1': (-0.03, 0.02, 'right'),
-        'Fgg': (-0.03, -0.05, 'right'),
-        'Igfbp7': (-0.03, 0.02, 'right'),
+        'Spp1': (-0.08, 0.02, 'right'),
+        'Fgg': (-0.08, -0.05, 'right'),
+        'Igfbp7': (-0.08, 0.05, 'right'),
         'Spink1': (0.03, 0.02, 'left'),
         'Cyp24a1': (0.02, 0.06, 'center'),
-        'Slc34a1': (0.03, 0.03, 'left'),
+        'Slc34a1': (0.05, -0.05, 'left'),
     }
-    for g in HIGHLIGHT_GENES:
+    for g in ['Fgg', 'Spp1', 'Igfbp7', 'Havcr1', 'Hmox1', 'Cyp24a1', 'Slc34a1']:
         sub = grad_df[grad_df['gene'] == g]
         if len(sub) == 1:
             x, y = float(sub['rho_ctrl_mean'].iloc[0]), float(sub['rho_aki_mean'].iloc[0])
             ax.scatter([x], [y], s=11, color='#111111', zorder=4)
             dx, dy, ha = label_offsets.get(g, (0.025, 0.0, 'left'))
-            ax.text(x + dx, y + dy, g, fontsize=4.8, style='italic', va='center', ha=ha, zorder=5)
+            ax.text(x + dx, y + dy, g, fontsize=5, style='italic', va='center', ha=ha, zorder=5)
     ax.set_xlim(-0.64, 0.54)
     ax.set_ylim(-0.58, 0.60)
     ax.set_xlabel('Ctrl within-S2 ρ', fontsize=5.8)
     ax.set_ylabel('AKI within-S2 ρ', fontsize=5.8)
-    ax.set_title(f"AKI-only S2 (n={int(grad_df['aki_only_s2_gradient'].sum())}, null=0)", fontsize=6.2, fontweight='bold', pad=4)
+    ax.set_title(f"S2 genes: {int(grad_df['aki_only_s2_gradient'].sum())} / {max(null_calls)} mixed", fontsize=6.2, fontweight='bold', pad=4)
     ax.spines[['top', 'right']].set_visible(False)
     ax.text(-0.24, 1.08, 'd', transform=ax.transAxes, fontsize=8.5, fontweight='bold')
 
     fig.subplots_adjust(left=0.105, right=0.985, top=0.86, bottom=0.20)
+    if args.audit_alignment:
+        from audit_panel_alignment import require_matplotlib_panel_alignment
+        require_matplotlib_panel_alignment(fig, json_out=out_dir / 'fig5_aki_last_row.alignment.json', strict=True)
     fig.savefig(out_dir / 'fig5_aki_last_row.pdf', dpi=300)
+    fig.savefig(out_dir / 'fig5_aki_last_row.svg', dpi=300)
     fig.savefig(out_dir / 'fig5_aki_last_row.png', dpi=300)
     plt.close(fig)
 
     summary = {
+        'axis': 'control PT quantile',
+        'control_boundaries': [b12, b23],
         'n_pt_tubules': {sec: int((ps['sample'] == sec).sum()) for sec in ALL_SEC},
         'n_screened_genes': int(len(keep_genes)),
         'n_aki_only_s2_gradients': int(grad_df['aki_only_s2_gradient'].sum()),
         'n_aki_only_s2_positive': int(sig_pos.sum()),
         'n_aki_only_s2_negative': int(sig_neg.sum()),
         'mixed_pair_swap_null_calls': null_calls,
+        'n_tile_screen_calls': int(grad_df['tile_screen_call'].sum()),
+        'tile_mixed_pair_swap_calls': tile_null_calls,
+        'blind_coverage': {s: {'n_reference_pt': int((ps['sample'] == s).sum()),
+                                'n_available': int(((ps['sample'] == s) & ps['t_blind'].notna()).sum()),
+                                'n_same_label': int(((ps['sample'] == s) & (ps['segment_class'].astype(str) == ps['blind_label'].astype(str))).sum())}
+                             for s in ALL_SEC},
         'programme_s2_partial_rho': prog_s2_stats,
+        'programme_s2_binned_residuals': s2_curves,
         'bifurcation_window_r_by_decile': {'centers': bif_centers.tolist(), **bif_curves},
         'programme_peaks': peaks_df.to_dict(orient='records'),
         'highlight_genes': grad_df[grad_df['gene'].isin(HIGHLIGHT_GENES)][
             ['gene', 'rho_Ctrl1A2', 'rho_Ctrl1A4', 'rho_IR2A2', 'rho_IR2A4']
-            + (['blind_rho_IR2A2', 'blind_rho_IR2A4'] if has_blind else [])
+            + ['blind_rho_IR2A2', 'blind_rho_IR2A4']
         ].to_dict(orient='records'),
     }
     (out_dir / 'aki_last_row_summary.json').write_text(json.dumps(summary, indent=2) + '\n')

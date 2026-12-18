@@ -2,6 +2,8 @@
 
 Recorded 2026-12-18 under `segmentation=v4fix`, `method=coast`, `paper_story=2026-12-07`.
 
+**AKI update (2026-12-18):** The [reproducible G-001 audit](aki-final-row-audit.md) supersedes the AKI numbers and panel choice below. The corrected common coordinate, four oriented mixed swaps, freshly target-withheld fit and spatially held-out interior S2 analysis support the opposing gradients; the sharp programme-coupling window and exact H5/H6 counts did not reproduce under the current audit. Use the new final-row figure and report for manuscript claims. The following AKI records preserve the earlier analysis for provenance.
+
 ## 1. G-001 — AKI mouse figure final row (`analysis/paper/fig5_aki_last_row.py`)
 
 **Why this highlights COAST:** Discrete S1/S2/S3 segment means are zero by construction inside S2 after label adjustment, and 2D cortical depth cannot resolve axial order within convoluted tubules. Removing `C(segment_class) + log(library) + poly(depth, 3)` isolates strictly continuous, beyond-label structure.

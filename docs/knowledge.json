@@ -1035,7 +1035,8 @@
           "rel": "builds_on",
           "target": "F-005"
         }
-      ]
+      ],
+      "superseded_by": "F-021"
     },
     {
       "id": "F-013",
@@ -1188,7 +1189,8 @@
           "rel": "builds_on",
           "target": "F-012"
         }
-      ]
+      ],
+      "superseded_by": "F-021"
     },
     {
       "id": "F-017",
@@ -1279,7 +1281,8 @@
           "rel": "builds_on",
           "target": "F-016"
         }
-      ]
+      ],
+      "superseded_by": "F-021"
     },
     {
       "id": "F-019",
@@ -1384,7 +1387,8 @@
           "rel": "builds_on",
           "target": "F-018"
         }
-      ]
+      ],
+      "superseded_by": "F-022"
     },
     {
       "id": "X-007",
@@ -1434,6 +1438,96 @@
         "docs/results/coast-final-rows-and-organs.md"
       ],
       "date": "2026-12-18"
+    },
+    {
+      "id": "F-021",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "fig5",
+        "within-segment",
+        "heldout",
+        "validation"
+      ],
+      "title": "Audited final AKI row: opposing interior S2 injury gradients survive target withholding and spatial holdout",
+      "summary": "Correct common control-quantile axis and four oriented mixed swaps: 31 descriptive AKI-only S2 gradient genes (14 rising, 17 falling), mixed counts [0,0,0,0]; 32 under 500 um tile-adjusted maximum-statistic shuffle diagnostic, 26 overlap. Fresh current fit withdrew 3629 integration genes. Concordant interior S2, 717/1196 AKI profiles: tile-adjusted fibrinogen rho -0.33/-0.29, KIM1/dediff +0.36/+0.30 on withheld axis. Held-out whole-tile outcome SSE falls 6%/6% and 6%/9%, respectively, <1% change in controls. The H3 abrupt terminal collapse is scale-sensitive; replace fate-window panel with interior prediction. Cyp24a1 distal gradient and area associations reproduce descriptively. Two mice per condition, no disease-level significance or fate inference.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/aki-final-row-audit.md",
+        "analysis/paper/fig5_aki_last_row.py",
+        "analysis/paper/fig5_aki_sensitivity.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-001"
+        },
+        {
+          "rel": "supersedes",
+          "target": "F-012"
+        },
+        {
+          "rel": "supersedes",
+          "target": "F-016"
+        },
+        {
+          "rel": "supersedes",
+          "target": "F-018"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-022",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "residual-niche",
+        "moran",
+        "dispersion",
+        "validation"
+      ],
+      "title": "Reproducible H5/H6 audit qualifies the earlier AKI genome-wide residual claims",
+      "summary": "Original F-020 exact thresholds/code/results unavailable. New explicit 9716-gene screen, library+segment+depth+COAST spline residualization: H5 min AKI Moran I >= 0.20 and max control < 0.10 yields Spp1 and Mgp, 0 for each of four oriented mixed splits; Fgg and Fga rank 8th and 10th on minimum AKI I, with similar I after label-only adjustment. H6 min AKI residual SD/max control SD >=1.5 yields 451 calls, only Igfbp7 and Itm2b among 575 genes with similar means and detections across specimens. Previous exact three-gene and 110 metabolic canalization claims are unverified; H6 lognorm variance remains mean-dependent, and all contrasts are descriptive.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/aki-final-row-audit.md",
+        "analysis/paper/fig5_aki_residual_audit.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "supersedes",
+          "target": "F-020"
+        },
+        {
+          "rel": "supports",
+          "target": "G-001"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
     }
   ]
 }
