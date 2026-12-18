@@ -61,7 +61,7 @@ axs = [fig.add_subplot(gs[1, 0]), fig.add_subplot(sub[1]), fig.add_subplot(gs[1,
 pace["meas"] = pace["speed"] / pace.groupby("mouse")["speed"].transform("sum")
 pace["coast"] = pace["coast_step"]; pace["even"] = 1 / 12
 pace["x"] = pace["boundary"].replace(0, 360)
-METH = [("meas", "k", "Measured"), ("coast", "#2a78d6", "COAST"), ("even", "#eb6834", "Original (even spacing)")]
+METH = [("meas", "k", "Measured"), ("coast", "#2a78d6", "COAST"), ("even", "#eb6834", "scPrisma (even spacing)")]
 wide = {k: pace.pivot(index="x", columns="mouse", values=k).sort_index() for k, _, _ in METH}
 # d: same order: each tubule's rank under COAST (from stage-I onset) against its rank under the original (Tubule Angle)
 ax = axs[0]; from scipy.stats import spearmanr, rankdata
@@ -72,28 +72,28 @@ ax.plot([0, 360], [0, 360], c="#bbbbbb", lw=0.6, zorder=0)
 dd = np.abs(ang - rk); dd = np.minimum(dd, 360 - dd)
 ax.text(0.96, 0.04, f"median |Δ| = {np.median(dd):.0f}°", transform=ax.transAxes, ha="right", va="bottom", fontsize=6)
 ax.set_xlim(0, 360); ax.set_ylim(0, 360); ax.set_aspect("equal"); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_yticks([0, 90, 180, 270, 360])
-ax.set_xlabel("Order, original (°)"); ax.set_ylabel("Order, COAST (°)"); ax.legend(frameon=False, fontsize=5.5, loc="upper left", handletextpad=0.1, markerscale=1.5); strip(ax)
+ax.set_xlabel("Order, scPrisma (°)"); ax.set_ylabel("Order, COAST (°)"); ax.legend(frameon=False, fontsize=5.5, loc="upper left", handletextpad=0.1, markerscale=1.5); strip(ax)
 # e: placement: the same tubules spaced evenly (original) and by expression change (COAST); density below
 ax = axs[1]; po = (rankdata(ang) - 0.5) / len(ang) * 360; pc = s * 360; cs = np.array([STAGE.get(g, "#cccccc") for g in germ])
 top = fig.add_subplot(sub[0]); sel = np.random.default_rng(0).permutation(len(s))[:300]
 for i in sel:
     if abs(po[i] - pc[i]) < 180: top.plot([po[i], pc[i]], [1, 0], c=cs[i], lw=0.25, alpha=0.6)
 top.scatter(po, np.ones_like(po), marker="|", s=25, c=cs, lw=0.4); top.scatter(pc, np.zeros_like(pc), marker="|", s=25, c=cs, lw=0.4)
-top.set_xlim(0, 360); top.set_ylim(-0.2, 1.2); top.set_xticks([]); top.set_yticks([0, 1], ["COAST", "Original"]); top.tick_params(length=0)
+top.set_xlim(0, 360); top.set_ylim(-0.2, 1.2); top.set_xticks([]); top.set_yticks([0, 1], ["COAST", "scPrisma"]); top.tick_params(length=0)
 top.spines[["bottom", "left"]].set_visible(False)
 bins = np.linspace(0, 360, 25)
 for v, c_, ls in [(po, "#eb6834", "--"), (pc, "#2a78d6", "-")]:
     h_, _ = np.histogram(v, bins, density=True); ax.step(bins, np.r_[h_, h_[-1]] * 360, where="post", c=c_, lw=1.2, ls=ls)
 ax.set_xlim(0, 360); ax.set_ylim(0, None); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_xlabel("Position along axis (°)"); ax.set_ylabel("Tubule density (relative)")
-ax.legend([plt.Line2D([], [], c="#2a78d6"), plt.Line2D([], [], c="#eb6834", ls="--")], ["COAST", "Original"], frameon=False, fontsize=5.5, loc="upper center", handlelength=1.6)
+ax.legend([plt.Line2D([], [], c="#2a78d6"), plt.Line2D([], [], c="#eb6834", ls="--")], ["COAST", "scPrisma"], frameon=False, fontsize=5.5, loc="upper center", handlelength=1.6)
 # f: share of expression change per 30 deg window
 ax = axs[2]
 for k, col, lab in METH:
     w = wide[k]; x = np.r_[0, w.index]; f_ = lambda fn: np.r_[fn(w.iloc[-1:], 1), fn(w, 1)]
     ax.fill_between(x, f_(np.min), f_(np.max), color=col, alpha=0.2, lw=0)
     ax.plot(x, f_(np.mean), c=col, lw=1.3, ls="--" if k == "even" else "-", marker="" if k == "even" else "o", ms=2.5)
-ax.set_xlim(0, 360); ax.set_ylim(0, 0.235); ax.set_yticks([0, 0.05, 0.1, 0.15, 0.2]); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_xlabel("Tubule angle (°)")
-ax.set_ylabel("Share of expression change per 30°"); strip(ax)
+ax.set_xlim(0, 360); ax.set_ylim(0, 0.235); ax.set_yticks([0, 0.05, 0.1, 0.15, 0.2]); ax.set_xticks([0, 90, 180, 270, 360]); ax.set_xlabel("Tubule angle, scPrisma (°)")
+ax.set_ylabel("Expression distance per 30°\n(fraction of cycle total)"); strip(ax)
 ax.legend([plt.Line2D([], [], c=c_, ls="--" if k == "even" else "-") for k, c_, _ in METH], [l_ for _, _, l_ in METH], frameon=False, fontsize=5.5, loc="upper right", handlelength=1.6)
 h = [plt.Line2D([], [], marker="s", ls="", c=c, ms=4) for c in STAGE.values()]
 fig.legend(h, list(STAGE), loc="upper center", ncol=5, frameon=False, fontsize=6, bbox_to_anchor=(0.5, 1.0), handletextpad=0.1, columnspacing=0.8)
