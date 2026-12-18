@@ -84,6 +84,27 @@ type, one profile per cross-section, two mice. Pipeline: `filter_units` → `nor
     measure the program's rate (full text read).
   - Caveat: time = Tubule Angle assumes uniform sampling, the paper's own assumption.
 
+- **Literature check on the pace finding (2026-12-17; full texts read unless noted).**
+  - Chakravorty 2026 (PMC13326559): even angles by construction; sharp single-gene peaks; no program-level rate.
+  - Gewiss et al. 2021 Biol Reprod (PMC8689118, Griswold lab): Sertoli scRNA-seq gives two main states, stages VII–VIII
+    vs all others. Synchronised bulk RNA-seq in 5 stage groups: 2,390 DEGs, > 32 % peaking in VII–VIII. They cite the
+    older idea of a two-state Sertoli cell centred on stage VIII (Linder et al. 1991, Ann NY Acad Sci; not read). They
+    also note RA-pathway genes stay elevated in IX–X "before a sharp decline" in XI–XII. That is a few genes, but it is
+    the one point that pulls against a slow IX–XII.
+  - Hasegawa & Saga 2012 Development (read through the journal page, not the PDF): 419 Sertoli stage genes in 4 peak
+    groups (I–III, IV–VI, VII–VIII, IX–XII); proposes a two-phase, RA-driven program (I–VI vs VII–XII).
+  - Johnston et al. 2008 PNAS (rat; read through PMC page): 193 Sertoli stage-regulated probe sets, with peaks spread
+    over every stage group.
+  - Havel 2025 PhD thesis (WSU, Griswold lab; full PDF): first-wave maturation at stages VIII–IX, Dlk1/Notch,
+    cytoskeleton; no adult rate.
+  - Chen 2021 Cell Rep Slide-seq (PMC8606188): no Sertoli rate analysis.
+  - Method precedent: Kafri et al. 2013 Nature (PMC3730528), ergodic rate analysis: "the number of cells in a particular
+    state is related to the average transit time through that state". Ours is the tissue-section analogue.
+  - Verdict: the switch-like VII–VIII state is known (discrete states, pooled stage groups, synchronised mice). New
+    here: a continuous, model-free measure of pace from one unsynchronised section per mouse, replicated in two mice.
+    The program moves about 2× faster through IV–VIII than through IX–XII, and COAST's coordinate keeps this where
+    even spacing removes it. Frame it as quantifying and extending the two-state model, not as overturning it.
+
 - Retinoic-acid genes (Aldh1a1/2, Rdh10, Cyp26a1/b1) are **not in the panel** of the two untreated sections used here;
   the paper added them only for section 3 and the treated conditions. The earlier note that they were "not called" was
   wrong.
