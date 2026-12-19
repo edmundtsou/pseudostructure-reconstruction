@@ -3189,6 +3189,100 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-055",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "distal-unbiased-screen"
+      ],
+      "title": "Unbiased distal-nephron DCT1/CNT screen (0 swap FPs, thinned) & Mendelian distal map: 100% Lake concordance on Clu/Ckb CNT reversals and Trpm7 DCT1 gradient",
+      "summary": "Unbiased within-segment screen across 8,298 DCT1 [0.56,0.69] and 7,686 CNT [0.70,0.91] distal-expressed orthologs (20-draw binomial read-depth thinning; 0 swap FPs across both balanced species swaps) validated in Lake 2023 (n=34,991 healthy distal nuclei): 14/14 (100% Lake) conserved DCT1 gradients, 19/19 (100% Lake) conserved CNT gradients, 14/17 (82.4% Lake) thinning-surviving human-only DCT1 gradients (led by Mg2+ channel Trpm7 falling DCT1 2.64->DCT2 1.73->CNT 0.72, plus Rcan2/Scin), and 4 thinning-surviving opposite-sign reversals (Spp1 & Defb1 in DCT1; Clu rising & Ckb falling in human CNT, both 100% Lake-confirmed). Across 31 distal Mendelian/GWAS genes (density-invariant 28-bin CoM): 20/30 (66.7%) are macro-conserved (Gitelman, Gordon 4/4, EAST 2/2, dRTA 4/4, Aqp2) and 0/31 invert sign within a segment; cleanest human shifts are Liddle/PHA1 Scnn1b (+0.092) & Scnn1g (+0.090) shifting CNT->CCD while Scnn1a/Nr3c2/Hsd11b2 stay anchored, Avpr2 (+0.102), and Bartter Clcnka (+0.111, r=-0.355).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round7_distal_unbiased/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-052"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-027"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-056",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "human-focal-stress-niches"
+      ],
+      "title": "Healthy human cortical micro-focal stress patches are margin-free, atrophic (-24% area), suppress AA/GNG metabolism, and share a 9-10x conserved core with mouse AKI Fib/Spp1 niches",
+      "summary": "COAST-adjusted human micro-focal stress score (SPP1, CLU, VCAM1, C3, IGFBP7, FGA; 5,742 PT units) clusters strongly in 2D (Moran's I=+0.085 COR1, +0.120 MED1, p=0.002) and is NOT a slide-margin or high-MT artifact (depth_um r=-0.04; persists strictly deep >500 um at I=+0.074/+0.107, p=0.002; mt_frac r=-0.155/+0.029). Non-seed genome-wide screen replicates tightly across COR1/MED1 (linear-CPM r=+0.465, p=5.5e-151; 65 UP / 13 DOWN FDR<0.05 in both): upregulates immune/complement/lysosomal remodeling (PIGR, CD74, CTSB, CFB, CXCL14, C2, MMP7, LGMN, PROM1, VIM; acute Havcr1/Krt20/Mki67 absent) and selectively downregulates AA/gluconeogenesis specialization (ALDOB, ASS1, ALDH6A1, HPD, PAH; p=0.002) while sparing transporters & OXPHOS. On H&E (unbiased linear-CPM), top-10% focal-stress tubules are 23.9% smaller in area (3,073 vs 4,036 um2, p<1e-20), 12.5% narrower in minor axis, and +7.2% higher in transcript density. Against mouse AKI, human focal stress has ZERO overlap with axial Havcr1/Krt20 (r=-0.015, 2/100) but shares a 9-10x enriched conserved lysosomal/complement/antigen-presentation cassette (23-25/100 top-UP overlap, linear-CPM r=+0.128, p=8.4e-16) specifically with mouse AKI Fib/Spp1 2D focal niches.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round7_human_focal_niches/part4_cross_species_axis_correlations.csv"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-054"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-053"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-057",
+      "kind": "finding",
+      "area": "aki-mouse",
+      "topic": [
+        "aki-s2-regulatory-metabolic-drivers"
+      ],
+      "title": "AKI S2 opposing programmes are driven by antagonistic TF/signaling networks (E2F1/NF-kB/MAPK/Myc/Sox9 vs PPARA/RXRA/HNF4A) and distal-S2 FAO/GNG collapse",
+      "summary": "At matched COAST t inside AKI PT-S2+S3, Fibrinogen/Spp1/Acute-phase form a tightly coupled 2D focal niche (Fib-Spp1 r=+0.499, cross-Moran I=+0.23) that anti-correlates with Dediff. (r=-0.251) and Proliferation (-0.197) while positively retaining Gluconeogenesis (+0.128) and Apical_Na_uptake (+0.096). Proliferation and Cdkn1a Arrest co-occur modestly in the same multicellular tubules (r=+0.094, matched-t logit OR=1.39-1.60, p<=0.004) and sit next to other proliferating tubules (cross-I=+0.049, p=0.002) while avoiding Fibrinogen patches. Genome-wide within-S2 delta_rho TF/pathway audits show the distal-S2 KIM-1/Dediff pole is driven by E2F1 (t=+7.44, FDR=4.6e-11), NF-kB (NFKB2/REL/RELA, FDR<=1.5e-6), MAPK/EGFR/TNFa/PI3K (PROGENy FDR<=4.7e-12), and rising Myc/Sox9/E2f1/Rela/Foxm1/Trp53 TFs, whereas the distal-S2 lost pole is driven by PPARA (t=-5.13, FDR=7e-6), RXRA (-4.37), HNF4A (-3.18), and falling Hnf1a/Ppargc1a/Hnf4a. Metabolic collapse inside PT-S2 decisively tracks the distal-S2 KIM-1 pole for Mito_FAO (delta_rho=-0.294, dist-prox -0.49 SD) and Gluconeogenesis (-0.150, -0.67 SD) with a reciprocal distal-S2 Glycolysis tilt (+0.39 SD), while OXPHOS/TCA depress uniformly pan-S2.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round7_aki_s2_drivers/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-022"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-053"
+        },
+        {
+          "rel": "supports",
+          "target": "G-001"
+        }
+      ]
     }
   ]
 }
