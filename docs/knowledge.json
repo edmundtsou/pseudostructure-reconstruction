@@ -3032,6 +3032,163 @@
         }
       ],
       "reopen_if": "Paired whole-transcriptome mouse and human hepatocyte (e.g., Halpern + Guilliams/Aizarani) or adult small-intestine enterocyte (Moor + Elmentaite/Burclaff) datasets are added locally."
+    },
+    {
+      "id": "F-050",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "urate",
+        "Slc22a12",
+        "circularity",
+        "verification"
+      ],
+      "title": "Slc22a12/Slc17a3 human COAST gain is mostly self-defined: it falls ~3x when Slc22a12 is withheld from the axis",
+      "summary": "Audit of F-040/F-041 from round3_urate_stress_test/all_pairs_continuous_gain.csv. None of reference, withheld_73 (withholds only Slc17a3) or human_only withholds Slc22a12, so their 8.8-11.5% human gains are not gene-blind. Withholding Slc22a12 alone (without_half_a) gives 3.6/6.4%; withholding both (gene halves s0B/s1A/s2B) gives 2.1/5.5, 4.0/4.0, 0.6/1.4%. Withholding Slc17a3 alone keeps 12.6/13.4%. Inside human PT-S1 the gene-blind gains are 1.2/2.6, 7.0/8.1 and -0.5/-0.1%, so 'almost all gain is inside S1' holds in one of three. Pck1/Slc2a2 drops similarly (8.3/11.2 ref to 2.6-4.7% gene-blind). Miox/Dcxr barely moves (1.3/1.7 to 0.9-1.5%). Quote only gene-blind gains: urate still exceeds Miox/Dcxr there, but by about 2x, not 5-8x.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "coordinate": "COAST_hvm"
+      },
+      "sources": [],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-041"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-041"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-040"
+        }
+      ]
+    },
+    {
+      "id": "F-051",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "apical_basolateral",
+        "pleiotropy",
+        "verification"
+      ],
+      "title": "Audit of F-038/F-044: apical > basolateral shift survives noise and regression-to-middle controls; tau7 'PT-specificity predicts divergence' is circular",
+      "summary": "Rechecked set_b_gene_table.csv (24 apical transporters vs 22 basolateral). Apical |dCoM| exceeds basolateral after adding within-species replicate CoM disagreement, both amplitudes and both expressions (coef +0.045, HC3 p=0.003; screened 17 vs 11: p=0.03), and after adding |CoM_mouse - window middle| (p=0.007; screened p=0.002). So F-038 holds as a modest effect. But the list was curated in the same session after Mme, Slc17a3, Slc22a12, Slc5a11 and Slc10a2 were known reversals, so it is not pre-specified in the strict sense. F-044's headline (tau7 r=+0.552, p=6e-311) is not a pleiotropy result: tau7 includes the three PT segments, so it measures within-PT zonation, and |dCoM| and |slope diff| scale with zonation. On shape (1-r) the sign reverses: PT-specific genes diverge less (rho -0.09). Controlled effects are about 0.003 CoM per SD. catR enrichment by tau quintile is expected because catR requires strong gradients. Do not quote the tau7 r or p.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "coordinate": "COAST_hvm"
+      },
+      "sources": [],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-044"
+        }
+      ]
+    },
+    {
+      "id": "F-052",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "distal-nephron-atlas"
+      ],
+      "title": "Distal nephron COAST resolves +69-72% intra-DCT1 relays, +40% human Umod/Egf & Spp1/Pvalb reversals, and closes Q-002 (AKI cTAL/DCT1 = 0 interior tile calls)",
+      "summary": "Part A (HVM distal nephron, corroborated in Lake 2023 n=35,945 distal nuclei): Inside the single DCT1 label, 5-fold tile-CV COAST resolves conserved continuous relays Slc12a3/Slc8a1 (+72.0% mouse / +69.0% human) and Trpm6/Trpv5 (+17.2% / +35.4%), plus three major Lake-confirmed human divergences: (1) Umod/Egf (+0.9% mouse vs +40.0% human — human EGF persists across DCT1->DCT2 while UMOD drops 4.5x); (2) Spp1/Pvalb opposite-sign reversal inside DCT1 (+43.7% mouse rho=+0.545 vs +27.2% human rho=-0.405); (3) distalized human ENaC beta/gamma onset (Scnn1a/Scnn1g +32.6% in mouse DCT1 vs +18.9% in human CNT). Part B (closes AKI half of Q-002): Unlike PT-S2 (18-28 AKI-only genes surviving 500-um tile adjustment and strict [p15,p85] interior trimming with [0,0,0,0] null), distal AKI remodeling is segment-wide mean-level: cTAL collapses 540->2 on tile screen and 0 on interior tile screen (refuting Q-002's 97-gene cTAL claim), DCT1 has 0 tile-surviving calls, CNT has 0 interior tile calls, and mTAL's full-segment signal (Spp1/Umod/Lcn2) collapses in interior [p15,p85] (boundary-tail driven from PT-S3/mTAL).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round6_distal_nephron/part_a_pair_heldout_cv.csv"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-002"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-027"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-044"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-053",
+      "kind": "finding",
+      "area": "aki-mouse",
+      "topic": [
+        "he-morphology-coupling"
+      ],
+      "title": "H&E tubule size couples in opposite directions to Fibrinogen (larger/wider) vs KIM-1/Dediff (smaller/narrower) at matched COAST position in AKI",
+      "summary": "Across 16 H&E morphology features in units_qc.h5ad (identical 0.4408 um/px calibration), healthy human cortical PTs are ~2.0x larger in area than mouse PTs (3,940 vs 1,927 um2) and taper monotonically S1->S3 (rho=-0.348). In mouse AKI vs Control, mean PT polygon area is 18.9% smaller (driven by mid/late-PT major_axis fragmentation 82->63 um) while transcript density drops -16% to -34% in early/mid PT (t=0.18-0.52). At matched COAST position t (controlling poly5(t)+seg+poly3(depth)+log_lib, verified on unbiased CPM and interstitial-ECM controls, null in Controls), the two opposing AKI S2 programmes couple to tubule size in opposite directions in both IR2A2 and IR2A4: Fibrinogen (Fga/Fgb/Fgg) marks larger/wider tubules (M1 r=+0.109, CPM r=+0.104, +0.065 after Col1a1/Mgp control; Fgg #11 genome-wide for pure area), whereas KIM-1/Dediff marks smaller, narrower, less circular tubules (M1 r=-0.050, within-S2 Havcr1 r=-0.099, CPM r=-0.123, minor_axis r=-0.127). True physical log_area has weak 2D Moran's I (0.04-0.06) vs regional transcript density (0.45-0.60), so size coupling is tubule-intrinsic.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round6_he_morphology/partB2_morphology_programme_coupling.csv"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-022"
+        },
+        {
+          "rel": "supports",
+          "target": "G-001"
+        }
+      ]
+    },
+    {
+      "id": "F-054",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "failed-repair-and-paracrine"
+      ],
+      "title": "Healthy human cortex carries 7-74x baseline failed-repair tone in micro-focal 2D niches (top 1-2% Moran's I) and selectively rewires immune vs vasoactive paracrine ligands",
+      "summary": "Without acute necrosis (HAVCR1 3.7 vs 2594 CPM in mouse AKI), healthy adult human cortex expresses 7-74x higher baseline failed-repair/complement/senescence markers (VCAM1 74x, SOX9 38x, CDKN1A 21x, SPP1 17x, C3 13x, CLU 7.4x; mirrored by 25.2% median aPT in Lake n=10). Along COAST [0.15,0.90], human baseline stress splits into early-S1 (IGFBP7 r_Hum_AKI=+0.89, 10/10 Lake; C3), distal-S2/S3 (SOX9 r=+0.94, KRT8 +0.86, TPM1 +0.87, ANXA2 +0.82; PROM1 distal in human vs early in mouse), and bimodal/mid-S2 (U-shaped SPP1/CLU; mid-S2 VCAM1 hump replicated in Lake). After COAST adjustment, 8 focal stress markers (SPP1, FGA, C3, CLU, FGB, VCAM1, IGFBP7, SOX9) sit in the 97.6th-99.85th percentile of 2D Moran's I genome-wide (p<=0.05 in both human sections) and co-vary in the same micro-focal patches. Among secreted paracrine ligands, vasoactive AGT (distal S3, 10/10 Lake) and profibrotic PDGFC (proximal S1, 10/10 Lake) are conserved, whereas immune/inflammatory ligands (SPP1, MIF, GAS6, IGFBP7) invert or gain human-specific zonation (all replicated in Lake n=10).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round6_stress_and_paracrine/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-022"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-049"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
