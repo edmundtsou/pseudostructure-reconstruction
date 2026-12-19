@@ -1976,6 +1976,38 @@
         }
       ],
       "reopen_if": "Additional independent human spatial donors or deeper common S2 coverage, or a prespecified biologically motivated family/set with an independent withheld-coordinate validation."
+    },
+    {
+      "id": "F-035",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "inositol",
+        "log_ratio",
+        "relative_expression"
+      ],
+      "title": "MIOX falls relative to DCXR late in both PT profiles despite opposite individual gradients",
+      "summary": "Post hoc on COAST HVM, middle-to-late log2 MIOX/DCXR changes on the 73-gene-withheld axis are -1.46/-1.56 mouse and -0.51/-0.80 human. Mouse Miox falls faster and human DCXR rises faster. Adding quadratic position to segment and technical terms reduces tile-held-out binomial deviance 5.8/9.3% and 1.2/2.1%. S2-to-S3 ratio decreases in 9/10 Lake donors, 6/6 Census mice and 3/3 microdissected mice. Microdissection contradicts the later mouse MIOX/SLC5A11 drop. One human spatial donor, descriptive RNA ratios only.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/results/hvm-inositol-balance.md",
+        "analysis/paper/fig5_hvm_inositol_balance.py"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-032"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
