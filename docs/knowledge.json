@@ -2743,6 +2743,92 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-041",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "urate-and-pck1-stress-test"
+      ],
+      "title": "Slc22a12/Slc17a3 (+10.9-11.5% human_only) and Pck1/Slc2a2 (+8.7-12.2% human_only) beat MIOX/DCXR on every continuous COAST stress test",
+      "summary": "Exact 5-fold whole-tile held-out Binomial GLM audit across 7 headline serial-reactor pairs on reference, 73-gene-withheld, human_only (zero Harmony), and joint-withheld Fig. 3 gene-half COAST axes (excluding BOTH genes + 50% of HVGs). Slc22a12/Slc17a3 (human urate salvage/secretion) is the #1 human-specific continuous COAST divergence: +8.77/+9.45% ref, +9.62/+11.21% wh73, +10.93/+11.46% human_only (+12.79/+12.61% in low-mito half), 6/6 positive in joint-withheld gene-halves (mean +2.23/+3.62%), 9/9 cutpoints, while mouse is flat (+0.12/+0.18%). Almost all gain (+8.8/+8.6% ref; +11.4/+12.1% human_only) occurs strictly inside human PT-S1 (invisible to discrete labels). Pck1/Slc2a2 (preserved despite Pck1 inversion; 19/19 external donors) also delivers +8.30/+11.16% ref, +6.93/+10.36% wh73, +8.65/+12.17% human_only, 4/4 positive in joint-withheld gene-halves (+2.88/+3.90%). By contrast, MIOX/DCXR drops to +0.84/-0.17% on human_only COAST.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round3_urate_stress_test/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-040"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-035"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-042",
+      "kind": "finding",
+      "area": "aki-mouse",
+      "topic": [
+        "aki-polarity-and-paralogs"
+      ],
+      "title": "AKI does not mirror HVM unsigned apical lability, but shows a proximal-apical vs distal-basolateral shift; PM SLC paralog order holds in 89.9% excl. Slc16",
+      "summary": "In mouse AKI vs Control COAST [0.15,0.90], unsigned shift magnitude hits apical and basolateral transporters equally (|delta_CoM| p=0.78; 1-r OLS p=0.20), unlike HVM evolution (F-038). However, AKI creates a distinct directional polarity split absent in HVM: apical shifts proximally (-0.027) while basolateral shifts distally (+0.018; MWU p=0.00097; survives CoM_ctrl+amp+expr control OLS p=0.0126). Plasma-membrane reabsorption SLC paralog order (F-039) holds in 83.9% (73/87) of Ctrl-ordered pairs in AKI — and 89.9% (71/79) excluding Slc16, where glycolytic Slc16a1 (MCT1) surges +4.39 log2FC in late PT and drives 6/11 total reversals (19/21 classic serial handoffs remain locked).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round3_aki_polarity/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-039"
+        },
+        {
+          "rel": "supports",
+          "target": "G-001"
+        }
+      ]
+    },
+    {
+      "id": "F-043",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "polarity-rtm-mechanism"
+      ],
+      "title": "RTM-controlled mechanism of F-038: early basolateral transporters actively resist flattening while late Na+ paralogs push distally and late peptidases/efflux flip proximally",
+      "summary": "Controlling for massive global human flattening / regression-to-the-mean (r(CoM_mouse, delta_CoM)=-0.78 to -0.81, R2=0.61-0.65) decomposes F-038's apical-vs-basolateral asymmetry into three exact mechanisms: (1) Early basolateral transporters actively RESIST global flattening (global RTM residual -0.0570 vs early background -0.0079, p=0.0018) and stay anchored in S1, so early apical Na+ bulk uptake shifts farther distally than matched early basolateral genes (COAST p=0.0012, Chen-vs-Lake p=0.030, Census-vs-Lake p=0.021) while tracking global background (p=0.74); (2) Late-PT high-affinity Na+ paralogs (Slc5a1, Slc5a8, Slc6a18) shift EVEN FURTHER distally in human, directly opposite to RTM (+0.23..+0.26 COAST, +0.31..+0.37 external); (3) Late-PT brush-border peptidases/efflux (Mme, Dpp4, Slc17a3, Slc17a1, Abcc2) overshoot 0.50 and flip proximally (p=7.5e-5 vs late background). Dropping both late-PT triplets collapses the apical uptake-vs-efflux ANCOVA (p=0.54 COAST, p=0.78 external).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round3_polarity_mechanism/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
