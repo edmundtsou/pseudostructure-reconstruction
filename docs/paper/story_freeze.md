@@ -1,8 +1,6 @@
 # Story freeze (2026-12-03; Fig. 4 updated 2026-12-07)
 
-The claims the manuscript makes, one block per main figure, each with its number and source. Writing and figure work
-run against this list. Anything not listed is not claimed. New figure numbers; script and folder names keep the old
-ones (fig5 = Fig. 4, fig6 = Fig. 5).
+This records the December 7 manuscript state. The current manuscript uses the [Draft 2 figure map](draft2_figure_map.md) and the subsequent audited results (D-007, D-008, D-009, D-010, D-011, D-012). The older panel numbers and transition claims below remain as provenance for that version.
 
 Scratch sources are copied out of the session scratchpads:
 - AKI loops: `results/paper_figures/fig6/story_scratch/aki_story/` (f1–f34, fig_aki_v3.py), recorded in

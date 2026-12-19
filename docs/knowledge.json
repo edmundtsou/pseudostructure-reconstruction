@@ -12,9 +12,9 @@
       "note": "COAST (github.com/edmundtsou/COAST) is the finalized method for paper figures (results/coast_runs/{aki,hvm})."
     },
     "paper_story": {
-      "current": "2026-12-07",
-      "since": "2026-12-07",
-      "note": "Frozen manuscript claims in docs/paper/story_freeze.md (Fig. 4 rebuilt on COAST e2bd1d0)."
+      "current": "draft2_2026-12-19",
+      "since": "2026-12-19",
+      "note": "Current Draft 2 and Supplementary Draft 2 plus audited PT final-row updates. See docs/paper/draft2_figure_map.md. December 7 frozen story is historical."
     },
     "cohort": {
       "current": "2v2_mouse_1_human_donor",
@@ -41,7 +41,7 @@
       "under": {
         "method": "coast",
         "segmentation": "v4fix",
-        "paper_story": "2026-12-07",
+        "paper_story": "draft2_2026-12-19",
         "cohort": "2v2_mouse_1_human_donor"
       },
       "links": [
@@ -88,7 +88,7 @@
       "under": {
         "method": "coast",
         "segmentation": "v4fix",
-        "paper_story": "2026-12-07",
+        "paper_story": "draft2_2026-12-19",
         "cohort": "2v2_mouse_1_human_donor"
       },
       "links": [
@@ -1460,7 +1460,7 @@
       "under": {
         "method": "coast",
         "segmentation": "v4fix",
-        "paper_story": "2026-12-07",
+        "paper_story": "draft2_2026-12-19",
         "cohort": "2v2_mouse_1_human_donor"
       },
       "sources": [
@@ -1552,7 +1552,7 @@
       "under": {
         "method": "coast",
         "segmentation": "v4fix",
-        "paper_story": "2026-12-07",
+        "paper_story": "draft2_2026-12-19",
         "cohort": "2v2_mouse_1_human_donor"
       },
       "sources": [
@@ -1659,7 +1659,7 @@
       "under": {
         "method": "coast",
         "segmentation": "v4fix",
-        "paper_story": "2026-12-07",
+        "paper_story": "draft2_2026-12-19",
         "cohort": "2v2_mouse_1_human_donor"
       },
       "sources": [
@@ -1919,7 +1919,7 @@
       "under": {
         "method": "coast",
         "segmentation": "v4fix",
-        "paper_story": "2026-12-07",
+        "paper_story": "draft2_2026-12-19",
         "cohort": "2v2_mouse_1_human_donor"
       },
       "sources": [
@@ -2308,7 +2308,7 @@
       "under": {
         "method": "coast",
         "segmentation": "v4fix",
-        "paper_story": "2026-12-07",
+        "paper_story": "draft2_2026-12-19",
         "cohort": "2v2_mouse_1_human_donor"
       },
       "sources": [
@@ -3435,7 +3435,7 @@
       "summary": "User confirmed on 2026-12-19 that the present writing pass should focus on the proximal tubule. Retain PT AKI and human-mouse findings, including within-S2 and exploratory human focal-stress analyses. The completed DCT1/CNT results remain available for a later extension; defer their inclusion in the current Results and Extended Data.",
       "trust": "human_confirmed",
       "under": {
-        "paper_story": "2026-12-07"
+        "paper_story": "draft2_2026-12-19"
       },
       "sources": [
         "docs/paper/results_fig4_fig5_final_rows.md"
@@ -3457,6 +3457,82 @@
         {
           "rel": "builds_on",
           "target": "F-060"
+        }
+      ]
+    },
+    {
+      "id": "D-012",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "draft2",
+        "manuscript-figure",
+        "figure-map"
+      ],
+      "title": "Use actual Draft 2 main figures embedded in Supplementary Draft 2",
+      "summary": "User reconfirmed 2026-12-19 that Draft 2 and Supplementary Draft 2 are the manuscript authority. The supplied figure PDF contains main Figs. 1–5 on pages 1, 3, 5, 7 and 9 (legends continue following pages); Fig. 4 is AKI, Fig. 5 human vs mouse. Actual Fig. 5 a-d are extracted from page 9: a both cortical PT position maps; b 3,943-ortholog shape screen (452 differing, 51 graded in human, 198 similar; original directional groups 35/28); c six axial transporter switches; d four shared programmes plus fatty-acid metabolism. Original e is the 63-reversal linear-trend screen. Use the updated audited e-g row and h-i inositol-associated module/within-S2 test. Dec 7 figure exports and their old numbering or one-human-transition narrative are historical. Supplementary Fig. 7 on page 19 documents PT-label and sampling density. Current writing pass is PT only (D-011).",
+      "trust": "human_confirmed",
+      "under": {
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [
+        "docs/paper/draft2_figure_map.md",
+        "docs/paper/results_fig5_draft2_complete.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-007"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-009"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-010"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-011"
+        }
+      ]
+    },
+    {
+      "id": "F-062",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "reversal-screen",
+        "audit",
+        "manuscript-figure"
+      ],
+      "title": "Draft 2 shape-screen direction classes and audited 61-reversal core-contrast screen are different statistics",
+      "summary": "Draft 2 original panel b reports 3,943 orthologs with shape categories 35 rising mouse/falling human and 28 the reverse, and original e uses a linear slope criterion. Inspection of local fig5_screen.py and screen/genes.csv shows 3,912 screened (3,908 assessable), 61 catR calls (33/28) with zero in both mixed splits. E is fitted log2 S3-core minus S1-core mean, not a linear slope; each section requires |E| >=0.5 and concordant raw label-in-core count direction. Previous e-g export labels E as slope and clips extreme non-reversal points. Updated assembly displays all 3,912 and labels core contrast correctly; g curves center within section. Preserved a-d from supplied manuscript figures, e-i drawn from audited local data. The original panel b cannot be harmonized without the original shape-analysis source tables; distinguish screen definitions in text and legend.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [
+        "docs/paper/draft2_figure_map.md",
+        "results/paper_figures/fig5/screen/genes.csv",
+        "analysis/paper/fig5_draft2_assembly.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-009"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-012"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-033"
         }
       ]
     }
