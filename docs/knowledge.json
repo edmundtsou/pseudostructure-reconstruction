@@ -1898,7 +1898,8 @@
           "rel": "builds_on",
           "target": "F-023"
         }
-      ]
+      ],
+      "superseded_by": "D-013"
     },
     {
       "id": "F-028",
@@ -3470,7 +3471,7 @@
         "figure-map"
       ],
       "title": "Use actual Draft 2 main figures embedded in Supplementary Draft 2",
-      "summary": "User reconfirmed 2026-12-19 that Draft 2 and Supplementary Draft 2 are the manuscript authority. The supplied figure PDF contains main Figs. 1–5 on pages 1, 3, 5, 7 and 9 (legends continue following pages); Fig. 4 is AKI, Fig. 5 human vs mouse. Actual Fig. 5 a-d are extracted from page 9: a both cortical PT position maps; b 3,943-ortholog shape screen (452 differing, 51 graded in human, 198 similar; original directional groups 35/28); c six axial transporter switches; d four shared programmes plus fatty-acid metabolism. Original e is the 63-reversal linear-trend screen. Use the updated audited e-g row and h-i inositol-associated module/within-S2 test. Dec 7 figure exports and their old numbering or one-human-transition narrative are historical. Supplementary Fig. 7 on page 19 documents PT-label and sampling density. Current writing pass is PT only (D-011).",
+      "summary": "User reconfirmed 2026-12-19 that Draft 2 and Supplementary Draft 2 are the manuscript authority. The supplied figure PDF contains main Figs. 1–5 on pages 1, 3, 5, 7 and 9 (legends continue following pages); Fig. 4 is AKI, Fig. 5 human vs mouse. Actual Fig. 5 a-d are extracted from page 9: a both cortical PT position maps; b 3,943-ortholog shape screen (452 differing, 51 graded in human, 198 similar; original directional groups 35/28); c six axial transporter switches; d four shared programmes plus fatty-acid metabolism. Original e is the 63-reversal linear-trend screen. Use the single replacement e-g row in D-013, with the reversal screen, inositol-related score and matched-S2 test. Dec 7 figure exports and their old numbering or one-human-transition narrative are historical. Supplementary Fig. 7 on page 19 documents PT-label and sampling density. Current writing pass is PT only (D-011).",
       "trust": "human_confirmed",
       "under": {
         "paper_story": "draft2_2026-12-19"
@@ -3509,7 +3510,7 @@
         "manuscript-figure"
       ],
       "title": "Draft 2 shape-screen direction classes and audited 61-reversal core-contrast screen are different statistics",
-      "summary": "Draft 2 original panel b reports 3,943 orthologs with shape categories 35 rising mouse/falling human and 28 the reverse, and original e uses a linear slope criterion. Inspection of local fig5_screen.py and screen/genes.csv shows 3,912 screened (3,908 assessable), 61 catR calls (33/28) with zero in both mixed splits. E is fitted log2 S3-core minus S1-core mean, not a linear slope; each section requires |E| >=0.5 and concordant raw label-in-core count direction. Previous e-g export labels E as slope and clips extreme non-reversal points. Updated assembly displays all 3,912 and labels core contrast correctly; g curves center within section. Preserved a-d from supplied manuscript figures, e-i drawn from audited local data. The original panel b cannot be harmonized without the original shape-analysis source tables; distinguish screen definitions in text and legend.",
+      "summary": "Draft 2 original panel b reports 3,943 orthologs with shape categories 35 rising mouse/falling human and 28 the reverse, and original e uses a linear slope criterion. Inspection of local fig5_screen.py and screen/genes.csv shows 3,912 screened (3,908 assessable), 61 catR calls (33/28) with zero in both mixed splits. E is fitted log2 S3-core minus S1-core mean, not a linear slope; each section requires |E| >=0.5 and concordant raw label-in-core count direction. Previous e-g export labels E as slope and clips extreme non-reversal points. Updated assembly displays all 3,912 and labels core contrast correctly. Preserved a-d from supplied manuscript figures; current single replacement e-g row follows D-013. The original panel b cannot be harmonized without the original shape-analysis source tables; distinguish screen definitions in text and legend.",
       "trust": "measured",
       "under": {
         "method": "coast",
@@ -3533,6 +3534,180 @@
         {
           "rel": "builds_on",
           "target": "F-033"
+        }
+      ]
+    },
+    {
+      "id": "D-013",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "figure5",
+        "replacement-row",
+        "inositol"
+      ],
+      "title": "Replace Fig. 5e–g with one intuitive evidence row",
+      "summary": "User clarified 2026-12-19: replace the Fig. 5e-g row, with no added main-figure row. Preserve the actual Draft 2 panels a-d. Current review assembly e shows the 61 audited reversal contrast screen and highlights Slc5a11/Miox/Dcxr; f shows the centered three-gene expression profile, g shows the same three-gene score within identical matched S2 tubules on reference and 73-gene-withheld coordinates. F-034 supports the focused three-gene score (rho -0.246/-0.249 mouse vs +0.273/+0.152 human; withheld -0.229/-0.219 vs +0.193/+0.159). The exact three-panel scientific composition is the current review proposal. The mirror heatmap, other example curves, four-gene sensitivity and external validation are Extended Data candidates. Main Fig. 5 ends at g.",
+      "trust": "human_confirmed",
+      "under": {
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [
+        "docs/paper/draft2_figure_map.md",
+        "docs/paper/results_fig5_draft2_complete.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "supersedes",
+          "target": "D-009"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-010"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-012"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-034"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-062"
+        }
+      ]
+    },
+    {
+      "id": "F-063",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "polarity",
+        "apical",
+        "basolateral",
+        "hvm",
+        "transporters"
+      ],
+      "title": "Filtered GO/UniProt polarity test: apical > basolateral shift is a consistent trend in graded transporters but not significant after controls",
+      "summary": "User asked whether F-059 failed because flat genes were included. Re-ran on master_gene_metrics (ref axis, screened genes) filtering by mouse amplitude. GO (both-species transporter annotations): amp>=1 19 apical vs 10 basolateral, median |dCoM| 0.096/0.064, MWU p=0.16, adjusted p=0.70; amp>=2 10 vs 4, 0.154/0.049, p=0.004, adjusted p=0.48. Independent UniProt reviewed transport proteins with single apical or basolateral cell-membrane annotation (human+mouse, no conflicts): amp>=1 15 vs 9, 0.087/0.063, p=0.31, adjusted +0.025 p=0.074; amp>=2 8 vs 6, 0.130/0.058, p=0.043, adjusted p=0.33. Shape (1-r) shows no difference in any filtered set, including the curated list. Filtering moves the independent lists in the curated direction with similar effect size (~2x), so F-059's unfiltered null understates it, but n is small and nothing survives the covariate model. GO misses most curated basolateral PT transporters (only 5 of 22 carry a GO basolateral transporter call; Slc22a7/8, Slc2a2, Slc38a3, Slc16a1 have none), so GO is a weak reference. Treat apical>basolateral as a trend, not a headline.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-059"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-051"
+        }
+      ]
+    },
+    {
+      "id": "F-064",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "polarity",
+        "apical",
+        "basolateral",
+        "hvm",
+        "transporters",
+        "flattening"
+      ],
+      "title": "Apical>basolateral shift is human gradient flattening, not relocation, outside the curated list; paired entry/exit test significant only before that correction",
+      "summary": "Tried to make F-038 work with independent inputs (user request). (1) All UniProt reviewed human/mouse proteins with exactly one of Apical/Basolateral cell membrane (219/102, no conflicts), screened, mouse amp>=1 (22 vs 11): adjusted |dCoM| +0.016 p=0.23; withheld p=0.18; Chen-Lake p=0.10; Census-Lake p=0.56; non-independent Stouffer p=0.024. (2) 9 textbook PT substrate pairs, apical entry vs basolateral exit, both partners graded (glucose Slc5a2/Slc2a2, neutral AA Slc6a19/Slc7a8, cationic AA Slc7a9/Slc7a7, lactate Slc5a12/Slc16a1, sulfate Slc13a1/Slc26a1, Slc9a3/Slc4a4, Abcc2/Slc22a6, Abcc4/Slc22a8, Slc10a2/Slc51a): apical |dCoM| larger 8/9, Wilcoxon one-sided p=0.010 ref, 0.037 Chen-Lake, 0.082 Census-Lake. (3) But CoM of a profile that only flattens is pulled to the window middle (0.525); flattening pull explains 41% of genome-wide |dCoM| variance. Removing the expected pull (CoM_mouse shrunk by min(amp_h/amp_m,1)): pairs 5/9, p=0.29; UniProt gene-level movement beyond flattening null at every threshold (p 0.42-0.74). The pairs instead show apical entry gradients flatten more in human (7/9, p=0.037 COAST, 0.065 Census, 0.29 Chen). Only the curated list keeps movement beyond flattening (adj p=0.033), and it was assembled after reversals were known. |dCoM| conflates flattening with relocation; future shift metrics must separate them.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-063"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-038"
+        }
+      ]
+    },
+    {
+      "id": "Q-005",
+      "kind": "open_question",
+      "area": "cross_species",
+      "topic": [
+        "metric",
+        "center_of_mass",
+        "flattening",
+        "hvm",
+        "shift"
+      ],
+      "title": "Which cross-species shift claims survive once CoM flattening pull is removed?",
+      "summary": "|delta CoM| mixes relocation with flattening: a profile that only loses contrast in human has its CoM pulled to the window middle (0.525 on [0.15,0.90]). The expected pull, |CoM_mouse-0.525|*(1-min(amp_h/amp_m,1)), explains 41% of genome-wide |dCoM| variance among genes with mouse amp>=0.5 (F-064). Every claim ranked or tested on |dCoM| needs re-testing on movement beyond flattening, or on half-max/switch positions restricted to genes graded in both species: F-037, F-038, F-042, F-043, F-044, F-045, F-046, F-047, F-048 and the urate and inositol shift rankings. Switch positions in Draft 2 Fig. 5c already use partner half-points and are not affected in the same way.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-064"
+        }
+      ]
+    },
+    {
+      "id": "Q-006",
+      "kind": "open_question",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "story",
+        "hvm",
+        "sglt2",
+        "handoff",
+        "polarity"
+      ],
+      "title": "Fig. 5 story: SGLT2-to-SGLT1 handoff shift is the strongest candidate; apical/basolateral polarity does not hold as a headline",
+      "summary": "User (2026-12-19) called the Draft 2 Fig. 5 figures terrible and proposed the apical/basolateral story as the strongest. After F-059, F-063 and F-064 it is not significant with independent localization lists once flattening is removed; treat it as at most an Extended Data trend. Agent recommendation, not user-confirmed: build Fig. 5 around transporter handoffs. SGLT2->SGLT1 moves 0.39 (mouse) to 0.67 (human), both partners >=20-fold in human, overlap 0.10 becomes a gap of 0.04. B0AT1->B0AT3 also moves later (0.41 to 0.65), while OAT3->OAT2 moves earlier (0.61 to 0.54), so it is not a uniform stretch. Proposed rows: shared axis; programmes keep shape but flatter; SGLT2/SGLT1 curves; mouse vs human handoff positions; same-label S2 tubules where function differs. Inositol e-g would move to Extended Data (within-S2 rho ~0.2; human n 99/55; Slc5a11 has 23 and 7 strict human S2 reads; Chen mouse Slc5a11 rises S1->S2, 65->79 TPM). Checks still open: shifts on a gene-withheld axis, human SGLT1 rise vs the human S2/S3 label boundary, cortex-only S3 truncation, and a full reading of Vrhovac 2015 before citing it. User has not chosen.",
+      "trust": "agent_claim",
+      "under": {
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-064"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-063"
         }
       ]
     }
