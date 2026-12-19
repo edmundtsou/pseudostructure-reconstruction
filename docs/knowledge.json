@@ -2829,6 +2829,92 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-044",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "pleiotropy-and-nephron-polarity"
+      ],
+      "title": "Apical > Basolateral lability is independent of pleiotropic constraint (p=0.00011) and generalizes beyond PT to distal nephron (DCT1/CNT)",
+      "summary": "Across 3,912 screened orthologs, PT-specificity (Tau, pt_frac4, non-PT breadth across 25,306 nephron units) strongly predicts cross-species spatial divergence (tau7 r=+0.552, p=6.3e-311; 19-fold catR reversal enrichment from Q1 0.26% to Q5 4.85%, p=1.75e-18), and basolateral PT transporters are more pleiotropic than apical (pt_frac4_mouse 0.418 vs 0.630, p=0.0035). Yet controlling for full pleiotropy (tau4 + pt_frac4 + nonpt_breadth20) + amplitude + expression STRENGTHENS Apical > Basolateral |delta_CoM| in COAST (OLS p=0.00011, Rank p=0.00010, FL-perm p=0.0002; wh73 p=5.4e-5) and pushes it to significance in both external scRNA-seq cohorts (Chen-vs-Lake p=0.046, Census-vs-Lake p=0.020), holding within both PT-specific (p=0.022) and broadly expressed (p=0.011) strata. Extending beyond PT to 10 distal apical vs 9 distal basolateral transporters (TAL/DCT1/CNT/CCD): macro-segment identity is conserved for both (p=0.51), but within-segment axial positioning reproduces Apical > Basolateral lability (home-segment p=0.0305; within DCT1 p=0.0207, slope diff p=0.0152: basolateral Slc8a1/Fxyd2/Atp1b1/Bsnd/Kcnj16 locked |dCoM|=0.016 vs apical Trpm6/Trpv5/Kcnj1/Scnn1a-g 0.061-0.344).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round4_pleiotropy_and_nephron/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-027"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-045",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "brush-border-docking-rail"
+      ],
+      "title": "Apical brush-border architecture splits into a constitutive pan-PT docking rail (microvilli/endocytic/PDZ) vs labile zoned effectors (transporters/peptidases)",
+      "summary": "Across 87 genes in 6 compartments (HVM COAST [0.15,0.90], external Chen/Census/Lake, and AKI), structural microvilli (|dCoM|=0.014), endocytic core (Lrp2/Cubn/Amn/Dab2, 0.031), and PDZ scaffolds (Pdzk1/NHERF3, Slc9a3r1/NHERF1, 0.021) are constitutively pan-PT (75% unzoned, amp<0.5), forming a stationary docking rail across S1-S3 on which physical PDZ clients (Slc9a3, Slc5a11, Slc17a3, Slc34a1) and brush-border peptidases (Mme, Alpl, Mep1b) freely reposition across species (D+E vs A+B+C MWU p=0.00027 COAST, p=0.00054 Census-Lake; A vs E survives amp-controlled OLS p=0.0114). In mouse AKI, the same structural/endocytic/PDZ rail remains transcriptionally intact (+0.11 log2FC), whereas brush-border peptidases (-0.80 log2FC, MWU p=0.0012 vs ABC, p=0.023 vs basolateral) and apical transporters (-0.42) are selectively stripped.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round4_brush_border_scaffolds/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-046",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "clinical-drug-targets"
+      ],
+      "title": "Apical clinical drug targets drive 6/7 membrane reversals (Mme/Ace2 RAAS, Slc9a3/Slc4a4 acid-base, Slc34a1/Pth1r phosphate, Slc22a12/Slc17a3 urate)",
+      "summary": "Audit of 42 clinical PT drug-target/pharmacology genes across 5 modules (HVM ref & human_only COAST, Chen n=3, Census n=6, Lake n=10, AKI). Apical drug targets drive 6/7 (86%) full membrane sign-flips (Mme, Abcc2, Slc9a3, Slc26a6, Dpp4, Slc17a3) whereas basolateral drug targets (OAT1/3, OCT2, NBCe1, GLUT2) stay anchored (r>=+0.87; only Slc2a9 flips). New 100% externally replicated clinical divergences: (1) Mme/Ace2 (sacubitril/ARNI vs ACE2): 4.08 log2 full sign-flip (+2.34 mouse -> -1.73 human; 3/3 Chen pos, 6/6 Census pos vs 10/10 Lake neg p=0.00025; human COAST gain +3.1% ref, +3.6% human_only, +3.2% joint-withheld); (2) Slc9a3/Slc4a4 (apical NHE3 vs anchored basolateral NBCe1): 3/3 Chen neg, 6/6 Census neg vs 10/10 Lake pos p=0.00025 (human COAST gain +2.2% ref, +2.4% human_only); (3) Slc34a1/Pth1r (phosphate): -2.09 -> +0.41 (3/3 Chen, 6/6 Census neg -> 7/10 Lake pos p=0.00025); (4) Slc22a2/Slc47a1 (cisplatin/metformin OCT2/MATE1) is conserved while Abcc2/Abcc4/Slco4c1 rewire. Slc22a12/Slc17a3 remains #1 in human-specific continuous COAST gain (+9.5% ref / +11.2% human_only, flat in mouse).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round4_clinical_drug_targets/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-041"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
