@@ -47,7 +47,7 @@ Ten nominated genes were excluded from both COAST integration feature pools in a
 | CNT Clu | −0.549 / −0.673 | +0.126 / +0.204 | 34% / 60%; 0.3% / 5% |
 | CNT Ckb | +0.016 / +0.017 | −0.072 / −0.096 | <1% in all sections |
 
-This supports additional within-segment resolution outside the PT. The DCT1 Slc12a3/Slc8a1 relay and Spp1 reversal are particularly robust; Trpm7 provides a human-biased gradient. Defb1 also reverses. The CNT Clu effect is stronger in mouse than human. Ckb no longer has a meaningful mouse gradient with these controls. Lake segment-level order is useful external context, but DCT1-to-DCT2-to-CNT and CNT-to-CCD comparisons do not directly validate a gradient within DCT1 or CNT. Include the strongest DCT1 examples in Extended Data.
+This supports additional within-segment resolution outside the PT. The DCT1 Slc12a3/Slc8a1 relay and Spp1 reversal are particularly robust; Trpm7 provides a human-biased gradient. Defb1 also reverses. The CNT Clu effect is stronger in mouse than human. Ckb no longer has a meaningful mouse gradient with these controls. Lake segment-level order is useful external context, but DCT1-to-DCT2-to-CNT and CNT-to-CCD comparisons do not directly validate a gradient within DCT1 or CNT. These examples are available for a later manuscript extension.
 
 Source: `results/paper_figures/fig5/parallel_explore/final_polarity_distal_audit/{distal_withheld.json,centroids.json,distal_summary.csv,distal_draws.csv}`. Reproduce with `python analysis/paper/fig5_distal_target_validation.py --refit` (four threads for the COAST refit).
 
@@ -69,4 +69,4 @@ Source: `results/paper_figures/fig5/parallel_explore/final_human_epithelial_audi
 
 ## Synthesis
 
-The strongest direct continuity tests are the opposing injury-associated gradients in central S2, the cross-species within-S2 inositol-associated programme, and the DCT1 extension. The evidence for focal stress in human cortex is useful for a bounded exploratory extension; the regulatory and polarity results are best interpreted at the level that survived sensitivity analyses. All four analyses are complete. Retain the locked main figure rows and use Extended Data for targeted replication and exploratory biology.
+For the current proximal-tubule writing pass, the strongest direct continuity tests are the opposing injury-associated gradients in central S2 and the cross-species within-S2 inositol-associated programme. The evidence for focal stress in human cortex is useful for a bounded exploratory extension. Interpret regulatory and polarity results at the level supported by the sensitivity analyses. Retain the locked main figure rows and use Extended Data for targeted replication and exploratory PT biology. Preserve the completed DCT1 and CNT investigation for a later extension of the manuscript.

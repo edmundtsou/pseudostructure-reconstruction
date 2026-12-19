@@ -3422,6 +3422,43 @@
           "target": "G-001"
         }
       ]
+    },
+    {
+      "id": "D-011",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "manuscript-scope",
+        "proximal-tubule"
+      ],
+      "title": "Current Results writing pass focuses on the proximal tubule",
+      "summary": "User confirmed on 2026-12-19 that the present writing pass should focus on the proximal tubule. Retain PT AKI and human-mouse findings, including within-S2 and exploratory human focal-stress analyses. The completed DCT1/CNT results remain available for a later extension; defer their inclusion in the current Results and Extended Data.",
+      "trust": "human_confirmed",
+      "under": {
+        "paper_story": "2026-12-07"
+      },
+      "sources": [
+        "docs/paper/results_fig4_fig5_final_rows.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-007"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-008"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-009"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-060"
+        }
+      ]
     }
   ]
 }

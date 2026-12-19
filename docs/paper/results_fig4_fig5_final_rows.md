@@ -1,6 +1,6 @@
 # Draft 2 results additions for Figures 4 and 5
 
-Manuscript text for the current five-figure outline in `pseudonephron_draft2.docx`. These passages replace the conclusions of the two Results sections and the existing paragraph on 63 cross-species reversals. They retain the first four panels in each figure. The final inositol panel letters and Extended Data numbers can be assigned at assembly.
+Proximal-tubule manuscript text for the current five-figure outline in `pseudonephron_draft2.docx`. These passages replace the conclusions of the two Results sections and the existing paragraph on 63 cross-species reversals. They retain the first four panels in each figure. The final inositol panel letters and Extended Data numbers can be assigned at assembly.
 
 ## Figure 4 — COAST compares the proximal tubule between mouse healthy and injured kidneys
 
@@ -24,8 +24,6 @@ Among the reversed genes, we examined a related group involved in myo-inositol u
 
 Although *Miox* and *Dcxr* each followed opposite gradients in mouse and human, the ratio of their transcript counts declined from the middle to the late PT in both species (−1.46 and −1.56 log₂ in mouse and −0.51 and −0.80 in human on the withheld axis; Extended Data Fig. X). Comparable segment-level changes were observed in independent samples, suggesting that a positional relationship between two genes can persist when their individual expression profiles relocate.
 
-We also observed conservation and divergence within a distal nephron segment. Within DCT1, expression of the NaCl cotransporter *Slc12a3* declined relative to the Na⁺/Ca²⁺ exchanger *Slc8a1* in both species. *Spp1* increased in the mouse kidneys and decreased in the human sections, and *Trpm7* had a stronger declining gradient in human. These patterns persisted after matching read depth across species and rebuilding the coordinate without the tested genes (Extended Data Fig. X).
-
 Taken together, these results reveal similarities and differences in the organization of the PT between the sampled mouse and human kidneys. Individual transporter switches occupy different positions, several mouse programmes have flatter gradients in human, and a related set of genes involved in solute transport and metabolism reverses its positional expression even within S2. The two human sections represent one donor, so the spatial comparisons characterize that kidney. Independent donor measurements support the broader directional comparisons.
 
 ## Discussion — proposed synthesis paragraph
@@ -41,4 +39,4 @@ In the sampled human kidney, a six-gene stress-associated expression score (*SPP
 - Fig. 4e–h follows the user-confirmed layout in D-008. The [AKI final-row audit](../results/aki-final-row-audit.md) supports the all-S2 gradients, 31-gene descriptive screen, 32 spatially restricted calls and withheld-axis validation. F-026 supplies cell-restricted validation. Use the validation companion figure for tile holdout. The spatial Moran's I contrast demonstrates persistence of tissue geography at matched relative position (F-022, F-031). H&E area is a cross-section measurement influenced by angle and shape (F-053).
 - Fig. 5e–g follows D-009 and uses `fig5_hvm_reversals_row.py`. The reversal count is 61, replacing the 63 in Draft 2. The count is recoverable with segment means (F-033), whereas the matched-S2 inositol score (F-032, F-034) provides the direct test of additional resolution. D-010 places external data in Extended Data. The main inositol figure currently plots the four-gene score; the three-gene analysis is a sensitivity. See the [inositol candidate audit](../results/hvm-inositol-candidate.md) and [relative-expression analysis](../results/hvm-inositol-balance.md).
 - The additional two-burst analysis supports two transitions in both species, with fewer genes contributing to the human transitions (F-023). It belongs in Extended Data if retained. [Human–mouse final-row audit](../results/hvm-final-row-audit.md).
-- The final investigation of membrane polarity, human focal stress, AKI regulatory footprints and distal gradients is documented in the [final evidence review](../results/final-story-evidence-audit.md). The main-text draft uses the results that survived targeted sensitivity checks.
+- The final investigation of PT membrane polarity, human focal stress and AKI regulatory footprints is documented in the [final evidence review](../results/final-story-evidence-audit.md). The current writing pass focuses on PT findings that survived targeted sensitivity checks.
