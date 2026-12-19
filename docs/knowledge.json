@@ -3283,6 +3283,145 @@
           "target": "G-001"
         }
       ]
+    },
+    {
+      "id": "F-058",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "human-focal-stress",
+        "cell-validation"
+      ],
+      "title": "Human focal-stress associations persist in PT-restricted counts, with mixed independent-donor molecular support",
+      "summary": "At matched COAST position, morphology, library, cell composition and 500-um tiles, the Round 7 six-seed score correlates with a disjoint 25-gene shared-up cassette (+0.162/+0.139) and opposes AA/GNG expression (-0.113/-0.137) in 2,553/2,338 tubules with PT-assigned Bin2Cell counts. Requiring >=2 PT identity markers preserves +0.154/+0.142 and -0.118/-0.137 in 2,483/2,204 tubules; all nuclei verified inside current polygons. Residual 2D Moran I is smaller in strict PT-cell counts (0.022/0.048) than matched bulk (0.060/0.075). In 14 independent Lake normal cortical donor PT nuclei, 10/14 shared-up correlations positive (median +0.073), 8/14 AA/GNG negative (median -0.011); no independent spatial replication. Same-tissue cell counts may contain nearby RNA. Keep exploratory, not failed-repair fate.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/final_human_epithelial_audit/cell_associations.csv",
+        "docs/results/final-story-evidence-audit.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-056"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-059",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "polarity",
+        "independent-go-annotation"
+      ],
+      "title": "Independent GO membrane and transporter annotations do not reproduce the curated apical-lability effect",
+      "summary": "QuickGO exact human and mouse GO:0016324, GO:0016323 and GO:0005215 (+descendants, negative annotations excluded) classified independently of observed gradients. Among screened concordantly annotated transporters (40 apical, 14 basolateral), mean absolute CoM shift 0.0698/0.0744, adjusted difference +0.0019 on reference and +0.0030 on 73-target-withheld axis (gene HC3 p=0.81). Adjusted shape difference +0.002 (p=0.99). Mouse-only, human-only, broader membrane lists and external Chen-Lake/Census-Lake comparisons do not reproduce a class-wide effect. F-038 and F-044 quantify a post hoc curated panel; do not generalize to all apical transporters. Individual validated examples remain.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/final_polarity_distal_audit/go_polarity_comparisons.csv",
+        "docs/results/final-story-evidence-audit.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-051"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-038"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-044"
+        }
+      ]
+    },
+    {
+      "id": "F-060",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "distal-nephron",
+        "target-withheld"
+      ],
+      "title": "DCT1 Slc12a3/Slc8a1 relay, Spp1/Defb1 reversals and human-biased Trpm7 gradient survive stricter target-withheld audit",
+      "summary": "Fresh COAST excluding 10 nominated genes, zero inversions, 1653 centroid checks zero error. Require concordant labels and fixed common DCT1 or CNT window on both axes; 20 read-depth thinning draws with library, MT, depth, morphology and local tiles. In DCT1 (313/264/344/367 units), Slc12a3/Slc8a1 log-rate difference tile rho -0.510/-0.694/-0.583/-0.578 and held-out SSE gains 24/49/35/35%; Spp1 +0.320/+0.558 vs -0.423/-0.409, Defb1 +0.233/+0.239 vs -0.315/-0.214; Trpm7 -0.056/+0.080 vs -0.242/-0.219. CNT Clu -0.549/-0.673 vs +0.126/+0.204 but weaker human CV; Ckb mouse ~0.02 loses meaningful reversal. Lake segment progression is not direct within-segment validation. Strongest DCT1 examples support extension beyond PT.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/final_polarity_distal_audit/distal_summary.csv",
+        "docs/results/final-story-evidence-audit.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-052"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-055"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-061",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki-s2-programme-audit"
+      ],
+      "title": "E2F target rise and loss of healthy FAO gradient hold in audited central S2; broad regulatory claims attenuate",
+      "summary": "Same 676/786/717/1196 central-S2 concordant profiles as F-021, 3629-gene-withheld fit plus library/MT/depth/morphology/tile controls. E2F Hallmark 135 withheld targets rho +0.049/+0.003 control vs +0.271/+0.140 AKI; tile-CV gains 5.8/2.3%. E2F1 signed footprint (113 withheld targets) +0.033/+0.002 vs +0.304/+0.154, gains 7.8/2.4%. FAO nine enzymes (only two withheld) +0.209/+0.182 vs -0.036/+0.085: loss of healthy rise. Three withheld GNG genes fall in controls and AKI with mixed relative change; glycolysis weak; HNF4A/PPARA/RXRA signatures attenuated rather than consistently falling on withdrawn-only scores. No causal TF claim. Use E2F-associated expression and FAO attenuation as supportive results.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/final_aki_regulatory_audit/programme_gradients.csv",
+        "docs/results/final-story-evidence-audit.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-057"
+        },
+        {
+          "rel": "supports",
+          "target": "G-001"
+        }
+      ]
     }
   ]
 }
