@@ -2665,6 +2665,84 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-038",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "apical-basolateral-polarity"
+      ],
+      "title": "Apical positional lability vs basolateral anchoring across mouse and human PT transporters (amplitude-controlled and externally replicated)",
+      "summary": "Across pre-specified PT polarity transporters (SetB_all: 29 apical vs 22 basolateral; SetB_screened: 22 vs 11), basolateral transporters are more strongly zonated in mouse (amp 3.04 vs 1.20, p=0.014) yet extraordinarily conserved across species (screened median r_mh=+0.943 COAST, +0.974 Chen-vs-Lake, +0.975 Census-vs-Lake; 0/11 sign flips across all three platforms). Apical transporters shift ~2x farther in COAST (|delta_CoM| 0.106 vs 0.053), diverge sharply in profile shape (1-r_mh 0.72 vs 0.06 COAST p=0.0035; 0.55 vs 0.03 Chen-vs-Lake p=0.0006; 0.24 vs 0.03 Census-vs-Lake p=0.045), and carry all screened reversals (4/22 catR, 7/22 sign flips vs 0/11 basolateral). Controlling for mouse amplitude and expression strengthens the effect (|delta_CoM| OLS p=0.0015 ref, p=0.0006 73-gene-withheld; Rank p<0.0001; 1:1 amp-matched perm p=0.0042; survives transporters-only and leave-top-3-out). Hallmark Apical Surface shows the same enrichment vs background (p=0.0087), whereas structural Apical Junction is completely null (p=0.79). Caveats: apical drift is bidirectional (signed delta_CoM p=0.99); no local GO_CC JSON exists for a full genome-wide GO CC test.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round2_apical_basolateral/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-037"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-039",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "paralog-kinetics"
+      ],
+      "title": "Plasma-membrane reabsorption SLC paralogs preserve relative spatial order in 89.9% of mouse-ordered pairs (100% trans-regulated), unlike organelle SLCs (11.4%)",
+      "summary": "Across all 18 SLC families with >=2 screened members (95 genes, 387 within-family pairs), within-family SLC pairs conserve relative spatial order significantly more often than slope-matched cross-family SLCs (signed-matched same_dir_4 1.27x p=0.0005; order_conserved_025 1.31x p=0.0005; mode1_broad 2.42x p=0.008). A sharp biological split drives this: plasma-membrane reabsorption SLCs (9 families: Slc2,3,5,6,7,13,16,22,34; n=97 pairs) preserve order in 86.6% same_dir_4 and 89.9% (80/89) of mouse-ordered pairs, whereas intracellular/organelle SLCs (Slc25,35,30,39; n=290 pairs) drop to 11.4% order_conserved_025. Mode-1 drift-surviving paralogs are 100% trans-regulated (0/48 tandem <1 Mb), and 7/8 dual-zonated curated Mode-1 pairs (including Slc5a12/Slc5a11, Fmo4/Fmo5, Slc25a34/Slc25a45, Slc13a1/Slc13a2, Slc16a4/Slc16a10) plus classic serial handoffs (Slc5a2/a1, Slc5a12/a8, Slc6a19/a18, Slc22a8/a7, Slc7a7/a8) replicate in 90-100% of Chen, Census, and Lake donors.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round2_paralog_kinetics/step1_2_summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-036"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-040",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "urate-and-sex-audit"
+      ],
+      "title": "Human urate salvage ratio Slc22a12/Slc17a3 yields +9.6-11.2% held-out COAST gain in human (10/10 Lake); 61 reversals are NOT a male-mouse sex/androgen artifact",
+      "summary": "Part A (Urate transportome): In human PT, apical urate effluxers (Slc17a3, Slc17a1, Slc16a9) shift early while reabsorption (Slc22a12/URAT1 + Slc2a9/GLUT9) shifts late. Slc22a12/Slc17a3 is flat in mouse (-0.01/+0.03; GLM gain +0.13/+0.12%) but surges +2.03/+2.10 log2 in human with +9.62% and +11.21% 5-fold tile-held-out COAST Binomial GLM deviance gain on the 73-gene-withheld axis beyond S1/S2/S3 labels and technical covariates (5-8x stronger than MIOX/DCXR's 1.2-2.1%), replicating in 10/10 Lake human donors (+2.28+/-0.55) while flat in Census (-0.17) and Chen (+0.26). Slc17a3/Slc2a9 also gains +2.12/+4.71% in human (withheld; 9/10 Lake neg, 6/6 Census pos, 3/3 Chen pos), and mouse AKI flips Slc17a3/Slc2a9 from +1.26 to -0.80 while inducing Xdh (+2.14 log2FC). Part B (Sex/androgen audit): Both mouse controls and human donor are molecularly MALE (Ddx3y/Uty/Kdm5d). The 33 Mouse-up/Human-down reversals are NOT enriched for Xiong male-biased (p=0.28) or AR-maintained (p=0.08) S3 genes; 5/28 Mouse-down/Human-up reversals are AR-repressed in male mouse S3 (p=7.9e-5), yet 80-96% of all 61 reversals (and 100% of Mme, Hpgd, Slc17a3, Slc16a9, Miox, Dcxr, Aldh3b1) reverse identically in BOTH male and female mice (Chen/Census) and BOTH male and female humans (Lake). No single CollecTRI TF explains the 61 reversals (all FDR>0.63).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round2_urate_and_regulators/hvm_urate_ratios_and_glm.csv"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-037"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
