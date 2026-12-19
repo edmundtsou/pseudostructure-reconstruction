@@ -2915,6 +2915,123 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-047",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "mendelian-disease-mapping"
+      ],
+      "title": "Polarity stratifies mouse spatial fidelity of Mendelian tubulopathies (p=0.037); 11/11 disease inversions replicate in Chen->Lake and Census->Lake",
+      "summary": "Mapped 41 pre-specified Mendelian PT tubulopathy/GWAS genes (+7 PanelApp PROX genes) onto HVM COAST [0.15,0.90], Chen (n=3), Census (n=6), Lake (n=10), and AKI. Basolateral tubulopathies are the most spatially faithful in mouse (60% faithful: Slc2a2 Fanconi-Bickel, Slc4a4 pRTA, Slc7a7 LPI; 100% [3/3] outside urate/gout; Fisher p=0.0374 vs non-basolateral). Apical tubulopathies show S1->S2 domain broadening (Slc5a2 FRG, Slc6a19 Hartnup, Slc34a3 HHRH, Slc5a1) or true inversion (Slc9a3, Slc17a3, Slc17a1) and strongest AKI repression (-0.59 log2FC). All 11/11 true spatial inversions replicate directionally in BOTH Chen->Lake and Census->Lake, including 4/6 non-URAT1 gout/urate genes (Slc2a9, Slc16a9, Slc17a3, Slc17a1) and 5/12 intracellular metabolic disease genes (Dcxr essential pentosuria r=-0.966, Miox, Pcx, Pck1, Grhpr PH2). Extreme presence/absence asymmetries: Slc36a2 (iminoglycinuria) is 0.03 CPM in mouse vs 711 CPM in human S1 (>10,000x, replicated in Lake/Chen/Census); Agxt (PH1) is 0.16 CPM mouse vs 18 CPM human S3.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round5_disease_mapping/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-040"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-048",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "metabolic-transport-coevolution"
+      ],
+      "title": "Core PT ATP power grid (OXPHOS/TCA/NaK-ATPase) is spatially invariant across species; distalizing human apical Na+ uptake homogenizes transport-to-ATP ratios while Pck1/Pcx and Pdk4 selectively invert",
+      "summary": "When human PT shifts bulk apical Na+-coupled uptake distally (7/7 genes distal, median delta_CoM=+0.122; Chen->Lake +0.306, Census->Lake +0.300), core ATP supply/consumption does NOT co-shift (Na+/K+-ATPase +0.020, nuclear OXPHOS +0.014, TCA -0.011, mito FAO -0.035, peroxisomal beta-ox -0.039; M1 vs core ATP MWU p=2.0e-6, Cliff's d=0.988). Instead, the flat power grid (CoM 0.49-0.53) means human distalization homogenizes Na_uptake/FAO (-3.43 -> -0.62) and Na_uptake/OXPHOS (-2.61 -> -0.53), while NaK_ATPase/OXPHOS stays invariant across both evolution and AKI. Selective metabolic rewiring is confined to regulatory/anabolic gates: gluconeogenesis entry (Pck1+Pcx / OXPHOS reverses -0.70 -> +0.99, human 5-fold tile-CV COAST gain +9.0%) and pyruvate-gate Pdk4 (Pdk4 / OXPHOS reverses delta_slope=-3.95, human CV gain +16.3%, r=-0.920, replicated in Chen/Census->Lake; caveat: ischemia/fasting-inducible, AKI +2.64 log2FC).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round5_metabolic_coevolution/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-038"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-041"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-049",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "2d-tissue-geography"
+      ],
+      "title": "Healthy human & mouse rewired PT genes collapse 78-99% onto 1D COAST (zero distal-neighbor confounding), contrasting sharply with AKI 2D focal niches",
+      "summary": "Despite starkly different 2D macro-architecture (Mouse radial layering rho(t,depth)=+0.61 vs flat-depth Human cortex rho~0 where PT-S3 sits embedded in medullary rays with 52-54% TAL/CD neighbors at 45 um), 78-99% of raw 2D Moran's I for Slc22a12/Slc17a3 (84%), Pck1/Slc2a2 (82%), Mme/Ace2 (90%), and Miox/Dcxr collapses onto 1D COAST (residual I_adj=0.01-0.05; 0/3,912 genes reach min_adj_I>=0.20 in either species, with Mouse Pck1 [0.198/0.243] as the sole healthy metabolic-patch exception). 2D distal-neighbor fraction shows zero residual effect after 1D COAST (|partial r|<0.08 for all targets). This confirms Fig. 5's human divergences are pure 1D axial programs and proves Fig. 4h's 2D focal niches (Spp1/Fgg/Fga) are genuinely injury-emergent.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round5_2d_tissue_geography/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-022"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-041"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "X-022",
+      "kind": "dead_end",
+      "area": "multi-organ",
+      "topic": [
+        "cross-organ-polarity"
+      ],
+      "title": "Local liver MERFISH (307 genes) and fetal intestine Visium cannot test cross-species epithelial polarity",
+      "summary": "Local mouse liver MERFISH panel (MERFISH_liver_object.h5ad, 307 genes) contains 0/9 canonical canalicular (apical) and only 1/12 sinusoidal (basolateral: slc2a2) hepatocyte transporters, and no paired human liver or mouse intestine dataset exists on disk (only coarse 55-um mixed-cell human fetal intestine Visium A6/A7). Keep empirical apical-vs-basolateral polarity claims strictly scoped to the kidney nephron (PT + DCT1) until paired whole-transcriptome mouse+human liver or adult small-intestine datasets are added.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round5_cross_organ_polarity/summary.json"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-044"
+        },
+        {
+          "rel": "supports",
+          "target": "G-003"
+        }
+      ],
+      "reopen_if": "Paired whole-transcriptome mouse and human hepatocyte (e.g., Halpern + Guilliams/Aizarani) or adult small-intestine enterocyte (Moor + Elmentaite/Burclaff) datasets are added locally."
     }
   ]
 }
