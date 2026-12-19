@@ -1901,6 +1901,396 @@
       ]
     },
     {
+      "id": "F-028",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "human-vs-mouse",
+        "validation",
+        "microdissection",
+        "reversals",
+        "myo-inositol",
+        "coast",
+        "fig5"
+      ],
+      "title": "COAST matches microdissection at assay parity; 61 reversals 91% externally confirmed; myo-inositol module relocates between species",
+      "summary": "Scored against microdissected mouse PTS1-vs-PTS3 (Chen 2021, GSE150338), COAST reaches rho 0.89 on 620 strong genes against a 0.90 ceiling set by an independent snRNA atlas, unchanged on axes refitted without the scored gene. Mouse labels (0.88) and PC1 (0.90) match it there, but for cross-species reversal calls COAST gives 36 calls at 0.81 external confirmation vs 23 at 0.83 for labels and 27 at 0.50 for PC1 (background 0.138); human PC1 vs Lake rho is 0.19. Of the audited 61 reversals, 54 measurable externally: 76% reverse in the Chen/Lake pair and 91% match our direction in both species; unaudited sign flips confirm at only 42%. Mechanism tests: not co-expression programme relocation (partners reverse at 0.28 vs 0.33 background), not global displacement (33 earlier vs 28 later), not paralog substitution. One pathway does relocate: Slc5a11, Miox, Dcxr, Aldh3b1 from the first third of the mouse PT to the last quarter of the human PT, all four confirmed in both species, coherent within species (0.89/0.93 mouse, 0.88/0.80 human); Slc6a6 and SGLT2/SMCT1 stay put, so it is not the tonicity programme. Caveats: rat (Lee 2015) puts Miox in S2 and three of four near the detection floor; no segment-level literature exists for any of the four genes; one human donor.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "paper_story": "2026-12-07",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-023"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "X-011",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "compartments",
+        "step-vs-gradient",
+        "human-vs-mouse",
+        "noise-matching"
+      ],
+      "title": "Human PT does not need more compartments than mouse PT once noise is matched",
+      "summary": "Best K-piece step fit with free breakpoints chosen on one pair of tubule quarters and scored on an independent pair. On the shared axis three pieces capture 0.88/0.89 of mouse positional signal vs 0.81/0.83 human, K90 median 4 vs 6. The gap is signal-to-noise, not shape: human libraries are smaller (4528/3515 vs 5559/6545) and human signal lower, and after own-rank binning, equal tubules per bin and thinning to a common library the gap closes to 0.796 human vs 0.811 mouse at matched signal and 0.882 vs 0.908 above it. Cannot be used as a continuous-over-discrete argument; it restates the known amplitude attenuation, which segment labels already show.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-028"
+        }
+      ],
+      "reopen_if": "a human dataset with per-tubule read depth matched to the mouse sections, or a shape statistic that needs no breakpoint selection"
+    },
+    {
+      "id": "F-029",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "myo-inositol",
+        "slc5a11",
+        "smit2",
+        "miox",
+        "dcxr",
+        "aldh3b1",
+        "module",
+        "human-vs-mouse",
+        "fig5"
+      ],
+      "title": "Myo-inositol uptake and catabolism occupies the early mouse PT and the late human PT, confirmed externally in both species",
+      "summary": "Slc5a11 (SMIT2), Miox, Dcxr and Aldh3b1 all reverse axial direction between species and all four are in the audited 61. Our slopes over [0.15,0.90]: mouse -1.29/-3.83/-1.07/-1.89, human +2.53/+0.77/+2.10/+1.30; profile maxima 0.45/0.29/0.15/0.18 mouse vs 0.88/0.76/0.84/0.88 human. Confirmed in microdissected mouse (Chen 2021 S3-S1: -1.91/-2.80/-1.94/-2.49) and human snRNA (Lake 2023 S3-S1: +2.78/+0.80/+1.53/+1.16). Coherent as a module within each species (mean pairwise profile agreement 0.89/0.93 mouse, 0.88/0.80 human) and all four keep the human sign among low-mitochondrial tubules. Impa1 is flat. Miox is the weakest in human (range 0.94).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-028"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "X-012",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "reversals",
+        "co-expression",
+        "programme-relocation",
+        "mechanism"
+      ],
+      "title": "Cross-species reversals are not co-expressed programmes relocating",
+      "summary": "For each usable ortholog the 25 best-matching mouse PT profiles were taken as its partners (mean cosine 0.99). Share of those partners that also disagree in direction between species: 0.28 for the audited 61, against 0.32 for genes whose direction agrees, 0.32 for unaudited sign flips and a 0.33 background. A reversed gene's partners reverse LESS often than background, so a reversed gene leaves its mouse co-expression programme behind. The most appealing mechanism for the reversals is therefore excluded; specific curated pathways can still move as units (F-029).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-028"
+        }
+      ],
+      "reopen_if": "a partner definition that is not mouse-profile similarity, for example shared regulators or protein complexes, or a dataset where reversals can be grouped before testing"
+    },
+    {
+      "id": "X-013",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "reversals",
+        "domain-shift",
+        "displacement",
+        "sglt2",
+        "mechanism"
+      ],
+      "title": "No global distal displacement of human PT expression domains",
+      "summary": "Centre of mass of each profile above its own minimum, per species. Non-reversed usable genes move by a median of +0.006, so the axes are comparable. The audited reversals split evenly and symmetrically: 33 genes whose mouse profile rises move their centre of mass earlier in human (median -0.27) and 28 whose mouse profile falls move it later (+0.25). So the known SGLT2-to-SGLT1 delay does not generalise to a whole-transcriptome distal shift. Control: Slc5a2 0.39 to 0.42 and Slc5a12 0.38 to 0.46 stay in place while their family member Slc5a11 moves 0.46 to 0.62. Note the centre of mass follows from the slope for a monotone profile, so this bounds the hypothesis rather than supporting it.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-028"
+        }
+      ],
+      "reopen_if": "a cohort with human medullary tissue, which would extend the measured window past the cortical S3 and could reveal a late shift our cortex-only sections cannot see"
+    },
+    {
+      "id": "X-014",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "reversals",
+        "paralogs",
+        "family-substitution",
+        "mechanism"
+      ],
+      "title": "Paralog substitution does not explain the cross-species reversals",
+      "summary": "For the 39 of 61 reversals with a paralog among the screened orthologs, the family total along the PT usually reverses with the gene rather than a sibling covering the end it left (Slc17a3 gene +1.13/-1.77, family total +0.93/-0.96). The conserved-total-with-swapped-members pattern known for the SMCT1/SMCT2 lactate pair is the exception here. Families were grouped from gene symbols, which is crude.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-028"
+        }
+      ],
+      "reopen_if": "redo against a curated gene-family table (HGNC family / SLC subfamily) instead of symbol prefixes; the current grouping is crude and lumped Acot12, Acot7 and Aco1"
+    },
+    {
+      "id": "L-008",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "myo-inositol",
+        "miox",
+        "slc5a11",
+        "dcxr",
+        "segment-localisation",
+        "novelty"
+      ],
+      "title": "No segment-level (S1/S2/S3) source exists for MIOX, SLC5A11, DCXR or ALDH3B1 in any species",
+      "summary": "Searched for primary segment-resolved localisation of the four myo-inositol module genes. Human Protein Atlas puts MIOX in proximal tubule cell bodies at Medium with distal tubule, collecting duct and glomerulus not detected, cytoplasmic and nuclear, and gives no cortex-vs-medulla or S1/S2/S3 breakdown; HPA has NO human kidney protein annotation for SLC5A11 (pending normal tissue analysis, mass spec ND), its proximal tubule role inferred from a rabbit brush-border vesicle study (PMID 17306760) showing SMIT2 but not SMIT1 activity in proximal convoluted tubule membranes. Chen 2023 JASN mouse subsegment multiomics does not mention any of the four genes in text. So the axial position of this pathway appears unreported in both species: good for novelty, but there is nothing to interpret against. NOT yet done: full-text reading of the primary MIOX/SMIT2/DCXR papers, which is required before any written claim. Per-segment resources identified for direct query: esbl.nhlbi.nih.gov/MRECA/Nephron (mouse 14 segments, PMID 33769951), esbl.nhlbi.nih.gov/MRECA/PT (GSE212213), GEO GSE150338.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-029"
+        }
+      ]
+    },
+    {
+      "id": "Q-003",
+      "kind": "open_question",
+      "area": "cross_species",
+      "topic": [
+        "rat",
+        "miox",
+        "myo-inositol",
+        "microdissection",
+        "species"
+      ],
+      "title": "Rat microdissection disagrees with mouse on the myo-inositol module, blocking a rodent-vs-human framing",
+      "summary": "Lee 2015 microdissected rat segments (GSE56743, 7 replicates per segment, log2 RPKM) put Miox highest in S2 (10.78/12.62/11.72 for S1/S2/S3) and give Slc5a11 +0.54 and Aldh3b1 +0.95, all mildly late, against mouse Chen 2021 values of -2.80, -1.91 and -2.49. Dcxr and Slc5a2 could not be matched in that table, which is keyed by RefSeq ID and description text. Three of the four are near the detection floor in rat (Slc5a11 1.7-2.2, Aldh3b1 0.1-1.1 log2 RPKM), so this may be sensitivity rather than biology. Mme does agree across all three (+1.39 rat, +3.13 mouse, -1.46 human). Resolve by querying the ESBL per-segment resources directly before any rodent-vs-human wording is used.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-029"
+        }
+      ]
+    },
+    {
+      "id": "Q-004",
+      "kind": "open_question",
+      "area": "cross_species",
+      "topic": [
+        "tonicity",
+        "tonebp",
+        "nfat5",
+        "osmolyte",
+        "ortholog-coverage"
+      ],
+      "title": "The tonicity-response explanation for the myo-inositol relocation cannot be tested in the current ortholog set",
+      "summary": "If the osmotic programme as a whole were positioned differently, it would explain F-029 without a gene-specific mechanism. What can be tested argues against it: the taurine transporter Slc6a6 keeps its direction (+1.54 mouse, +2.07 human). What cannot be tested is most of the programme: Akr1b1 and Akr1b3 (sorbitol), Slc6a12 (betaine, BGT1), Slc5a3 (SMIT1), Nfat5/TonEBP and the urea transporters Slc14a1/Slc14a2 are all absent from the 3,912 screened orthologs. Needs a check of why they were dropped (measured in both inputs, detection, ortholog mapping) before the hypothesis can be accepted or rejected.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-029"
+        }
+      ]
+    },
+    {
+      "id": "X-015",
+      "kind": "dead_end",
+      "area": "aki_injury",
+      "topic": [
+        "gradient-erosion",
+        "domain-shift",
+        "labels",
+        "method-argument"
+      ],
+      "title": "AKI gradient erosion and positional-domain shifts cannot motivate a continuous axis: segment labels show them better",
+      "summary": "Over 432 positional genes, erosion is real and large (median AKI profile range 0.58 and 0.48 of control, against 0.87 and 1.15 control vs control; median shape correlation 0.89/0.88 from 0.99) and 139 genes show a replicated centre-of-mass shift, 45 of them keeping their amplitude (Ccnd1 +0.49, Myo10 +0.34, Galnt3 +0.24). But measuring the same flattening with three segment labels gives a LARGER apparent effect (range ratio 0.49 and 0.38 by label vs 0.58 and 0.48 by position), so labels are sufficient. Cyp24a1 remains biologically notable (control S1-restricted 1.2 to 0.01; AKI high and flat 2.3 to 0.6) and belongs in the biology, not the method argument.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/coast-specific-aki-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        }
+      ],
+      "reopen_if": "a measure of erosion that labels cannot express, for example the position of the eroding stretch rather than its size"
+    },
+    {
+      "id": "X-016",
+      "kind": "dead_end",
+      "area": "aki_injury",
+      "topic": [
+        "positional-identity",
+        "off-curve",
+        "placement-ambiguity"
+      ],
+      "title": "COAST places injured tubules as confidently as healthy ones: off-curve distance and placement ambiguity carry no AKI signal",
+      "summary": "Off-curve distance is the distance in pass-2 Harmony space to the nearest of the 50 curve nodes, scaled by the control median; placement ambiguity is the spread of a softmax over node distances at three temperatures. Median off-curve distance is 1.11/0.90 in controls and 1.35/1.24 in AKI, but after removing position, depth and library it correlates with the injury score at only -0.09 to +0.10 with inconsistent sign across kidneys, and ambiguity is flat (median 0.013-0.014 everywhere). Dedifferentiation does not make a tubule unplaceable, so loss of positional identity cannot be shown this way.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/coast-specific-aki-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        }
+      ],
+      "reopen_if": "a placement-uncertainty estimate from refits rather than from distance to curve nodes, or a cohort with severe late injury where tubules may genuinely become unplaceable"
+    },
+    {
+      "id": "F-030",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "s3",
+        "identity-loss",
+        "label-disagreement",
+        "slc7a13",
+        "cyp7b1"
+      ],
+      "title": "A third of AKI S3-labelled tubules are placed outside the control S3 position range and have lost S3 identity",
+      "summary": "Disagreement means a tubule placed outside the 5-95 percent control position range of its own segment label. It affects 7-13 percent of control tubules and rises in AKI specifically for S3: 37 percent (IR2A2) and 28 percent (IR2A4), while S1 is unchanged. Disagreeing tubules carry more injury signal at matched position (+0.039 and +0.048 log units). The misplaced S3 tubules sit near position 0.68 with Slc7a13 0.38 against 2.5 in control S3, Cyp7b1 0.00 against 2.8, and Havcr1 3.7: they have lost S3 identity and COAST places them where their remaining expression belongs. This is the defensible form of the identity-loss claim and it also warns that late AKI S2 labels include dedifferentiated S3.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse"
+      },
+      "sources": [
+        "docs/results/coast-specific-aki-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        }
+      ]
+    },
+    {
+      "id": "F-031",
+      "kind": "finding",
+      "area": "residual_niche",
+      "topic": [
+        "fibrinogen",
+        "morans-i",
+        "labels-vs-position",
+        "constraint"
+      ],
+      "title": "Fibrinogen clustering and its partner correlations are label-removable: the continuous axis adds nothing there",
+      "summary": "Comparing no positional term, C(segment_class) and bs(pseudospace, df=8), each with depth and library: fibrinogen Moran's I is 0.215 after labels and 0.211 after position; fibrinogen-Slc34a1 0.276 raw, 0.032 labels, -0.049 position; fibrinogen-Lrg1 0.267/0.312/0.306 and fibrinogen-C3 0.230/0.243/0.238 barely move; acute-vs-repair patch correlation -0.50/-0.57 raw, -0.33/-0.41 labels, -0.44/-0.41 position. Segment labels remove most of the positional confound and the continuous axis only finishes it. Figures must therefore claim 'at matched position along the PT', never 'only visible with a continuous axis'. The continuous-axis advantage in AKI lives in the neighbour screen (178 replicated pairs after labels, 81 after also removing position, 175 after a shuffled position), which belongs in the supplement.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/aki-two-programmes-literature.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-005"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-022"
+        }
+      ]
+    },
+    {
       "id": "F-032",
       "kind": "finding",
       "area": "cross_species",
@@ -1978,6 +2368,194 @@
       "reopen_if": "Additional independent human spatial donors or deeper common S2 coverage, or a prespecified biologically motivated family/set with an independent withheld-coordinate validation."
     },
     {
+      "id": "X-018",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "handoff",
+        "crossing-position",
+        "transporters",
+        "species-delay"
+      ],
+      "title": "Transporter handoffs are not systematically delayed in human; only the SGLT2-to-SGLT1 case is",
+      "summary": "Crossing positions of six curated transporter pairs, bootstrapped over tubules (Slc5a1 and Slc5a8 are not measured in both species). Mouse then human: endocytic Lrp2 to Slc7a13 0.593 to 0.284; MCT1 to MCT9 0.565 to 0.279; OAT1 to OAT2 0.642 to 0.499; OAT3 to OAT2 0.603 to 0.605; SGLT2 to SMIT2 0.350 to 0.451; NaPi-IIa to Slc7a13 0.594 to 0.700. Only 3 of 6 move later in human and the median shift is -0.071, so the known SGLT2-to-SGLT1 delay does not generalise, consistent with X-013. The OAT3-to-OAT2 crossing is identical in the two species (0.603 vs 0.605), independently confirming the F-023 retraction of a human-specific handoff. Resolution note: mouse crossings are tight (median 95 percent interval width 0.047) but human are not (0.165).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-023"
+        }
+      ],
+      "reopen_if": "human medullary tissue extending the window past cortical S3, or a handoff set chosen for amplitude in human rather than for physiological interest"
+    },
+    {
+      "id": "F-033",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "labels-vs-position",
+        "benchmark",
+        "precision",
+        "reversals",
+        "statistic-dependence",
+        "pc1"
+      ],
+      "title": "Labels and continuous position detect cross-species reversals equally well: F-028's sensitivity advantage was an artifact of the statistic",
+      "summary": "F-028 reported 36 COAST calls at 0.81 external precision against 23 label calls at 0.83, implying 57 percent more reversals at matched precision. That used the log2 change between the lowest and highest tenth of each coordinate. Repeating it with a per-tubule regression statistic (log2 CPM on the coordinate, library covaried; for labels the PT-S3 minus PT-S1 contrast) reverses the ordering: at precision at least 0.85 labels reach 12 calls and position 10; at 0.75, labels 20 and position 17. The ordering depends on the statistic, so no continuous-over-discrete claim can be made from whole-PT reversal counts, which agrees with F-032 finding all 61 directions recoverable from discrete labels. What survives unchanged: PC1 is not a substitute (precision about 0.20 at every threshold, 1,021 calls at 0.17, human-vs-Lake rho 0.19), and the external confirmation of the audited reversals (0.76 and 0.91 against a 0.138 background) does not depend on which coordinate found them. The continuous-specific evidence is the within-S2 module of F-032, not the reversal count.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "contradicts",
+          "target": "F-028"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-032"
+        }
+      ]
+    },
+    {
+      "id": "X-019",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "s2-programme",
+        "microdissection",
+        "transfer",
+        "peak-position"
+      ],
+      "title": "The physically defined mouse S2 programme cannot be localised on the axis, so it cannot be transferred to human",
+      "summary": "229 orthologs were defined as mouse S2-peaked by microdissection alone (Chen 2021 PTS2 above both PTS1 and PTS3 by at least 0.5 log2, level at least 4), so neither our coordinate nor our labels chose the set. Their peak along our mouse axis has median 0.790 with quartiles 0.562-0.885; only 0.38 peak inside [0.30,0.70] against about 0.40 expected for that window by chance, and only 0.33 inside the mouse PT-S2 label span. Peak position is not estimable for low-amplitude genes, so the planned panel - where the conserved mouse S2 programme appears along the human PT - cannot be built this way. Recorded label spans on the shared axis: mouse PT-S1 0.02-0.36 and 0.02-0.31, human PT-S1 0.15-0.64 and 0.15-0.66, mouse PT-S2 0.34-0.67 and 0.34-0.66, human PT-S2 0.33-0.70 and 0.34-0.70.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/results/hvm-reversal-mechanism-search.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-028"
+        }
+      ],
+      "reopen_if": "an S2 definition with larger amplitude, for example a microdissection interior contrast of at least 1.5 log2, or a per-gene reproducibility filter on the peak estimate"
+    },
+    {
+      "id": "D-010",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "figures",
+        "fig5",
+        "external_data",
+        "inositol"
+      ],
+      "title": "Main Fig. 5 panels carry no external data; controls and replication go to Extended Data",
+      "summary": "User, 2026-12-18: the main figure must not show external datasets. The inositol candidate row is therefore cut from four panels to two, both from our own tubules: the module profile along the COAST PT axis, and the adjusted rho inside the matched PT-S2 interior with the 73-gene-withheld refit shown as open circles (so the axis control rides along without its own panel). The full withheld-axis profile and the Lake/mouse-census external S2 marker score move to an Extended Data figure. Rendered by analysis/paper/fig5_hvm_inositol_candidate.py as fig5_hvm_inositol_main and fig5_hvm_inositol_controls.",
+      "trust": "human_confirmed",
+      "under": {},
+      "sources": [
+        "analysis/paper/fig5_hvm_inositol_candidate.py",
+        "docs/results/hvm-inositol-candidate.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-032"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-009"
+        }
+      ]
+    },
+    {
+      "id": "F-034",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "inositol",
+        "glucuronate_xylulose",
+        "fig5",
+        "within_segment",
+        "Slc5a11",
+        "Miox",
+        "Dcxr"
+      ],
+      "title": "The three-step inositol route (SMIT2 uptake, MIOX cleavage, DCXR reduction) reverses inside matched PT-S2 without Aldh3b1",
+      "summary": "Dropping Aldh3b1 (not on the glucuronate-xylulose route) from the F-032 module leaves Slc5a11, Miox and Dcxr. In the same PT-S2 same-units interior as F-032, adjusted rho is -0.246/-0.249 mouse vs +0.273/+0.152 human on the reference axis, and -0.229/-0.219 vs +0.193/+0.159 on the 73-gene-withheld axis; held-out SSE gain over the label baseline is positive in all eight fits (3.3-10.6%). Whole-PT slopes mouse/human: Slc5a11 -1.15/+2.40, Miox -3.54/+0.77, Dcxr -1.02/+2.01. Among genes with |slope| > 1 in both species, 80% keep direction (86 genes, rho 0.62); genome-wide over all 3,912 the slope correlation is only 0.09, so 'most gradients are shared' holds only for strong genes. Basis of the prototype Fig. 5 story row (registration landmarks Slc5a2/Slc22a7 -> slope comparison -> route step by step -> within-S2). One human donor; module nominated by the screen, so post hoc.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "coordinate": "COAST_hvm"
+      },
+      "sources": [
+        "results/paper_figures/fig5/inositol_candidate/conditional_gradients.csv",
+        "results/paper_figures/fig5/screen/genes.csv"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-032"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-010"
+        }
+      ]
+    },
+    {
+      "id": "X-020",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "inositol",
+        "glucuronate_xylulose",
+        "within_segment",
+        "Akr1a1",
+        "Cryl1",
+        "Sord",
+        "Xylb"
+      ],
+      "title": "Downstream glucuronate-xylulose enzymes do not individually reverse inside matched S2 in human",
+      "summary": "Extending the within-S2 test (reference axis, PT-S2 same units, same covariates as the inositol audit) to Akr1a1, Cryl1, Sord and Xylb: all are negative in both mice (Akr1a1 -0.25/-0.19; others -0.00 to -0.09), but in human the two sections disagree in sign for Akr1a1 (+0.17/-0.13), Sord (+0.07/-0.06), Xylb (-0.08/+0.05) and Cryl1 is negative in both (-0.06/-0.03). Their mean is +0.18/+0.11 in human, but that composite was chosen after looking. Whole-PT, all six route enzymes fall in mouse, while in human only Miox, Dcxr and Xylb rise appreciably. These genes were not withdrawn from the withheld refit, so only the reference axis is a fair test. So the route-level claim inside S2 rests on Slc5a11/Miox/Dcxr only.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "coordinate": "COAST_hvm"
+      },
+      "sources": [],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-034"
+        }
+      ],
+      "reopen_if": "a second human donor, or a refit with Akr1a1/Cryl1/Sord/Xylb withdrawn, shows consistent human signs"
+    },
+    {
       "id": "F-035",
       "kind": "finding",
       "area": "cross_species",
@@ -2002,6 +2580,85 @@
         {
           "rel": "builds_on",
           "target": "F-032"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "X-021",
+      "kind": "dead_end",
+      "area": "cross-species",
+      "topic": [
+        "compositional-conservation"
+      ],
+      "title": "Pathway-wide log-ratio conservation (Idea 4C) and paralog sum buffering (Mode 2) are NOT enriched over gradient-matched nulls",
+      "summary": "Tested 51,383 strict biochemical pairs (KEGG/Reactome/Complexes) and 208,178 broad pairs across 3,912 HVM orthologs against expression-, detection-, and slope-matched unrelated nulls and 500 gene-level stratified permutations (GENE-PERM). Annotated biochemical pairs show no enrichment for conserved log-ratio direction overall (ER=1.018, p=0.060; both_later ER=0.997, p=0.49), among divergent-shape genes (ER=0.94-0.97, p>0.93), or among catR reversals on the 73-gene-withheld axis (ER=1.04-1.38, p>0.15). Paralog sum/capacity buffering log2(A+B) is also not enriched (0.81x, p=0.84 across 478 clean families; 0.43x, p=0.98 across 43 curated transport/metabolic families). Do not claim compositional ratio conservation or paralog sum buffering as a general genome-wide pathway law.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/results/hvm-inositol-balance.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-035"
+        }
+      ],
+      "reopen_if": "Multi-donor human spatial PT cohorts with independently curated enzyme-kinetics / substrate-flux reaction graphs show enrichment above slope-matched gene-level permutation nulls."
+    },
+    {
+      "id": "F-036",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "systems-drift"
+      ],
+      "title": "Paralog relative-ratio conservation (Mode 1) is enriched vs slope-matched nulls; MIOX/DCXR remains cleanest double-inversion hero, joined by Akr1a1/Dcxr and Pck1/Pcx",
+      "summary": "Across 478 clean paralog families (5,831 pairs), Mode 1 relative-ratio conservation log2(A/B) is enriched 1.62x (p=0.002) vs unsigned-slope and 1.60x (p=0.002) vs signed-slope matched nulls (2.29x, p=0.004 across 43 curated transport/metabolic families). In 5-fold tile-held-out COAST continuous-gain audits beyond S1/S2/S3 labels and technical covariates, MIOX/DCXR remains the cleanest double-inversion hero (r_A=-0.72, r_B=-0.96, r_ratio=+0.97; Binomial deviance gain +6.2/+10.3% mouse, +1.4/+2.0% human); no strict double-inversion paralog pair exceeds 0.5% human gain. Specific sequential enzyme pairs Akr1a1/Dcxr (both_later=True on ref+withheld, ratio_r=+0.87) and Pck1/Pcx (both invert r=-0.76/-0.89, ratio_net +0.40..+0.65 in all 4 sections, ratio_r=+0.89) reinforce MIOX/DCXR as individual examples.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/results/hvm-inositol-balance.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-035"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-037",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "serial-reactor"
+      ],
+      "title": "Serial-reactor audit of 8 pre-specified PT substrates: 4 evolutionary classes with 100% external replication of Urate, MME, and apical-basolateral decoupling",
+      "summary": "Audited 8 pre-specified PT substrate reactors (luminal uptake -> metabolism -> basolateral export) on HVM COAST [0.15, 0.90] with 2,000-draw tile bootstraps and external replication across Chen mouse microdissection (n=3), Census mouse (n=6), and Lake human normal cortex (n=10). Four clean evolutionary classes emerge: (1) Conserved layout: Organic anions (OAT3->OAT1->OAT2); (2) Shifted/drift-with-preserved-ratio: Glucose (Pck1 inverts -0.72->+1.09 yet Pck1/Slc2a2 preserved +2.42 vs +2.66, 19/19 external) and Myo-inositol (Miox/Dcxr -1.96 vs -0.73, 18/19 external); (3) Mouse-only zonation: Bile acids (Slc10a2/Slc51a +5.91->+0.34, confirmed in Chen/Census/Lake); (4) Genuinely rewired reactors: Urate secretion-vs-salvage (human segregates early Slc17a3 from late Slc22a12+Slc2a9; Slc17a3/Slc2a9 +1.66 vs -1.90 [18/19 external], Slc22a12/Slc17a3 flat vs +2.15 [10/10 Lake]), brush-border MME vs Glud1/Gls/Anpep (19/19 external), and apical-to-basolateral decoupling in Lactate (Slc5a12/Slc16a1 -2.95 vs +1.64, 8/8 Lake) and Neutral Amino Acids (Slc6a19/Slc7a7 -2.63 vs +1.15, 19/19 external). One human spatial donor; transcript ratios only.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/results/hvm-inositol-balance.md"
+      ],
+      "date": "2026-12-18",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-028"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-035"
         },
         {
           "rel": "supports",
