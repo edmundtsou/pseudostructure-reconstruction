@@ -3921,6 +3921,429 @@
         }
       ],
       "reopen_if": "A preregistered independent IRI cohort with adequate CYP7B1 and stress RNA/protein detection inside S2, directly measured 27-HC/lipid peroxidation or a position-resolved perturbation of CYP7B1, allowing mechanistic discrimination."
+    },
+    {
+      "id": "L-018",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "hvm",
+        "comparative_physiology",
+        "prior_art",
+        "continuous_position"
+      ],
+      "title": "Comparative renal segment and spatial atlases establish prior art for species divergence; continuous within-label deployment remains the specific opportunity",
+      "summary": "Cheval 2012 PLOS ONE (10.1371/journal.pone.0046876) compares pooled microdissected human/mouse nephron segment SAGE, without an S2 series; Lake 2019 Nat Commun (10.1038/s41467-019-10861-2) reconstructs human PT molecular trajectories and reports earlier-than-expected OAT expression; Raghubar 2022 Front Med (10.3389/fmed.2022.873923) compares human/mouse cortical Visium expression, with spot mixtures and species-dependent filtering; Klötzer 2025 Nat Gen (10.1038/s41588-025-02285-0) supplies multi-donor human/mouse/rat segment references. Comparative 2026 human live-donor liver spatial RNA (10.1038/s41586-026-10377-y) and single-cell protein zonation (10.1038/s42255-026-01459-2) provide broader precedent for mammalian zonation divergence and outgroup/source checks. Fig. 5 contribution is quantitative placement along an anatomy-oriented molecular axis and incremental prediction within conventional labels; prior segment contrasts and trajectories exist. Respect F-033 and F-023. One human donor, both healthy cortex.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-023"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-033"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-005"
+        }
+      ]
+    },
+    {
+      "id": "L-019",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "hvm",
+        "inositol",
+        "miox",
+        "dcxr",
+        "smit2",
+        "substrate_exposure"
+      ],
+      "title": "Myo-inositol primary literature supports uptake and metabolic regulation, with unresolved three-species position and flux",
+      "summary": "Lahjouji 2007 (PMID 17306760) identifies rabbit proximal convoluted brush-border SMIT2; Prabhu 2005 JBC (10.1074/jbc.M502621200) shows osmolyte-dependent MIOX regulation in a renal cell model. Mouse primary PTEC high-glucose perturbation (PMID 33081406) links glucose uptake to MIOX induction, ROS and Spp1; canagliflozin attenuates MIOX. Mammalian DCXR biochemical characterization (PMID 11882650) and mouse UUO overexpression (18079483) support L-xylulose reduction and dicarbonyl roles. Several steps intervene between MIOX and DCXR; ALDH3B1 is outside the route. This qualifies L-008: rat segment proteomics (F-069 working KB, Limbutara 2020 10.1681/ASN.2020010071) and rabbit localization supply positional evidence, without a matched human/mouse segment protein or activity comparison. Rat late-like profiles block a simple rodent-human or sole GULO-loss explanation. F-034 joint score is post hoc; F-071 single-gene independent-split failures motivate jointly withheld score re-test. F-035 conserved lateward MIOX/DCXR ratio remains a relative RNA result. Glucose/substrate exposure and regulatory changes are hypotheses.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-029"
+        },
+        {
+          "rel": "reviews",
+          "target": "L-008"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-034"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-035"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-003"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-004"
+        }
+      ]
+    },
+    {
+      "id": "L-020",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "hvm",
+        "glucose",
+        "sglt1",
+        "sglt2",
+        "crossover",
+        "transport"
+      ],
+      "title": "Published human and mouse SGLT1 protein distribution independently supports the COAST glucose-expression crossover",
+      "summary": "Vrhovac 2015 Pflugers (10.1007/s00424-014-1619-7) localizes human SGLT2 to S1/S2 and SGLT1 to S3. Madunic 2017 (10.1007/s00424-017-2056-1) uses knockout-validated mouse staining and finds SGLT1 strongest in S2 with lesser S3 and little S1 signal, plus sex effects. Vallon 2011 JASN (10.1681/ASN.2010030246) and Rieg 2014 AJP Renal (10.1152/ajprenal.00561.2013) establish early mouse SGLT2 uptake and the functional reserve of downstream SGLT1; Rieg estimates ~97% vs 3% normal mouse uptake, with ~40-50% recovered via SGLT1 under strong SGLT2 inhibition. This is direct precedent for species-dependent segment localization, and supports the new quantitative RNA crossover in F-070 working KB (joint-target-withheld 0.392 to 0.681, delta 0.290; mouse S3 truncation explains 0.029; overlap narrows and persists). The molecular crossover does not measure filtered-glucose fraction or distance; Q-006 positive gap and B0AT3 functional framing need qualification.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "Q-006"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-023"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "L-021",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "hvm",
+        "glycine",
+        "amino_acids",
+        "SLC36A2",
+        "SLC6A18",
+        "transport"
+      ],
+      "title": "Functional human–mouse difference in glycine transport establishes PAT2/B0AT3 as an independently grounded positional hypothesis",
+      "summary": "Fairweather 2015 JBC (10.1074/jbc.M115.648519) finds tested human B0AT3/SLC6A18 inactive in oocytes even with ACE2 or collectrin, whereas mouse B0AT3 is active with ancillary protein. Singer 2009 JBC (PMID 19478081) finds small-neutral-amino-acid wasting in Slc6a18-null mice. Broer 2008 JCI (10.1172/JCI36625) identifies human iminoglycinuria-associated SLC36A2 variants and PAT2 early-PT protein; SIT1 extends later. Mouse PAT2 protein is present in S1-S3 (Vanslambrouck 2010, 10.1042/BJ20091667). Rabbit segment perfusion (10.1152/ajprenal.00021.2002) supports serial kinetic specialization. F-071 working KB human SLC36A2 early RNA gradient and low mouse RNA are consistent with pre-existing evidence of different molecular transport systems, and do not establish a human-invented gene/protein. SLC6A19→SLC6A18 RNA crossover cannot be called a known functional human handoff. Test specific non-paralogous carrier deployment, not a global paralog-order law.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "Q-006"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-033"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "L-022",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "hvm",
+        "phosphate",
+        "SLC34A1",
+        "SLC34A3",
+        "transport",
+        "physiology"
+      ],
+      "title": "2026 direct human–mouse renal phosphate uptake shows substantial adult human NaPi-IIc contribution almost absent in mice",
+      "summary": "Fernandes and Lang et al. Acta Physiol 2026 (10.1111/apha.70271) measure radioisotope phosphate transport with transporter inhibitors in native cortical brush-border vesicles, with IF/immunoblots and RNA references. Approximate contributions adult human NaPi-IIa/SLC34A1 40%, NaPi-IIc/SLC34A3 40%, other sodium-dependent 20%; mouse IIa ~80%, IIc near negligible; human neonates ~60% IIa and 20% IIc. Eleven included adult human kidneys (hypertension common to all) and 13 neonatal; human AQP1-positive PT brush-border A1/A3 protein. The carriers have distinct sodium coupling. Whole-cortex vesicle results cannot resolve S1/S2/S3 uptake. F-070 working KB SLC34A3 lateward expression shift invites a frozen SLC34A3/SLC34A1 axial ratio test, independent donor/animal reference checks, and SLC20A2 detection; major expression level differences may be separable from positional change.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-006"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "L-023",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "hvm",
+        "FAO",
+        "gluconeogenesis",
+        "sex",
+        "diet",
+        "metabolism"
+      ],
+      "title": "PT metabolic capacity has segment, sex, diet and starvation dependence; human RNA amplitude needs matched physiological context",
+      "summary": "Limbutara 2020 JASN (10.1681/ASN.2020010071) provides rat 14-segment proteomics including FAO and gluconeogenesis enzymes. Rat diet manipulations (10.1007/BF00223518), mouse high-fat-diet cortical isotope tracing (10.2337/db23-0734) and fasting PT Ppara perturbation (10.1096/fj.202502975R, abstract) show metabolic plasticity. Chen 2025 Nat Gen lifespan mouse kidney atlas (10.1038/s41588-025-02161-x; 76 samples, 68 mice) shows strong S3 sex dependency including lipid/xenobiotic programmes. Female mice show greater cortical palmitate oxidation in two strains (10.1152/ajprenal.00232.2024). F-069 working KB AA transport amplitude largely retained while FAO and HK flatten; external FAO RNA evidence mixed. F-068 constraint association is with amplitude, not convincing species-profile divergence. Test gene-level axial specialization against matched housekeeping/background expression and independent references; RNA amplitude cannot establish metabolic flux or ATP demand. Age/sex/feed and control-source metadata matter.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-064"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "L-024",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "hvm",
+        "epigenome",
+        "DMR",
+        "HNF4A",
+        "PPARA",
+        "regulatory_evolution"
+      ],
+      "title": "2026 comparative kidney epigenome identifies epithelial regulatory divergence as an independent test of axial expression conservation",
+      "summary": "Nature Aging 2026 (10.1038/s43587-026-01221-z) compares renal single-cell DNA methylomes and matched multiomes. 57,259 mapped human cell-type DMRs have one-to-one orthologous loci, 34% retain their cell-type methylation state; epithelial regions diverge more, especially distal elements. PT conserved and divergent DMRs enrich HNF4A/PPARA motifs; AP1/MYC enrich divergent PT regions. Conserved PT-linked DMRs include organic-anion/urate/amino-acid processes; divergent ones include genome maintenance/stress. These are cell-type-level observations, not evidence of within-S2 regulation. Test association of independently defined COAST profile classes with regulatory conservation controlling detectable expression, amplitude, LOEUF, gene length, orthologous peak coverage and correlated gene sets. Motifs or DMR linkage do not establish causality. F-068 working KB provides the important amplitude-confounding result.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-033"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "L-025",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "hvm",
+        "external_validation",
+        "spatial",
+        "healthy_reference",
+        "procurement"
+      ],
+      "title": "2026 human high-resolution spatial atlas and reference-source study offer independent validation and constrain interpretation",
+      "summary": "Dumoulin et al. Nature 2026 (10.1038/s41586-026-10363-4) integrate CosMx 1k/Xenium 5k spatial and snRNA data in healthy and DKD human kidney, with annotated spatial AnnData and diagnosis file (10.5281/zenodo.19868428, v3, 8.7 GB). Test observed panel availability and eligible independent healthy cortical donors before analysis; use only observed outcome genes, independent axis/labels and donor-level estimates. JCI Insight 2026 (10.1172/jci.insight.204385) compares 74 human samples spanning 6 source/disease categories, including healthy volunteer biopsies (12), living donors (9), tumor nephrectomy (9), and shows reference-source differences in adaptive tubules, immune cells and stress expression under harmonized processing. Source differences are relevant to baseline focal human stress (F-056/F-058) and one-donor amplitudes. Lake 2023 and SISKA complement donor-level segment checks. External validation goes in Extended Data under D-010.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-056"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-058"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-010"
+        }
+      ]
+    },
+    {
+      "id": "Q-012",
+      "kind": "open_question",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "glycine",
+        "phosphate",
+        "transport",
+        "figure5"
+      ],
+      "title": "Do established differences in human/mouse glycine and phosphate transport machinery have continuous spatial RNA counterparts?",
+      "summary": "Priority prospective tests from L-021/L-022. Freeze SLC36A2/PAT2 versus SLC6A18/B0AT3 with SLC6A19/SLC6A20/CLTRN context and SLC34A3/NaPi-IIc versus SLC34A1/NaPi-IIa with SLC20A2 context. Jointly exclude targets from common-support COAST coordinates; estimate detection, axial and subsegment contrasts, ratios when counts support them, and held-out prediction. Replicate directional evidence by healthy donor/animal, assess rat protein and note sex/age. If only expression-level differences hold, report molecular contribution contextually. If positional differences hold, these known physiologically divergent systems can complement the SGLT2/SGLT1 expression transition. Transport flux requires independent activity/protein validation. Keep one human donor caveat, existing Figure 5 scope and D-010.",
+      "trust": "agent_claim",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-022"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-020"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "Q-013",
+      "kind": "open_question",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "inositol",
+        "continuous_position",
+        "within_segment",
+        "withholding"
+      ],
+      "title": "Can the frozen three-gene inositol score replicate its within-S2 gradient under independent joint target withholding?",
+      "summary": "F-034 has opposing score slopes and held-out gains in the 73-gene-withheld fit; F-071 working KB reports zero of 5,309 individual genes pass five independent human S2 splits, with target read support sparse. Predefine the SLC5A11/MIOX/DCXR score, jointly exclude all three from each independent reconstruction, use matching S2 support and identical spatial folds, assess raw-count and PT-cell-restricted effects and the conserved MIOX/DCXR balance from F-035. If stable and supported in observed genes in new independent spatial human controls, prioritize the current Fig. 5 row. Otherwise qualify the within-S2 claim and evaluate better-supported S1 or full-PT transporter examples. Glucose uptake regulation (L-019) provides a specific mechanistic hypothesis, rat outgroup precludes simple human-vs-rodent wording.",
+      "trust": "agent_claim",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-034"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-035"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-019"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-025"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-003"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "Q-014",
+      "kind": "open_question",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "regulation",
+        "external_replication",
+        "amplitude"
+      ],
+      "title": "Does renal regulatory-element conservation predict PT axial profile conservation after measuring amplitude and expression?",
+      "summary": "Use Nature Aging 2026 human/mouse kidney DMR annotations (L-024) for independently frozen COAST classes, matched one-to-one regulatory coverage and background controls including expression/detection, axial amplitude, LOEUF and gene length; account for correlation and separately examine distal/promoter annotations. Validate individual candidates using segment reference chromatin/proteomics and observed data from external healthy human spatial donors (L-025). The amplitude relationship in F-068 working KB and both FAO/housekeeping flattening in F-069 are confounders. Differential enrichment would motivate a regulatory hypothesis; null or confounded results limit the story to observed physiological expression architecture. Avoid causal motif inference.",
+      "trust": "agent_claim",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/research/hvm-literature-synthesis.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-024"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-025"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-023"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
