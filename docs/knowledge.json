@@ -3712,6 +3712,1538 @@
       ]
     },
     {
+      "id": "F-065",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "s2",
+        "s3",
+        "contamination",
+        "fibrinogen",
+        "kim1",
+        "depth"
+      ],
+      "title": "AKI opposing S2 gradients are not carried by dedifferentiated S3: present in early S2 interior and at S2-like depth",
+      "summary": "Tests the F-030 warning that late AKI S2 labels include dedifferentiated S3. S2-labelled tubules, residualized on log library and depth spline, Spearman with control-quantile position. Early half of the S2 interior only (0.36-0.50, far from the ~0.68 S3 spill): fibrinogen -0.28/-0.23 and KIM-1/dediff score (Havcr1, Krt20, Krt8, Sox9, Hmox1) +0.28/+0.30 in IR2A2/IR2A4, controls -0.05 to +0.01. Same on the injury-blind axis (-0.32/-0.20, +0.29/+0.22; controls <=0.12). Late half 0.50-0.64 weaker for fibrinogen (-0.14/-0.07) but KIM-1 holds (+0.30/+0.22). Depth: high-injury interior S2 tubules median 417/605 um versus low 306/446, control S2 451, control and AKI S3 990-1172 um. The gradient is within S2, not S3 spill-over.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse"
+      },
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-030"
+        }
+      ]
+    },
+    {
+      "id": "X-023",
+      "kind": "dead_end",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "erosion",
+        "front",
+        "identity",
+        "label"
+      ],
+      "title": "Position of the AKI healthy-expression erosion front coincides with the S2/S3 label boundary",
+      "summary": "Reopen test of X-015 (position of eroding stretch). 3,883 genes expressed >=6 log2 CPM in some bin of both controls; 20 position bins; deficit AKI minus control mean where control expresses. Fraction of locally expressed healthy genes lost >=2x is flat at 0.02 through 0.60, rises at 0.65-0.70 to 0.04-0.06 through S3; median deficit turns negative at 0.70-0.75. Control S2/S3 label boundary is 0.66-0.69. Control-vs-control null 0.00. The front sits on the label boundary, so labels express it as well as COAST; small effect after compositional normalization.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse"
+      },
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "X-015"
+        }
+      ],
+      "reopen_if": "Absolute (spike-in or cell-count normalised) expression, or a cohort with milder/graded injury where the front could sit inside a segment"
+    },
+    {
+      "id": "F-066",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "variance",
+        "position",
+        "label",
+        "depth",
+        "coast-specific"
+      ],
+      "title": "In AKI, continuous PT position explains injury programmes better than segment label or tissue depth (unique R2), also on the injury-blind axis",
+      "summary": "Per kidney, partial R2 unique to each block given the others plus log library and area splines: label C(segment_class), position bs(df=6), cortical depth bs(df=5); null = position shuffled within label (20 draws). AKI IR2A2/IR2A4 reference axis, unique position vs label vs depth: fibrinogen 0.068/0.067 vs 0.005/0.002 vs 0.029/0.046; KIM-1/dediff (Havcr1, Krt20, Krt8) 0.043/0.065 vs 0.028/0.008 vs 0.009/0.006; cycling 0.066/0.055 vs 0.014/0.001 vs 0.019/0.012; Hmox1 0.029/0.029 vs 0.015/0.003 vs 0.011/0.008; complement 0.041/0.012 vs 0.005/0.001 vs 0.013/0.005; shuffle null max <=0.007. Injury-blind axis (3,635 genes withdrawn): position 0.009-0.056, label 0.001-0.024, null <=0.004. Controls: every block <=0.019. Most explained variance is shared among the three collinear blocks (KIM-1 full R2 0.73); claim only the ordering of unique parts. AKI labels are noisier (F-030), which is part of why position wins; state it.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse"
+      },
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-065"
+        },
+        {
+          "rel": "supports",
+          "target": "G-001"
+        }
+      ]
+    },
+    {
+      "id": "F-067",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "paralog-kinetics-audit"
+      ],
+      "title": "Audit of F-039: '89.9% PM SLC paralog order conservation' fails independent HGNC/Compara/QuickGO audit",
+      "summary": "Re-audited F-039 using Ensembl Compara v98 true paralogs (322 both-within), HGNC group 752 (414 within pairs), QuickGO PM polarity (82 SLC pairs), gene-blind Fig. 3 gene_half axes, full slope/amp/flattening-matched nulls, and clique-preserving gene permutations. F-039 fails due to: (1) omitting all 5 0.00-order families (Slc12,17,23,27,38; 4/5 QuickGO PM-annotated), (2) massive amplitude confounding (Spearman(mean_amp_m, order_025)=+0.659, p=0.003; PM9 mean amp_m=3.90 vs ORG4 0.76 vs OMITTED5 1.45), (3) Slc22 clique dominance (55/97 pairs), and (4) single-gene flattening alone predicting 96.6% sign preservation on PM9. On ALL official/independent sets, within-family paralogs match matched non-paralogs: F039_ALL18 p=0.755, HGNC_SLC_ALL p=0.945, COMPARA_BOTH_WITHIN p=0.946, QuickGO PM_pol SLC p=0.297 (continuous r_med p=0.016 collapses without Slc22 to p=0.181), amp_m>=1.0 SLC p=0.323. Compara % identity and tandem <1 Mb linkage are null after amplitude controls (p=0.90/0.16). Do not claim F-039 (or F-042's PM-SLC framing) as a paralog-family law.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round8_compara_constraint/summary.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "contradicts",
+          "target": "F-039"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-039"
+        }
+      ]
+    },
+    {
+      "id": "F-068",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "gnomad-loeuf-constraint"
+      ],
+      "title": "gnomAD v4.1 LOEUF reveals a gene-blind constraint law of PT zonation amplitude (3.8x more strong gradients in LoF-tolerant genes), not r_mh or catR",
+      "summary": "Mapped canonical human LOEUF (3,794/3,912 screened orthologs, 97.0%; syn_z negative control null p=0.085-0.65). LoF-tolerant genes are far more strongly zonated along the PT: log2(amp_m) vs log2(LOEUF) rho=+0.144 (p=4.6e-19), M3 (+expr/det/cds_length/paralog/HK) +0.223 (p=9.5e-19), gene-blind GH_amp_m p=1.2e-21 (M3 p=3.0e-5), log2(amp_h) M3 p=1.5e-5. Strong zonation (amp_m>=1.0) jumps 3.8x from LOEUF<0.4 (4.6%) to LOEUF>1.0 (17.3%), symmetric in S1 and S3 (p=0.28), surviving singletons (p=2.5e-12), non-HK (p=2.4e-13), HK (p=7.9e-4), and pLI (p=2.4e-16). Secondary external checks confirm it at the protein level (KTEA rat protein amp beta=+0.207, p=0.0020), Chen (p=3.1e-13), Census (p=1.6e-24), and Lake human (p=1.4e-6). Cross-species shape r_mh (p=0.70-0.90), gene-blind flattening (p=0.18), and amplitude-matched catR reversals (0.986 vs 0.949, p=0.97; logit p=0.64) are all null. Modest secondary lead: missense constraint (mis_oe) weakly correlates with GH r_mh (p=0.041) and |dCoM beyond flat| (p=1.1e-4).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round8_compara_constraint/summary.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-069",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "flattening-proof-architecture"
+      ],
+      "title": "Unbiased flattening-proof screen: SLC/AA transport is steep & 100% shape-locked while 25/25 FAO and HK genes flatten sharply; KTEA rat protein resolves Q-003 (mouse is the outlier)",
+      "summary": "Across 3,912 screened orthologs using strictly flattening-proof metrics (flattening_log2=log2(amp_h/amp_m), r_mh for both>=0.75, move_beyond_flat), main COAST & 32-axis gene-blind reruns (rho=0.90-0.96) + low-mito + 4/4 cross-species pairs + Chen/Census-Lake uncover two FDR-significant architectures: (1) Steep & shape-locked transport core: GO:0006865 Amino Acid Transport keeps 92% of mouse amplitude (med -0.126 vs -1.370, OLS beta=+1.55, p=1.5e-7, FDR=3.4e-5; gene-blind FDR=5.6e-5; low-mito p=1.0e-7; Chen-Lake p=2.3e-3, Census-Lake p=2.6e-4); R-HSA-5619115 Disorders of Transmembrane Transporters has 15/15 (100%) r_mh>=0.80, 0/15 reversed vs 30.7% bg (p=2.7e-10, FDR=8.5e-9; gene-blind FDR=6.3e-6; R-HSA-5619102 SLC disorders 14/14). (2) Flattening-prone core: Eisenberg HK genes (n=453, beta=-0.535, p=1.1e-15, FDR=6.6e-13; gene-blind p=1.7e-16; Chen/Census-Lake p<=2.2e-3) and GO:0019395 Fatty Acid Oxidation (25/25 genes flatten >2x, med 4.1x flatter -2.047, beta=-0.640, p=4.1e-5, FDR=2.6e-3; gene-blind p=2.4e-5; low-mito p=4.3e-3; LOO max p=1.4e-4; Chen/Census-Lake trend p=0.12/0.19, Cheval opposite p=0.045). Reconciles F-064: QuickGO apical vs basolateral collapses at amp_m>=1.0 (p=0.46-0.76) and low-mito (p=0.76-0.94); the real split is SLC/AA transport vs FAO/HK. Secondary state checks: circadian (GSE277302) null globally (flag Dbp as circadian catR); fasting (GSE267280, n=1/cond) null on bulk/flattening and gene-blind catR (p=0.54). KTEA rat PT proteomics resolves Q-003: rat PROTEIN matches HUMAN (0 in all 3 S1 reps) for Miox (0/6.02M/1.68M), Slc5a11 (0/83.6K/100.3K), and Aldh3b1 (0/1.5K/1.9K) — mouse is the outlier on early-S1 inositol.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round8_flattening_and_state/summary.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-064"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-003"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-070",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "gene-blind-relays-sglt2"
+      ],
+      "title": "Gene-blind SGLT2->SGLT1 audit (+0.290, not truncation) reveals a broader distal-shifted S1/S2 glucose + amino-acid + phosphate module vs proximal Folh1/OAT2/TauT",
+      "summary": "Strictly flattening-proof (t_50, gap, normalized sharpness) audit of all 6 Fig. 5c switches and 3,912 orthologs on joint-withheld Fig. 3 gene_half axes. SGLT2/SGLT1 (4/4 joint axes: t_cross 0.390->0.671 ref, 0.392->0.681 gene-blind, Δ=+0.290; balanced-label +0.259) survives human S2/S3 boundary checks (human b12=0.336, b23=0.680 match mouse 0.324/0.677; SLC5A1 surges 11-13x S2->S3 and 4x inside pure S3, 0 distal-nbr artifact) and mouse S3 truncation (truncating mouse S3 31%->19.4% shifts t_cross only +0.029 = 10% of human shift; Lake C/C-M/M all stay late). Correction vs Q-006: SGLT2/SGLT1 collapses overlap (gap -0.243->-0.063 gene-blind) rather than opening a wide positive gap; OAT3/OAT2 is not a uniform shift earlier (+0.026 ref, -0.138 s2B) — OAT2 moves earlier (-0.189) turning it into wider overlap (-0.088->-0.349). Unbiased scan finds a broader gene-blind-verified distal-shifted S1/S2 glucose + amino-acid + phosphate module (Slc5a8 +0.333, Slc7a7 +0.324, Slc3a2 +0.215, Slc16a10 +0.300, Slc5a1 +0.293, Slc7a13 +0.267, Slc6a18 +0.223, Slc34a3 +0.194, Slc5a2 +0.174, Slc6a19 +0.156, Acy3 +0.392, Fmo5 +0.306, Cotl1 +0.322) and brand-new joint-withheld >=8x same-family relays (Slc5a2/Slc5a8 +0.299, Slc7a8/Slc7a13 +0.207, Slc7a7/Slc7a13 +0.285), opposed by proximal-shifted Folh1 (-0.206), Slc22a7/OAT2 (-0.189), and Slc6a6/TauT (-0.134). No global human sharpening/broadening once depth and within-species quantile axis are controlled.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round8_relays_and_sharpness/summary.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-006"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-071",
+      "kind": "finding",
+      "area": "cross-species",
+      "topic": [
+        "human-invented-zonation-15k"
+      ],
+      "title": "Full 15,567-ortholog 5-split gene-blind scan uncovers 95 'human-invented PT zonation' genes (0/0/0/0 swaps; 133/141 outside 3,912 screen); human PT-S2 has 0/5,309 gene-blind 5/5 CV+ hits",
+      "summary": "Scored all 15,567 shared orthologs strictly on 5 gene-blind Fig. 3 gene_half axes excluding each scored gene. Finds 141 broad human-invented PT zonation hits (|blind h S3-S1|>=1.0, mouse flat <0.35 or <2 CPM, h>=10 CPM; 133/141 = 94.3% outside the mouse-biased 3,912 screen; swaps [0,1,3,1] at >=1.0, [0,0,0,0] for 95 hits at >=1.25 and 65 at >=1.50). Includes mouse-flat (also flat in Chen & Census) hits Mpc1 (m 1,000 CPM flat +0.23 vs h +1.34/+1.72, 10/10 Lake +1.02), Man1c1 (-2.96/-3.43, cont CV 2.93%, 10/10 Lake -3.79), Akap12 (+1.74/+1.75, CV 2.32%, 10/10 Lake), Pemt (-2.38/-2.33, 10/10 Lake) and PT-specific mouse-absent hits Slc36a2 (11.1x PT-spec, -2.56/-3.34, 10/10 Lake), Cyp3a11->CYP3A5 (-2.65/-3.80, CV 3.53%, 10/10 Lake), Prap1 (CV 4.48%, 9/10 Lake), Agxt (+5.48/+4.68, 10/10 Lake), Slc30a8, Cyp17a1, Rbp4, Kcnh6, Fer1l6. Within-segment gene-blind reality check (500-um tile-CV): in tiny human PT-S2 (50-144 units/half), 0/5,309 genes pass 5/5 same-sign AND CV+>0 (Slc5a11 -1.42%, Miox -0.62%, Dcxr -1.99%, Slc22a12 -0.40%, Slc17a3 -1.94% all negative; only Car2 conserved passes 5/5 sign, and Pdk4 reverses median +0.79%). In larger human PT-S1 (1,026-1,592 units), Prap1 (+2.62% OLS / +5.39% Poisson) + Man1c1 (+0.86% / +1.53%) pass 5/5 CV+>0 and beat inositol (+0.23%/-0.09%) and urate (+0.54%/+0.04%) on gene-blind axes. Vallon SGLT2i LCM (GSE279174/GSE325466) is an underpowered null (0 FDR<0.05 DE genes in S1 or S3).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/parallel_explore/round8_geneblind_15k/summary.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-050"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-034"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-072",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "moran",
+        "niche",
+        "axial",
+        "fig4h",
+        "labels"
+      ],
+      "title": "Fig. 4h niche-vs-axial split is real but mostly visible with segment labels alone; COAST position removes a little more axial clustering",
+      "summary": "Moran's I (k=6 neighbours, log1p CPM) per AKI kidney IR2A2/IR2A4 after removing library only / library+labels / library+position (5th-order poly) / library+labels+position (the Fig. 4h adjustment). Havcr1 0.448/0.389 -> labels 0.143/0.123 -> position 0.102/0.086 -> both 0.100/0.089. Krt20 0.575/0.369 -> 0.122/0.079 -> 0.113/0.054 -> 0.097/0.052. Mki67 0.102/0.096 -> 0.077/0.026 -> 0.053/0.036. Niche genes stay clustered under every adjustment: Spp1 0.337/0.322 -> 0.318/0.341 -> 0.335/0.343; Fgg 0.332/0.262 -> 0.242/0.192 -> 0.250/0.199; Fga similar. The biology of h (focal Spp1/fibrinogen niches vs axially organised KIM-1/Krt20/Mki67) holds, but about 75-80% of the axial genes' clustering is removed by S1/S2/S3 labels; continuous position removes a further 0.02-0.04. Do not present h as needing COAST; showing the label-only point alongside would make the incremental gain explicit.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse"
+      },
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-066"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-008"
+        }
+      ]
+    },
+    {
+      "id": "F-073",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "moran",
+        "niche",
+        "axial",
+        "fig4h",
+        "coast-specific",
+        "genome-wide"
+      ],
+      "title": "COAST-native Fig. 4h candidate: 562 of 797 AKI-induced genes graded within segments beyond labels; fibrinogen and Spp1 are both graded and focal",
+      "summary": "797 genes induced in both AKI kidneys (pooled log2 CPM AKI - control >= 1, detected >= 10% of AKI PT tubules). Per kidney: x = partial R2 of bs(position, df=6) beyond labels, depth spline, library and area splines; null = position shuffled within label (10 draws); y = Moran's I (k=6 tissue neighbours) of residuals after the full model. 562/797 beat every shuffle in both kidneys (null max ~0.002-0.004). Kidney agreement Spearman x 0.77, y 0.46; x vs y 0.51. Axial-only: Cdkn1a x 0.043 y 0.008; Anxa3 0.053/0.030; Mki67 0.036/0.032; Havcr1 0.043/0.089; Krt20 0.053/0.068. Graded and focal: Fgg 0.062/0.201, Fga 0.052/0.191, Spp1 0.033/0.300, Clu 0.024/0.252. Corrects the D-008 h framing: fibrinogen is among the most strongly graded AKI genes and also focal, so h is not a split between axial and niche programmes. High-y genes include non-PT contaminants (Ren1 0.009/0.267, Col1a1/Col3a1, Hba/Hbb) to flag or exclude. Moran's I after labels only is close to after position for most genes (F-072); the COAST-specific axis here is x. Prototype: scratchpad aki2/panel_h_scatter.py.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse"
+      },
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-072"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-066"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-008"
+        },
+        {
+          "rel": "supports",
+          "target": "G-001"
+        }
+      ]
+    },
+    {
+      "id": "F-074",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "benchmark",
+        "morphology",
+        "displaced_s3",
+        "morans_i"
+      ],
+      "title": "Round-9 AKI audit: S2/early-S2 incremental COAST gains hold; F-053 area flips in PT-only cells; Fig. 4h top raw dI hits are distal spillover",
+      "summary": "On t_blind (n=12,509 PT, 3,629 injury genes withdrawn, 500um tile CV), M4 vs M3 (label+depth) dCV_SSE/dCV_R2 is modest on full PT (KIM1_dediff_5 +0.049/+0.052, Fibrinogen +0.052/+0.055, Ctrl mean <=0.003) and stronger in all_S2_label (KIM1_dediff_5 26.6%/23.1% dCV_SSE, +0.222/+0.193 dCV_R2; KIM-1 20.4%/19.0%; Fibrinogen 18.2%/11.1%; Spp1 9.5%/10.7%), full_S2_036_064 (KIM1_dediff_5 +0.117/+0.114), and early_S2_036_050 linear M4lin (Fibrinogen +0.073/+0.033, KIM-1 +0.062/+0.040, Spp1 +0.045/+0.040). Genome-wide all-genes M4 vs M3 in PT_S2 is led by baseline Alpl (0.390), Gpx3 (0.288), Pck1 (0.283), Slc5a12 (0.227), Kap (0.210), and withdrawn Havcr1 (0.190). F-053 morphology caveat: in early S2, tubule_lognorm_std shows Fibrinogen vs log_area +0.094/+0.086 and KIM-1 -0.089/-0.129, but in PT_only_cells_CP10k (and no_lib) the signs FLIP (Fibrinogen +0.018/-0.087, KIM-1 +0.078/+0.158), showing log_lib conditioning confounded tubule log_area. F-030 displaced S3 on t_blind (ctrl_s3_p05=0.750): 27.7% (IR2A2) / 55.8% (IR2A4) vs 5.2%/3.6% controls; matched (t_blind, depth) disp_S3 are larger than late_S2 (1810 vs 1515, 1832 vs 1571 um2, SMD 0.233/0.280) and spatially clustered in IR2A2 (Moran I 0.422, 2.02x) vs IR2A4 (0.087, 1.06x). Part D Fig. 4h Moran's I: label+depth removes most Havcr1 (0.375->0.139; COAST -0.025/-0.022) and Krt20 (0.569->0.115; COAST -0.030/-0.017) clustering, while Spp1 (0.262/0.277), Fga (0.191/0.157), Fgg (0.181/0.159), and Fgb (0.144/0.150) stay focal niches; genome-wide top dI_COAST_over_ld hits (Klk1, Clu, Hsd11b2, Slc8a1, Cd24a, Tmem52b, Defb1, S100g, Atp6v1g3) are predominantly distal-tubule/CD spillover.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round9_aki_incremental_audit/summary.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-053"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-030"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-066"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-072"
+        }
+      ]
+    },
+    {
+      "id": "F-075",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "medullary_ray",
+        "cortical_labyrinth",
+        "microenv",
+        "fibrinogen",
+        "kim1",
+        "complement",
+        "bin2cell"
+      ],
+      "title": "COAST t_blind tracks cortical-labyrinth to medullary-ray anatomy in PT-S2 (all 4 kidneys, 8/8 gene-halves) and splits opposing AKI niches beyond t_blind",
+      "summary": "Purely transcriptomic injury-blind COAST t_blind independently tracks 2D medullary-ray proximity (frac_TAL_CD_k6) inside PT-S2 controlling bs5(depth)+log_d_min_glom+log_lib+log_area+500um tiles: Ctrl1A2 +0.263, Ctrl1A4 +0.313, IR2A2 +0.334, IR2A4 +0.310 (8/8 gene-half axes s0/2/3/4 median +0.288 to +0.345; persisting after s3_score control: AKI +0.282/+0.232 vs Ctrl +0.135/+0.098). Conditioning on poly5(t_blind)+bs5(depth)+glom+s3_ptc+Umod+tiles in bin2cell PT_cell_only counts (>40um from both DCT/CNT and TAL/CD), the pre-specified opposing programmes retain modest opposite micro-niche tilts (bulk PT-S2 4-way swap [0,0,0,0] at 0.08/0.06/p05): KIM1_Dediff (+0.068/+0.123; full PT_cell_only +0.081/+0.109; early S2 [0.36,0.45] Havcr1 +0.228/+0.129), Havcr1 (+0.046/+0.114; exact 1:1 matched (t_blind,depth) SMD +0.180/+0.232), Anxa3 (+0.075/+0.043), Anxa2 (+0.052/+0.068; matched SMD +0.107/+0.270), Rrm2 (+0.071/+0.054), and Acy3 (+0.049/+0.058) tilt toward medullary rays (cTAL/mTAL/CD), whereas Fibrinogen (-0.037/-0.104; Fgb -0.058/-0.074, matched SMD -0.162/-0.217; Fgg -0.028/-0.099, matched SMD -0.046/-0.204), Id1 (-0.059/-0.104), Id2 (-0.087/-0.081), and Id3 (-0.028/-0.078) tilt toward the cortical labyrinth (DCT/CNT side). Segment means exclude distal bleed for Fga/Fgb/Fgg/C3/Lrg1 (2.1-9x higher in PT-S2), Id1-3, Havcr1, Anxa3, Rrm2, and Acy3 (ambient Slc12a3/Klk1 bleed remains visible in bin2cell, but Slc12a3 does not track Fibrinogen +0.078/+0.022). Within the same PT_cell_only PT-S2 tubules at matched t_blind/depth/tiles, Fibrinogen strongly co-expresses with Spp1 (+0.436/+0.425 vs Ctrl -0.024/+0.063), Lrg1 (+0.274/+0.231), and C3 (+0.182/+0.173) and anti-correlates with Acy3 (-0.122/-0.182), Rrm2 (-0.137/-0.110), Krt8 (-0.109/-0.121), and Anxa3 (-0.124/-0.091). Caveat: genome-wide 9,716-gene ray_vs_lab scan fails 4-way swaps at |r|>=0.06 (ray 1 vs [11,2,8,1]; lab 6 vs [16,3,11,4]), so this is a targeted opposing-programme residual tilt plus strong cross-gene anatomical validation, not a genome-wide AKI-exclusive ray gene list. Also nbr_dist_Spp1 -> PT_cell_only Spp1 (+0.148/+0.137 vs Ctrl +0.045/+0.053) confirms cross-segment Spp1 focal fields.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round9_aki_microenv/audit_labyrinth_vs_ray.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round9_aki_microenv/run_round9_audits.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-065"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-073"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-074"
+        }
+      ]
+    },
+    {
+      "id": "F-076",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "waves",
+        "fronts",
+        "sign_flips",
+        "nb2_dispersion"
+      ],
+      "title": "Round-9 AKI sweeps: 0 novel single-gene hits outside F-021, 0 strict tile-CV flips, GMM bimodal t50 hint (dip null), and NB2 dispersion splits Fibrinogen vs KIM-1",
+      "summary": "Across four unbiased Round-9 sweeps on t_blind/gene-half axes: (1) Waves (round9_aki_waves): 21 induced pathways (18 GO_BP, 3 Reactome), 7 pass gene-half cv+0.2 vs ctrl<0.05 with [0,0,0,0] 4-way swaps (6 on t_blind), 0 pass strict S2_interior_drop05_cv02; single-gene screens (~11k genes across PT-S1/early_S2/full_S2/PT-S3) find 1/2/17/12 true hits on gh_cv_swap_02_005 with n_novel=0 outside F-021. (2) Fronts (part_a_v2): 37 strict / 83 broad non-contaminant fronts (71 rising on t_blind; b12/b23=0.364/0.741; t50 quantiles [0.587,0.680,0.722,0.750,0.779], 59.2% within 0.04 of b23, 16.9% in S2 interior; 10 MW pathways q<0.05, 0 ORA q<0.05); GMM favors 2 modes (0.538 vs 0.732, dBIC=41.9, Silverman p=0.020) but Hartigan dip vs uniform is null (p=0.998). (3) Intra-S2 sign flips (part_b): 0 strict tile-CV hits at r>=0.10/p<0.05 (1 at 0.08, 3 at 0.05, swaps [0,0,0,0]); top suggestive leads Cyp4a14 (Ctrl +0.153/+0.097 vs AKI -0.195/-0.159), Ech1, Idh2, Msn, Cyp24a1; Slc6a13/Slc6a19 attenuates (+0.381/+0.425 -> +0.203/+0.162) rather than flipping. (4) NB2-standardized dispersion (fixed part_c_variance.py using res.mu): decouples variance from mean (rho 0.564 -> 0.139) and eliminates spurious S2/S3 label-boundary spikes (pearson_ms_win_label pk 1.294/1.735); mid-S2 [0.45,0.65] minus outer dispersion is elevated for Fibrinogen (+0.266/+0.169; Fgb +0.466/+0.333, Fgg +0.266/+0.132, Fga +0.245/+0.121) and cell-cycle genes (Mki67 +0.167/+0.170, Uhrf1 +0.140/+0.169, Rrm2 +0.156/+0.270), whereas KIM-1 (-0.386/-0.154) and Dediff_Krt_Anxa (-0.120/-0.183) are less dispersed in mid-S2.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round9_aki_waves/part_a_summary.json",
+        "results/paper_figures/fig5_aki/parallel_explore/round9_aki_fronts_variance/part_a_v2_summary.json",
+        "results/paper_figures/fig5_aki/parallel_explore/round9_aki_fronts_variance/part_c_summary.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-065"
+        },
+        {
+          "rel": "builds_on",
+          "target": "X-023"
+        }
+      ]
+    },
+    {
+      "id": "F-077",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "displaced_s3",
+        "injury_blind",
+        "unit_selection",
+        "audit"
+      ],
+      "title": "Audit of F-074/F-075: displaced-S3 rate on t_blind is inflated by unit selection; medullary-ray tracking reproduces",
+      "summary": "F-074's displaced S3 rates on t_blind (27.7% IR2A2 / 55.8% IR2A4) are measured only on the 12,509 PT tubules shared with the injury_blind_current refit. That refit's pass-2 unit set keeps 98-99% of reference S1/S2 but only 68/75% (controls) and 62/51% (AKI) of reference PT-S3; the dropped S3 are higher-library and less displaced on the reference axis (8.5%/10.2% vs 15.1%/25.2% kept). The refit also labels 125-313 reference mTAL per kidney and 415-665 units absent from the reference as its own PT-S3. On the older injury blind axis (fig6/placement/injury_blind, 3,635 genes withdrawn, keeps 76-94% of S3; Spearman 0.968 with injury_blind_current on PT), displaced S3 is 17.9%/19.6% vs 5.1%/5.0% controls; on the reference axis over all S3, 11.6-12.6%/17.8-18.3% vs ~5%. Direction holds, magnitude in IR2A4 is ~3x overstated; quote ~18-20% on the blind axis. F-075's PT-S2 partial correlation of t_blind with frac_TAL_CD_k6 (bs5 depth, glom, lib, area, 500um tiles) reproduces exactly (0.263/0.313/0.334/0.310) and holds on the fig6 blind axis (0.260/0.324/0.366/0.309) and the reference axis (0.32-0.37). F-074's F-053 'sign flip' holds for KIM-1 (+0.078/+0.158) but not for Fibrinogen, whose PT-only-cell values disagree between kidneys (+0.018/-0.087). Neither inflated number appears in docs/paper or analysis/paper.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round9_aki_incremental_audit/summary.json",
+        "results/paper_figures/fig5_aki/last_row/validation/injury_blind_current.json",
+        "results/paper_figures/fig6/placement/injury_blind.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-074"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-075"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-074"
+        }
+      ]
+    },
+    {
+      "id": "F-078",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "injury_state_axis",
+        "coast_position",
+        "unifying_story"
+      ],
+      "title": "One reproducible AKI injury-state axis inside PT-S2 unifies the opposing programmes, tubule size and ray anatomy; it is not a severity gradient and the axis itself is not AKI-specific",
+      "summary": "Searched for a single latent structure connecting the separate AKI findings. Inside PT-S2, nine programme scores (7 locked Fig. 4e programmes + FAO + E2F) residualised on log_lib, bs5(boundary depth), log_d_min_glom and 500um tiles give a PC1 whose loadings put Fibrinogen (-0.47/-0.49), Spp1 (-0.45/-0.45) and acute-phase (-0.21/-0.28) against E2F (+0.43/+0.43), Proliferation (+0.38/+0.40), Dediff (+0.34/+0.29) and KIM-1 (+0.30/+0.13). AKI kidneys agree r=+0.985 (position removed) to +0.994 (position kept); the two controls ANTI-correlate (r=-0.93), i.e. controls have no reproducible such axis, and PC1 share is 0.26-0.28 (AKI) vs 0.19 (control). Scoring each kidney with the OTHER AKI kidney's loadings, the axis rises monotonically along COAST in AKI (raw decile means -1.10->+1.10 IR2A2, -1.32->+1.30 IR2A4, non-monotone in the last IR2A2 decile) and is flat in controls (|mean|<=0.09). At matched position the axis links the separately reported results: log_area -0.10/-0.13 (AKI) vs -0.02/-0.08 (controls), consistent with F-053 (Fib pole larger, KIM-1 pole smaller); frac_TAL_CD_k6 +0.11/+0.11 vs -0.05/+0.04, consistent with F-075. Unsupervised genome-wide PC1 (8,131 genes detected >=10% of PT tubules, same covariates) reproduces the same poles in AKI only (rho with Fibrinogen -0.44/-0.46, Spp1 -0.34/-0.41, KIM1 +0.42/+0.49, Dediff +0.44/+0.46, E2F +0.33/+0.29; controls -0.04 to +0.13) with AKI-AKI loading agreement r=+0.69 vs control-control r=-0.50; its fibrinogen pole is made of retained differentiated-PT identity genes (Gpx3, Pck1, Selenop, Aldob, Slc34a1, Slc13a1, Miox, Fbp1, G6pc, Gatm, Slc6a19, Slc22a8) alongside Fgg/Fga/Fgb/Spp1, and its opposite pole of Plau, Havcr1, Rrm2, Anxa2/3, Krt8/20, Hmox1, Lgals3, Cdkn1a, Uhrf1. Family within-S2 slopes change in the predicted way: Dediff_KIM1 +0.04 control -> +0.29 AKI, Cycle +0.01 -> +0.17, Fibrinogen_Spp1 +0.01 -> -0.34, FAO +0.07 -> -0.02, PT identity transport -0.33 -> -0.22. Held-out 5-fold tile CV, PT-S2+S3: a position spline beats a PT-S3 label step by 11-23% SSE in AKI (0-3% and mixed sign in controls); adding the step on top of the spline gains only 0.3-1.4% for KIM-1/Fibrinogen but 8-9% for Dediff, so the S2 gradient and the S2/S3 step are largely one continuum. THREE HONEST NEGATIVES: (1) it is NOT a severity gradient - a leave-the-contrast-out burden score (Spp1, Proliferation, Arrest, E2F) correlates with the (KIM1+Dediff)-(Fib+acute-phase) contrast at only +0.008/+0.013 in AKI; (2) the existence of a positional PC1 inside S2 is NOT AKI-specific - control genome-wide PC1 also tracks position (rho +0.48/-0.61) and 1 of 2 controls reaches the weaker AKI |rho| in the mixed-pair swap, so the claim must be about what the axis carries, not that an axis exists; (3) it does not explain F-030 identity loss (s3_identity rho -0.085 to +0.028). Genome-wide within-S2 slope agreement is low even control-to-control (0.28 vs AKI-AKI 0.41, cross-condition 0.18-0.25), so 'same axis, new cargo' cannot be quantified that way. Two mice per condition, descriptive (D-004). Prototype: scratchpad severity/{axis_test,link_test,genomewide_axis,rewrite_test}.py.",
+      "trust": "measured",
+      "under": {
+        "cohort": "2v2_mouse_1_human_donor",
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "analysis/paper/fig5_aki_last_row.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-005"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-061"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-053"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-075"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-073"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-030"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-008"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-079",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "state_bifurcation",
+        "whole_tubule",
+        "basement_membrane",
+        "icc",
+        "xbp1",
+        "foxm1",
+        "gdf15",
+        "ccn1",
+        "ccn2",
+        "morphology"
+      ],
+      "title": "Round 10-11 AKI synthesis: F-078 PC1 is a whole-tubule-synchronized quiescent-secretory (Xbp1/Ccn2/Fibrinogen) vs cycling-dediff (Foxm1/E2f1/Gdf15/Ccn1) switch persisting at 100 um",
+      "summary": "Deep audit of F-078 on fig6/placement/injury_blind (t_blind6, 13,504/14,044 PT) and bin2cell PT_cell_only counts: (1) 9-programme PC1 reproduces identically in PT_cell_only (AKI-AKI r=+0.996/+0.997 vs Ctrl-Ctrl r=-0.931) with position kept or removed. (2) Bifurcation vs differential loss at matched t_blind6 tertiles vs Control PT-S2 (PT_cell_only): BOTH poles are injured (KIM1 +3.66/+4.00 in Fib-pole Q1 vs +4.32/+4.51 in Dediff-pole Q4; Spp1 +6.23/+6.30 vs +5.04/+5.10), but Fib-pole Q1 is quiescent (Proliferation +0.060/+0.007 above Ctrl; E2F +0.134/+0.084) while inducing Fibrinogen (+2.15/+2.64) and retaining more Gluconeogenesis (-0.96/-0.71 vs -1.15/-0.97) and PT transport (-0.45/-0.37 vs -0.57/-0.49), whereas Dediff-pole Q4 enters the cell cycle (Proliferation +0.767/+0.587; E2F +0.592/+0.508) and strips Gluconeogenesis (KIM1 vs Gluco r=-0.280/-0.259, Dediff vs Gluco -0.158/-0.207). In PT_cell_only at matched t_blind6+depth+glom+ray+tiles, Fibrinogen anti-correlates 2-3x more strongly with E2F (-0.198/-0.202) and Dediff (-0.173/-0.150) than with KIM1 (-0.087/-0.052). (3) Morphology reconciliation (resolves F-053/F-074/F-078): raw log_area on PC1 is null without log_lib (PT_cell_only +0.024/-0.014; tubule -0.019/-0.035); the lib-invariant cellular phenotype of +PC1 (Dediff/Cycle) is higher pt_tx_per_cell (+0.186/+0.142 PT_cell_only no_lib) and lower pt_cell_dens (-0.123/-0.078 PT_cell_only; -0.190/-0.115 tubule). (4) Whole-tubule fate unit & basement-membrane boundary: single-cell PT-S2 ICC jumps in AKI for Fibrinogen (0.353/0.354 vs Ctrl 0.030/0.015) and Spp1 (0.376/0.320 vs 0.032/0.019), with weak within-tubule anti-correlation (-0.02 to -0.06) vs strong between-tubule anti-correlation (-0.28 to -0.34). At matched physical cell-to-cell distance (25-35 um, poly5(t)+lib removed), same-tubule pairs exceed different-tubule pairs across the basement membrane for Fibrinogen (0.290/0.314 vs 0.218/0.203, d=+0.072/+0.111), Spp1 (0.312/0.270 vs 0.239/0.192, d=+0.072/+0.078), Dediff (0.104/0.082 vs 0.038/0.012, d=+0.066/+0.070), and Gluco (0.168/0.131 vs 0.031/0.051, d=+0.137/+0.080), showing Fibrinogen/Spp1 combine whole-tubule commitment with a multi-tubule 2D field whereas Dediff/Gluco are strictly tubule-autonomous. Inside 100 um micro-tiles, adjacent PT-S2 tubules still strongly anti-correlate (Fib vs Dediff -0.206/-0.296, vs E2F -0.212/-0.232, vs Spp1 +0.529/+0.490, vs Gluco +0.217/+0.231). Peritubular 80 um Myofib_2p cells enrich around the Fib pole (r_axis -0.109/-0.089 vs Ctrl +0.046/-0.019). (5) Upstream regulators in strict PT_cell_only (matched t+depth+glom+ray+tiles): Xbp1 (-0.123/-0.117), Ccn2 (-0.078/-0.064), and Cebpd (-0.080/-0.049) mark the Fib/secretory pole vs Gdf15 (+0.102/+0.150), Foxm1 (+0.134/+0.090), Ccn1 (+0.074/+0.138), E2f1 (+0.073/+0.127), and Trp53 (+0.059/+0.060) on the Dediff/Cycle pole (4-way swap null [0,0,0,0] at th=0.06 for Ccn1, Ccn2, E2f1, Gdf15; th=0.08 for Gdf15). (6) Cross-species bridge: strictly disjoint Mouse_FibPole_50 (excluding all Human_Stress_6, FGB/FGG, and PT-identity genes; includes LRG1, NDRG1, FTH1, LGMN, CTSB, XBP1) retains a modest positive correlation with healthy human cortex Stress_6 (+0.069/+0.128 PT-S2; +0.092/+0.092 PT_all) while Mouse_DediffPole_50 is near zero (+0.024/+0.010 PT-S2; +0.002/+0.058 PT_all). Two mice per condition, descriptive (D-004).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round10_aki_synthesis/test1_pc1_state_switch.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round10_aki_synthesis/test2_multiscale_and_cells.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round10_aki_synthesis/round11_ruthless_audit.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-075"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-076"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-077"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-053"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-054"
+        }
+      ]
+    },
+    {
+      "id": "F-080",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "injury_state_axis",
+        "bimodality",
+        "framing"
+      ],
+      "title": "The AKI injury-state axis is a unimodal continuum, not a bifurcation: F-079's two-state/fate wording is not supported",
+      "summary": "Direct bimodality test of the F-078/F-079 nine-programme PC1 inside PT-S2 (same covariates; position kept and removed). Gaussian mixture BIC FAVOURS ONE COMPONENT in both AKI kidneys (BIC1-BIC2 = -28.4/-34.7 posfree, -20.1/-26.0 raw) and the 2-component fit separates its means by only 1.00-1.17 SD, far short of two resolved states. Controls look bimodal instead (BIC1-BIC2 = +302.5/+233.2, separation 1.23-1.46 SD), which is a detection-sparsity artefact of their proliferation/E2F-dominated PC1, not biology. A bootstrap Hartigan dip against a uniform null rejected unimodality in all four kidneys (p=0.002) and is therefore uninformative as implemented; use the mixture BIC and the mean separation. This agrees with F-076 (dip vs uniform null p=0.998 on the t50 front distribution) and with F-026 (per-tubule PT-cell co-detection of fibrinogen and Havcr1 41%/35% early and 35%/33% late). F-079 establishes its poles by cutting the axis into tertiles/quartiles, which yields two ends whether or not two states exist, so its 'quiescent-secretory vs cycling-dedifferentiated fate bifurcation', 'Pole A/Pole B' and 'fate switch' wording overstates the evidence. The defensible wording is a single continuous injury-state axis with two opposing ends. Separately, the F-079 basement-membrane test (r11_basement_membrane_boundary.csv, 25-35 um bin) is AKI-specific for Fibrinogen (delta +0.072/+0.111 vs controls -0.000/+0.009) and Spp1 (+0.072/+0.078 vs +0.046/-0.039) but NOT for Gluco, whose AKI delta (+0.137/+0.080) falls inside the control range (+0.052/+0.075), so the gluconeogenesis result is generic tubule-level positional structure and should not be quoted as evidence of injury commitment; E2F shows no same-tubule excess in AKI (-0.001/-0.001) although it is placed on the cycling pole, and KIM1 is unstable (Ctrl1A2 +0.523, Ctrl1A4 NaN). Prototype: scratchpad severity/bimodal_test.py.",
+      "trust": "measured",
+      "under": {
+        "cohort": "2v2_mouse_1_human_donor",
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/knowledge.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-079"
+        },
+        {
+          "rel": "supports",
+          "target": "F-026"
+        },
+        {
+          "rel": "supports",
+          "target": "F-076"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-081",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "pan_pt",
+        "pc1_pc2",
+        "redox_tradeoff",
+        "iron_selenium",
+        "glutathione",
+        "ppp",
+        "lysosome",
+        "morphometry"
+      ],
+      "title": "Round-12 PT-only axis tests: same continuous injury-state axis (PC1) and orthogonal burden (PC2) span S1/S2/S3, coupled to a 6/6-replicated redox/biosynthetic trade-off",
+      "summary": "Six PT-only hypotheses motivated by F-078/F-080 tested in bin2cell PT_cell_only on fig6/placement/injury_blind (t_blind6) with controls side-by-side: (1) Pan-PT universality (Hyp A/B): with axial position removed, the exact same 9-programme PC1 (secretory/acute-phase end vs cycling/dediff end, 22-25% var) operates inside PT-S1 (AKI-AKI r=+0.990), PT-S2 (+0.996), and PT-S3 (+0.987), with cross-segment agreement r(S1,S2)=+0.989, r(S3,S2)=+0.969, r(S1,S3)=+0.982; orthogonal PC2 (~15% var; AKI-AKI |r|=0.855-0.979) is overall injury burden (all injury programmes same sign, flat along COAST t_blind6=0.000 and ray=-0.017/-0.027). Displaced S3 (~20-23%) is inconsistent on S2-PC1 across kidneys (SMD -0.098 IR2A2 vs -0.703 IR2A4). (2) Non-overlapping metabolic/redox trade-off along PC1 (Hyp C, matched t_blind6+depth+glom+ray+500um tiles, 0 gene overlap with PC1, Tyms excluded from PPP, [0,0,0,0] 4-way swaps in S2): same sign in 6/6 AKI segment-kidneys (S1/S2/S3 x IR2A2/IR2A4) vs near-zero controls. Secretory end (-PC1): Iron_Seq_Selenium (S2 -0.229/-0.234 vs Ctrl -0.010/-0.043; S3 -0.240/-0.168; S1 -0.113/-0.069; Gpx3, Selenop, Fth1, Mt1, Mt2), Gluconeogenesis (S2 -0.204/-0.224), Lysosome_Autoph (S2 -0.146/-0.152; S3 -0.204/-0.170; Lgmn, Ctsb, Ctsd, Lamp2). Cycling/dediff end (+PC1): Glutathione_NRF2 (S2 +0.146/+0.150 vs Ctrl +0.017/+0.008; Gclm, Txnrd1, Gsr, Srxn1, Gss, Gsta4), PPP_noTyms (S2 +0.138/+0.128; S1 +0.121/+0.108; 8/9 genes positive: Umps, Tkt, Cad, Dhfr, Taldo1, Pgd), Failed_Repair_SASP (S2 +0.116/+0.165; S3 +0.158/+0.159; Gdf15, Ccn1, Serpine1, Vcam1, Tgfb1). Honest nulls: Glycolysis (+0.005/-0.029), FAO_Peroxisome (+0.007/-0.014), Nucl_OxPhos (-0.023/-0.002) are flat. (3) Asymmetric spatial coupling (Hyp D, k=6 PT-S2 neighbors after pos+depth+glom+tiles): secretory-end tubules cluster with like neighbors (1.25x/1.20x vs Ctrl 0.92x/1.02x; r_nbr_Fib +0.064/+0.215, r_nbr_Spp1 +0.103/+0.220), whereas cycling/dediff-end tubules do not (1.04x/1.08x; r_nbr_Dediff -0.050/-0.102, r_nbr_E2F -0.094/-0.022); border-zone test (|PC1-nbr_PC1|) is null (|r|<=0.05). (4) Zonation interaction (Hyp E): S3_late_markers axial slope inside PT-S2 is mildly flatter at the dediff end (+0.350/+0.364 vs +0.463/+0.471; t x PC1 -0.100/-0.056 vs Ctrl -0.023/+0.051), while S1/S2 slopes hold. (5) Full H&E polygon morphometry (Hyp F, no lib): all 12 geometry features (area, perimeter, circularity, solidity, eccentricity, aspect_ratio, bin_coverage) are null (|r|<=0.038); only epithelial lining density tracks PC1 (pt_cells_per_100um_perim -0.127/-0.087 vs Ctrl -0.053/-0.001; pt_cell_dens -0.120/-0.070). Two mice per condition, descriptive (D-004).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round12_aki_axis_deep/r12_part1_panPT_pc2_metab.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round12_aki_axis_deep/r12_part2_spatial_interaction_morph.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-079"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-080"
+        }
+      ]
+    },
+    {
+      "id": "F-082",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "injury_state_axis",
+        "circularity",
+        "audit"
+      ],
+      "title": "F-081's redox/biosynthetic trade-off is not independent of the injury-state axis: its gene sets are the extreme loadings of the unsupervised genome-wide PC1",
+      "summary": "F-081 reports a metabolic/redox trade-off along the 9-programme PC1 and states '0 gene overlap with PC1', which is true of the nine hand-picked programme lists but not of the axis itself. Scoring each F-081 gene set by its percentile in the unsupervised genome-wide PT-S2 PC1 loadings of F-078 (8,131 genes, mean of the two AKI kidneys): Glutathione_NRF2 mean percentile 0.98 (Gclm 1.00, Txnrd1 0.99, Gsr 0.98, Srxn1 0.98, Gss 0.98, Gsta4 0.97), PPP_noTyms 0.93 (Taldo1 0.98, Tkt 0.97, Pgd 0.96), Failed_Repair_SASP 0.89 (Gdf15 1.00, Ccn1 1.00, Serpine1 0.99, Vcam1 0.99), versus Gluconeogenesis 0.00 (Pck1, G6pc, Fbp1, Aldob all 0.00), Lysosome_Autoph 0.04 (Lgmn 0.00, Ctsb 0.01, Lamp2 0.01) and Iron_Seq_Selenium 0.34 but with Gpx3, Selenop and Fth1 all at 0.00. The declared nulls sit mid-range exactly as expected (Glycolysis 0.77, FAO_Peroxisome 0.30), i.e. the sets that came out flat are the ones that do not load on the axis. Because the 9-programme PC1 and the genome-wide PC1 are close to the same axis (F-078: programme correlations -0.34 to +0.49 in AKI, near zero in controls), the trade-off largely restates the axis's own composition rather than validating it from outside. The 6/6 segment-kidney sign consistency, the disjointness from the programme definitions, the control comparison and the swap nulls are all still correct as stated; what cannot be claimed is independence. An independent test would need gene sets chosen before and without reference to the axis, e.g. from an external pathway database with no loading filter, or validation in held-out tissue. Prototype: scratchpad severity/gw_loadings_aki.csv.",
+      "trust": "measured",
+      "under": {
+        "cohort": "2v2_mouse_1_human_donor",
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/knowledge.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-081"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-083",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "pc1_pc2",
+        "active_induction",
+        "redox_composition",
+        "single_cell_fractions",
+        "genome_wide"
+      ],
+      "title": "Round-13 PT audit: both ends of PC1 are actively induced above Control (Mt1/2/Fth1/Lgmn/Ctsb/Xbp1 vs NRF2-GSH/PPP/SASP), PC1 drives 16x more non-input genes than PC2, and single-cell cycling fraction explains F-080's E2F result",
+      "summary": "Four PT-only Round-13 tests on fig6/placement/injury_blind (t_blind6) and bin2cell PT_cell_only (noting F-082 that redox/biosynthetic modules characterize the biological composition of PC1 rather than independent external validation): (1) Active induction vs differential loss (matched t_blind6 tertiles vs Control PT-S2): core energy metabolism drops equally at both ends (FAO -0.28/-0.27, Nucl_OxPhos -0.31/-0.27, Glycolysis +0.04/+0.04), whereas BOTH ends of PC1 show active induction above Control (not just differential loss of baseline genes): Secretory end (Q1) induces Iron_Seq_Selenium (+0.40/+0.41 vs +0.25/+0.21; Mt1 +2.06/+1.84, Mt2 +1.65/+1.20, Fth1 +1.06/+1.23, Gpx3 +0.17/+0.40; Selenop is retention -0.03/+0.34 vs -0.61/-0.30), Lysosome_Autoph (+0.35/+0.47 vs +0.25/+0.30; Lgmn +1.48/+1.94, Ctsb +1.00/+1.34, Ctsd +0.58/+0.45), and ER_UPR_Secretory (+0.24/+0.23 vs +0.19/+0.17; Xbp1 +0.85/+0.93); Cycling/dediff end (Q4) induces Glutathione_NRF2 (+0.62/+0.58 vs +0.49/+0.45; Hmox1 +2.05/+1.75, Txnrd1 +1.24/+1.20, Nqo1 +1.07/+1.22, Gclm +0.81/+0.60), PPP_noTyms (+0.48/+0.42 vs +0.37/+0.33; Tkt +1.24/+1.13, Taldo1 +1.08/+1.00, Pgd +1.02/+0.91), and Failed_Repair_SASP (+0.42/+0.35 vs +0.30/+0.24; Ccn1 +1.01/+1.01, Gdf15 +1.02/+0.96). (2) Unbiased 9,596-gene genome-wide scan excluding all 32 PC1/PC2 input genes (matched t_blind6+depth+glom+ray+500um tiles): PC1 yields 79 non-input genes at |r|>=0.10, |Ctrl|<0.06 (4-way swaps [1,0,0,0]), 46 at |r|>=0.12 (swaps [0,0,0,0]), and 21 at |r|>=0.15 (swaps [0,0,0,0]; top neg: Selenop -0.43, Gpx3 -0.41, Pck1 -0.30, Ndrg1 -0.26, Slc13a1 -0.23, Fth1 -0.23, Akr1a1 -0.21, Lgmn -0.21, Tsc22d1 -0.20, Clu -0.17, Ctsb -0.17, Cyp4a14 -0.16; top pos: Tk1 +0.27, Gclm +0.23, Stmn1 +0.22, Scin +0.22, Tcf19 +0.22, Zfp367 +0.21, Lgals3 +0.21, Hao2 +0.19, Ugdh +0.18, Cdt1 +0.18). Orthogonal PC2 (burden) yields only 5 non-input genes at |r|>=0.10 (swaps [1,0,0,0]; 2 at 0.12, 1 at 0.15), has zero peritubular immune/morphometry signal (|r|<=0.04), and matches PC1's >500um 2D patchiness (r_nbr_full2D PC2 +0.237/+0.283 vs PC1 +0.297/+0.277, Ctrl <=0.092). (3) Single-cell within-tubule cell fractions (AKI PT-S2, >=5 PT cells/tubule): Spp1+ is 92-99% and Havcr1+ is 58-75% across all PC1 bins (41-47% of single cells in Q1 co-detect Fib and Havcr1, confirming F-026/F-080 at single-cell level), while Fib+ fraction halves from 71.6%/68.5% (Q1) to 37.0%/34.2% (Q4) and Cycling+ fraction rises 2.4-3.3x from 10.5%/5.7% (Q1) to 24.7%/18.8% (Q4) - explaining why E2F shows no same-tubule pair excess in F-080 (only ~19-25% of cells in Q4 tubules cycle at a snapshot). Two mice per condition, descriptive (D-004).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round13_aki_mechanisms/r13_part1_pc1_vs_pc2_biology.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round13_aki_mechanisms/r13_part2_unbiased_gw_and_singlecell.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-081"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-082"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-080"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-026"
+        }
+      ]
+    },
+    {
+      "id": "F-084",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "unbiased_pathways",
+        "oos_prediction",
+        "spatial_correlogram",
+        "transcriptome_breadth",
+        "monotonicity"
+      ],
+      "title": "Round-14 PT unbiased audits: 64 external pathways pass [0,0,0,0] swaps (Lysosome/Vacuolar-Acidification/Iron-Uptake/Coagulation vs G1S/DNA-Rep/Myc-V2), cross-kidney OOS R2=0.48-0.54, 0/9,596 quadratic transition genes, and 300-450um vs single-tubule spatial length scales",
+      "summary": "Four unbiased PT-only Round-14 tests directly answering F-082 and quantifying spatial/single-cell structure: (1) Unfiltered external-database pathway enrichment across 4,328 KEGG/Reactome/GO_BP/Hallmark pathways (size 8-120, 0 of the 32 PC1/PC2 input genes included) on the 9,596-gene PT-S2 PC1 vector: 218 pass |z_AKI|>=3.0 & |z_Ctrl|<2.0 (swaps [0,0,0,1]), 129 at >=3.5 ([0,0,0,1]), and 64 at >=4.0 (4-way swaps [0,0,0,0]). Secretory end (-PC1) is led by KEGG Lysosome (100g, z=-4.52/-5.17, q<=0.001), Reactome Inorganic Cation/AA Transport (-4.13/-4.01), KEGG OxPhos (-3.86/-4.10), GO Proton Transmembrane Transport (-3.68/-4.21), GO Vacuolar Acidification (-3.21/-4.02), Reactome Iron Uptake & Transport (-3.08/-3.68), and Hallmark Coagulation (-3.79/-3.10) & EMT (-2.85/-3.66); cycling/dediff end (+PC1) by Reactome G1/S Transition (+7.67/+8.09), DNA Replication (+8.10/+7.40), G2/M Checkpoints (+7.11/+7.50), and Hallmark Myc Targets V2 (+5.10/+5.03, Ctrl -0.03/-0.67). (2) Cross-kidney out-of-sample Ridge prediction of 9-programme PC1 strictly from the 9,596 non-input genes: IR2A2->IR2A4 r=+0.709-0.729 (R2=+0.477 at alpha=500), IR2A4->IR2A2 r=+0.738-0.771 (R2=+0.543 at alpha=2000), vs Controls r=-0.020 to +0.057 (R2<0). (3) Quadratic PC1^2 transition-state scan (9,596 non-input genes, linear PC1 removed): TRUE=0 at th=0.08/0.10/0.12 (swaps [2,0,3,0] / [0,0,1,0] / [0,0,0,0]), proving PC1 is strictly monotonic genome-wide with no distinct intermediate-only gene set. (4) 0-600um 2D spatial correlogram in PT-S2 (poly5(t_blind6)+bs5(depth)+glom+lib removed, no tile FE): Fibrinogen decays over ~300-450um (0-60um 0.413/0.313 -> 60-120um 0.283/0.236 -> 120-200um 0.184/0.152 -> 200-300um 0.157/0.107 -> 300-450um 0.120/0.086 vs Ctrl ~0.00), Spp1 over ~200-300um (0.432/0.366 -> 0.199/0.219 -> 0.110/0.109), whereas KIM1/Dediff/Proliferation/E2F drop to ~0.00-0.06 by 120-200um (single-tubule scale); PC1_polarity (0.305/0.250 -> 0.229/0.156) and PC2_burden (0.234/0.192 -> 0.117/0.103) both show ~120-200um correlation lengths vs Ctrl <=0.05. (5) Single-cell intratubular mosaicism & transcriptome specialization audit (>=5 PT cells/tubule, controlling n_cells, mean_cell_lib, sd_ll, t_blind6, depth, glom, ray, tiles): AKI PT-S2 increases S3-labeled cell fraction 10x (0.011/0.006 -> 0.077/0.103) and tracks PC1 (frac_PT_S3 +0.196/+0.214, frac_PT_S1 -0.122/-0.156 vs Ctrl ~0). Raw cos_dist_top150 (+0.306/+0.297) is largely driven by transcriptome concentration at fixed total cell UMI (top-150 UMI share mean_sum150 vs PC1 = -0.469/-0.452 vs Ctrl +0.016/+0.011: secretory end concentrates UMIs in specialized transcripts while cycling/dediff end broadens expression); exact 40-UMI multinomial downsampling preserves a positive dispersion shift even among pure PT_S2 cells (cos150_DS40_pureS2 +0.219/+0.194 vs Ctrl +0.032/+0.043; attenuated to +0.163/+0.067 after also controlling mean_sum150+cell_types). Two mice per condition, descriptive (D-004).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round14_aki_unbiased_and_spatial/r14_part1_unbiased_pathways_and_oos.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round14_aki_unbiased_and_spatial/r14_part2_mosaicism_and_correlogram.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-082"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-083"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-080"
+        }
+      ]
+    },
+    {
+      "id": "F-085",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "transcriptional_entropy",
+        "cytotrace",
+        "downsampling",
+        "lysosome",
+        "myofibroblast",
+        "vascular_patches"
+      ],
+      "title": "Round-15 PT tests: gene-list-free 200-UMI single-cell entropy tracks PC1 across S1/S2/S3 and reverses sign along COAST in AKI; 300um Fibrinogen patches co-localize with peritubular myofibroblasts yet 85-90% exceed static anatomy",
+      "summary": "Three PT-only Round-15 tests on fig6/placement/injury_blind (t_blind6) and bin2cell PT_cell_only with Controls side-by-side: (1) Exact 200-UMI downsampled single-cell transcriptional diversity (zero marker genes; n_genes_DS200 & shannon_H_DS200 per PT cell averaged over tubules with >=3 cells >=200 UMI): tracks PC1 across all three PT segments controlling n_cells_200+ptc_lib+poly5(t_blind6)+bs5(depth)+glom+ray+500um tiles — PT-S1 shannon_H +0.381/+0.284 (n_genes +0.358/+0.271) vs Ctrl -0.018/+0.036; PT-S2 +0.240/+0.275 (+0.231/+0.267) vs Ctrl -0.005/-0.025; PT-S3 +0.434/+0.362 (+0.387/+0.318) vs Ctrl -0.061/+0.001. Against Control PT-S2 baseline (149.8 genes / 6.950 bits per 200 UMI), Dediff_end_Q4 adds +10.58/+4.85 genes (+0.217/+0.149 bits) vs Fib_end_Q1 +6.66/+1.28 genes (+0.166/+0.097 bits). Directly along COAST t_blind6 inside PT-S2 (NO PC1; depth+glom+500um tiles removed), single-cell transcriptional entropy REVERSES SIGN between healthy Control and AKI: Ctrl1A2 -0.137 / Ctrl1A4 -0.318 (n_genes +0.006/-0.133) -> IR2A2 +0.219 / IR2A4 +0.238 (n_genes +0.238/+0.271), giving a completely gene-list-free, zero-circularity biophysical readout of distal-S2 dedifferentiation. (2) Apical endocytosis / brush-border audit across S1/S2/S3: Brush_Border, Endosome_Traff, Megalin_Cubilin, Mito_ETC_NoVATP, and V_ATPase_Acidif are flat/weak along PC1 (|r|<=0.08; Megalin_Cubilin -0.22/-0.18 and Mito_ETC -0.25/-0.23 drop equally at both ends vs Ctrl); only Lysosome_Core (Lgmn, Ctsb, Ctsd, Ctsl, Lamp1/2, Hexa, Psap) tracks the secretory end across all three segments (S1 -0.141/-0.094, S2 -0.161/-0.179, S3 -0.243/-0.167; actively induced +0.40/+0.55 on Fib_end vs +0.26/+0.34 on Dediff_end). (3) Macro-scale (150-350um) landmarks of the 300-450um Fibrinogen/Spp1 patches in PT-S2 (poly5(t_blind6)+bs5(depth)+lib removed, no tile FE): Fibrinogen co-localizes most strongly with peritubular Myofib_2p cells at 150um (+0.191/+0.162 vs Ctrl -0.016/-0.017) and 300um (+0.212/+0.157 vs Ctrl +0.017/-0.039); PC1_polarity sits closer to arterioles/VascSMC (log_d_min_VascSMC +0.143/+0.086 vs Ctrl +0.027/+0.023) and glomeruli (+0.101/+0.107 vs +0.009/-0.023) on the secretory end and closer to medullary rays (+0.091/+0.074) on the cycling/dediff end. However, all 16 static/microenvironment landmarks combined explain only 5.8-8.1% of residual Fibrinogen variance (reducing k=6 neighbor correlation only from 0.467/0.442 to 0.419/0.399), showing that 85-90% of the 300-450um patchiness exceeds static anatomy (consistent with focal lobular ischemia/perfusion heterogeneity). Two mice per condition, descriptive (D-004).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round15_aki_endocytosis_entropy_vascular/r15_part1_endocytosis_and_diversity.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round15_aki_endocytosis_entropy_vascular/r15_part2_vascular_patches.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-084"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-081"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-075"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        }
+      ]
+    },
+    {
+      "id": "F-086",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "injury_state_axis",
+        "enrichment",
+        "calibration",
+        "audit"
+      ],
+      "title": "Audit of F-084: its pathway z-statistics are inflated ~1.67x in AKI; after calibration only cell-cycle survives and the entire secretory-end pathway list fails",
+      "summary": "F-084's external-database enrichment uses a plain Mann-Whitney U z treating the 9,596 genes as independent (r14_part1_unbiased_pathways_and_oos.py lines 85-105), ignoring within-pathway co-expression; AGENTS.md requires camera_like_enrichment precisely because that inflates the statistic. Measured empirically over all 4,328 pathways: control sections are nominally calibrated (sd(z)=1.00/1.02, |z|>3 in 0.3%/0.2%) but AKI sections are inflated (sd(z)=1.66/1.69, |z|>3 in 8.0%/8.6%, ~27x the nominal rate), so the |z_Ctrl|<2.0 filter is a genuine filter but the AKI z and its BH q are not interpretable on a normal scale (KEGG Lysosome's quoted q=0.0005 is invalid). Dividing each section's z by its own across-pathway sd (conservative empirical calibration) cuts the counts from 218/129/64 to 17/11/6, and ALL 17 survivors are cell-cycle/DNA-replication sets on the +PC1 cycling end (Mitotic G1 Phase and G1/S +4.76, G1/S Transition +4.71, DNA Replication +4.63, Synthesis of DNA +4.54, G2/M Checkpoints +4.37, KEGG DNA replication +4.27, plus ATR/telomere/HRR sets): ZERO secretory-end pathways survive. The raw statistics are themselves asymmetric (max z +8.10 vs min -5.43), so the conclusion does not depend on the divisor. Calibrated values for F-084's headline secretory terms: KEGG Lysosome -2.72/-3.06, GO Vacuolar Acidification -1.93/-2.38, Reactome Iron Uptake and Transport -1.85/-2.17, Hallmark Coagulation -2.28/-1.84, KEGG OxPhos -2.32/-2.42, Hallmark EMT -1.72/-2.17; only Hallmark Myc Targets V2 (+3.07/+2.98) survives off the cell-cycle block and is itself proliferation-associated. Two further coherence problems: (a) 'Lysosome' rests on one 100-gene KEGG set while 12 of 13 GO lysosomal-transport terms are weak or null (-2.67 to +0.57), and 'Coagulation' rests on the 80-gene Hallmark set while KEGG complement/coagulation cascades is -2.09/-1.44 and every GO blood-coagulation term is null, so neither is a coherent theme; (b) KEGG OxPhos appearing polarized to the secretory end is in tension with F-083, which reported Nucl_OxPhos dropping equally at both ends (-0.31/-0.27). CONCLUSION: F-084's cycling-end pathway claim stands and is the most robust part of the round; its secretory-end pathway claim should be withdrawn or demoted to a lead, and no q-value from this test should be quoted. Unaffected and sound: F-084's cross-kidney out-of-sample Ridge prediction (R2=0.477/0.543 vs control R2<0), its 2D correlogram, and its UMI-downsampling self-audit. Counts 218/129/64 reproduce exactly before calibration.",
+      "trust": "measured",
+      "under": {
+        "cohort": "2v2_mouse_1_human_donor",
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round14_aki_unbiased_and_spatial/r14_part1_unbiased_pathways_and_oos.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-084"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-084"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-082"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-087",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "injury_state_axis",
+        "entropy",
+        "ambient_rna",
+        "audit"
+      ],
+      "title": "Audit of F-085: the single-cell entropy readout reproduces but is not independent of F-084's UMI-concentration result and lacks an ambient-RNA control; its along-COAST sign reversal rests on unstable controls",
+      "summary": "Checked F-085 against its own outputs. REPRODUCES EXACTLY: entropy/n_genes at fixed 200 UMI vs PC1 across all three PT segments (PT-S1 shannon +0.381/+0.284, PT-S2 +0.240/+0.275, PT-S3 +0.434/+0.362) with clean controls (|r|<=0.061 in all 12 control cells), and the macro-landmark R2 (AKI 0.058-0.095 vs control 0.011-0.049; k=6 neighbour correlation falls only 0.467/0.442 -> 0.419/0.399 for Fibrinogen). THREE CONCERNS: (1) NOT INDEPENDENT. Shannon entropy at fixed 200 UMI is close to the mathematical inverse of top-k UMI concentration, which F-084 already measured (mean_sum150 vs PC1 -0.469/-0.452) and itself identified as the driver of its cos_dist_top150 result. F-085 reports the same quantity under a different normalisation, so it corroborates F-084 rather than adding a separate line of evidence, and 'zero-circularity' overstates it. (2) NO AMBIENT-RNA OR MIS-SEGMENTATION CONTROL. r15_part1 computes per-cell diversity from the cell's own counts with covariates n_cells_200, ptc_lib, poly5(t_blind6), depth, glom, ray and tiles, but nothing for off-target transcript pickup. At fixed sequencing depth, a cell that captures neighbouring or lysed-cell transcripts shows MORE genes and HIGHER entropy, and the cycling/dediff end is the more structurally damaged end, so a technical gradient would produce the observed sign. The project already has the control for this (F-075 used distal Umod/Slc12a3 bleed in bin2cell PT cells); it should be applied here, plus a check that entropy does not track non-PT marker pickup along PC1. Until then the entropy result is a strong lead, not a biophysical fact. (3) THE ALONG-COAST SIGN REVERSAL IS THE WEAK CLAIM. Its control side is unstable between the two control kidneys: shannon -0.137 vs -0.318 (2.3x) and n_genes +0.006 vs -0.133, i.e. one control is null and the other negative, so 'entropy falls along healthy S2 and rises in AKI' rests on one control section. The PC1-based entropy result, whose controls are tight, does not depend on it. ALSO USEFUL: F-085's Lysosome_Core (Lgmn, Ctsb, Ctsd, Ctsl, Lamp1/2, Hexa, Psap) tracking the secretory end across S1/S2/S3 (-0.141/-0.094, -0.161/-0.179, -0.243/-0.167) is the one secretory-end molecular theme that replicates at gene level across Rounds 13, 14 and 15 even though pathway-level lysosomal enrichment does not survive the calibration in F-086; it is the single secretory-end claim worth keeping. F-085's apical/brush-border nulls (|r|<=0.08, Megalin_Cubilin and Mito_ETC dropping equally at both ends) are clean and worth keeping as negatives. The landmark result (85-90% of the 300-450 um Fibrinogen patchiness unexplained by 16 static anatomical landmarks) is sound and is a genuine negative that rules out static anatomy as the patch organiser.",
+      "trust": "measured",
+      "under": {
+        "cohort": "2v2_mouse_1_human_donor",
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round15_aki_endocytosis_entropy_vascular/r15_part1_endocytosis_and_diversity.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-085"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-085"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-086"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-075"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-088",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "ambient_audit",
+        "camera_vif",
+        "fig4h_unification",
+        "top20_specialization",
+        "morans_i"
+      ],
+      "title": "Round-16 audit response (to F-086/F-087): ambient pickup ruled out (negative on +PC1) and entropy is driven by top-20 PT-intrinsic transcript dominance; exact CAMERA VIF retains 40 secretory & 244 cycling pathways; PC1 separates Fig. 4h focal vs axial genes (4-6x Moran I)",
+      "summary": "Three targeted Round-16 audits directly resolving F-086 and F-087 and unifying Fig. 4h: (1) Ambient-RNA & top-gene-displacement audit of single-cell entropy across S1/S2/S3 (answering F-087): per-cell non-PT ambient pickup (frac_amb: distal+stromal+immune+RBC) and frac_mt go NEGATIVE along +PC1 (frac_amb S1 -0.073/-0.065, S2 -0.059/-0.063, S3 -0.161/-0.086; frac_mt S3 -0.272/-0.345), ruling out off-target pickup as the driver of higher entropy at +PC1. Restricting strictly to PT-intrinsic genes (excluding mt-*, Rpl/Rps, and 53 non-PT markers; fixed 150 UMI, controlling frac_dist+frac_str+frac_mt) preserves sh_intr150 across all three segments (S1 +0.358/+0.256, S2 +0.202/+0.288, S3 +0.405/+0.313 vs Ctrl |r|<=0.061). Crucially, removing the top-20 highest-expressed PT-intrinsic genes collapses the signal to +0.04 to +0.15 (S2 -0.025/+0.157, S3 +0.056/+0.039; top-100 removed: -0.005 to +0.078), proving F-084 mean_sum150 and F-085 sh_intr150 reflect one unified, ambient-free phenomenon: specialized top-20 PT transcript dominance at the secretory end vs broader UMI allocation at the cycling/dediff end. (2) Exact Wu & Smyth (2012) CAMERA VIF pathway test on PT-S2 PC1 across 4,328 KEGG/Reactome/GO_BP/Hallmark pathways (0 input genes, per-pathway VIF=1+(m-1)*rho_bar from residual gene-gene correlations, answering F-086): VIFs are 1.03-1.48; 284 pathways pass q<0.05 in both AKI kidneys with |z_Ctrl|<2 (244 cycling +PC1 led by KEGG DNA replication +7.79/+9.15, Reactome G1/S +7.89/+8.53; 40 secretory -PC1 led by KEGG Glycolysis/Gluconeogenesis -4.84/-5.77, KEGG Lysosome -4.93/-5.56, GO Proton/Cation Transport -3.63/-5.08, Reactome Scavenging -3.23/-5.17). Note per D-004 set-level enrichments remain descriptive/exploratory. (3) Direct unification with Fig. 4h (F-073): across the 42 strongly AKI-induced PT genes (mean log2 AKI-Ctrl >= 1.0 both kidneys, det>=10%), PT-S2 r_PC1 anti-correlates with full-PT residual 2D Moran's I after COAST+label+depth+lib+area (Spearman -0.328 p=0.034 / -0.427 p=0.0048; excluding all 32 PC1 input genes n=33: -0.286 / -0.480 p=0.0047). Secretory-end genes have 4-6x higher residual Moran's I (median 0.165/0.138; non-input 0.146/0.105, led by non-input Clu 0.182/0.125, Mt1 0.147/0.115, Mt2 0.146/0.080, Tsc22d1 0.088/0.095 alongside Spp1/Fga/Fgb/Fgg) than cycling-end genes (0.043/0.025; non-input 0.031/0.017). Two mice per condition, descriptive (D-004).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round16_aki_story_strengthen/r16_part1_entropy_ambient_audit.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round16_aki_story_strengthen/r16_part2_camera_and_fig4h_unification.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-086"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-087"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-073"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        }
+      ]
+    },
+    {
+      "id": "F-089",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "enrichment",
+        "calibration",
+        "camera",
+        "audit"
+      ],
+      "title": "Audit of F-088: CAMERA VIF does not remove the inflation F-086 measured (sd(z) still 1.70/1.77), so the 40 secretory pathways still do not survive; the ambient rebuttal and the top-20 unification do hold",
+      "summary": "F-088 answers F-086 by rerunning the enrichment with an exact Wu & Smyth CAMERA VIF. Verified from r16_part2_camera_vif_pathways.csv: the correction is negligible and does NOT fix the problem. Per-pathway VIF is 1.00-1.85 with median 1.03, and the VIF-corrected z still has sd 1.70 (IR2A2) and 1.77 (IR2A4) across the 4,328 pathways with |z|>3 in 8.4%/9.1%, against control sd 0.97/1.02 and 0.2%. That is the same inflation F-086 measured before any correction (1.66/1.69), so the reported q<0.05 remains uncalibrated and the 284-pathway count (244 cycling, 40 secretory, which reproduces exactly) is not a false-discovery-controlled number. Recomputing with an empirical null (divide each section's z by its own across-pathway sd, then BH) leaves 8 pathways, ALL on the cycling end; ZERO secretory-end pathways survive, exactly as in F-086. KEGG Lysosome calibrates to -2.89/-3.15 and KEGG 'Glycolysis / Gluconeogenesis' to -2.84/-3.26 (the latter is the combined KEGG set driven by Pck1/G6pc/Fbp1/Aldob; Reactome Glycolysis proper is +0.54/+1.36, i.e. null, so it should not be reported as a glycolysis result given F-083's explicit glycolysis null). WHY CAMERA FAILS HERE: its VIF corrects within-pathway gene-gene correlation, but the ranking variable is PC1, a component fitted to the same cells, so gene ranks are not exchangeable under the assumed null; the inflation is a property of the fitted axis, not of pathway co-expression. The appropriate null is a rotation/permutation null in which PC1 is REFITTED on permuted data (or the existing 4-way swap pairings used as the null distribution), not a VIF. Until that is run, treat all set-level results from this axis as ordinal evidence only, which D-004 already requires. WHAT DOES HOLD: (1) F-088's ambient rebuttal to F-087 is correct and I accept it - per-cell non-PT pickup and mitochondrial fraction both go NEGATIVE along +PC1 (frac_amb S1 -0.073/-0.065, S2 -0.059/-0.063, S3 -0.161/-0.086), the opposite of the artefact prediction, and PT-intrinsic-only entropy is preserved (S2 +0.202/+0.288 vs Ctrl |r|<=0.061). (2) Removing the top-20 PT-intrinsic genes collapses the entropy signal to -0.025/+0.157, which confirms rather than refutes F-087's point that F-084's concentration metric and F-085's entropy are one phenomenon; F-088 states this itself. ONE REPORTING PROBLEM: the Fig. 4h unification quotes 'excluding all 32 PC1 input genes n=33: -0.286 / -0.480 p=0.0047', giving only the significant p-value; recomputed, IR2A2 is rho=-0.286 p=0.107, not significant, so after excluding input genes the PC1-vs-Moran's I anti-correlation holds in ONE of two kidneys. The all-42-gene version holds in both (-0.328 p=0.034 / -0.427 p=0.005) but includes the input genes. State it as one-kidney-only on the clean set.",
+      "trust": "measured",
+      "under": {
+        "cohort": "2v2_mouse_1_human_donor",
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round16_aki_story_strengthen/r16_part2_camera_and_fig4h_unification.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-088"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-088"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-086"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-087"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-090",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "single_cell"
+      ],
+      "title": "Rounds 17-19 PT-only new hypotheses & ruthless self-audits: (1) COAST axial gating switches +PC1 from PT-S1 UPR/antioxidant (Atf5/Gsta4/Lgals3) to late-S2/S3 mitotic spindle (Foxm1/E2f8/Kif11/Prc1) + Serpine1; (2) trans-segmental 40-300um patches cross PT-S1/S2/S3 & distal; (3) within-tubule killer test separates Early-S1 loss from t_blind6 attenuation",
+      "summary": "Four new PT-only hypotheses tested in Rounds 17-19 (fig6/placement/injury_blind t_blind6, bin2cell PT_cell_only, Controls side-by-side, treating pathway z-scores as ordinal per F-089/D-004): (1) STRONGEST NEW COAST-SPECIFIC FINDING — PC1 x COAST (t_blind6) axial gating of downstream execution: across all expressed non-input PT genes, the genome-wide PC1 x t_blind6 interaction vector replicates across AKI kidneys (AKI-AKI r=+0.271 vs Ctrl-Ctrl +0.071; 7 genes at |r_int|>=0.08 in both AKI vs 0 in Ctrl). In strict bin2cell PT_cell_only with zone-standardized PC1 (ruling out variance scaling), +PC1 switches its downstream execution across the mid-PT-S2 threshold: in PT-S1, +PC1 couples strongly to UPR/antioxidant/proteasome stress (Atf5 +0.202/+0.153 vs PT-S3 +0.056/+0.013 despite HIGHER Atf5 detection in PT-S3 28.7%/27.1% vs PT-S1 26.7%/20.9%; Lgals3 +0.319/+0.225 -> +0.177/+0.142 despite higher detection in PT-S3 79.9%/87.1% vs 66.1%/52.4%; Gsta4 +0.239/+0.163 -> +0.025/+0.028; ordinal Reactome Proteasome/ERAD CAMERA t=-3.2 to -4.0), whereas G2/M mitotic spindle progression and profibrotic failed-repair Serpine1 stay near-dormant in PT-S1/early-S2 and turn ON sharply crossing mid-PT-S2 into late-S2 and PT-S3 (Foxm1 r_PC1: PT-S1 +0.033/+0.045, early-S2 -0.012/+0.011 -> late-S2 +0.147/+0.119 -> PT-S3 +0.182/+0.178, with detection jumping 3x inside PT-S2 from 5.5%/2.6% to 16.5%/7.7% and 22.2%/24.4% in S3; E2f8 +0.044/+0.042 -> +0.167/+0.214 in late-S2; Prc1 +0.019/+0.054 -> +0.192/+0.147 in S3; Serpine1 +0.068/+0.022 -> +0.225/+0.245 in S3, detection 16.3%/9.1% -> 64.7%/51.4%; ordinal Reactome Mitotic Spindle Checkpoint +5.56/+3.96, Sister Chromatid Cohesion +6.07/+3.84 vs Ctrl |t|<=1.07). (2) TRANS-SEGMENTAL TERRITORIES + AMBIENT/BYSTANDER AUDIT: in strict PT_cell_only (>40um non-overlapping, controlling t_blind6+depth+ptc_lib), Fibrinogen and Spp1 cross all three PT segment boundaries (PT-S2->S1 40-150um Fib +0.316/+0.298, Spp1 +0.267/+0.276; S2->S3 Fib +0.263/+0.205, Spp1 +0.201/+0.205; S1->S3 Fib +0.219/+0.109, Spp1 +0.163/+0.177; surviving 500um tile FE; Controls ~0) while Dediff/E2F/KIM1 stay tubule-autonomous (~0.00-0.06). HOWEVER, our Round-18 bystander audit shows nearby distal tubules (cTAL/DCT 40-150um) ALSO correlate with PT-S2 for Fibrinogen (+0.219/+0.275) and intracellular stress genes Tsc22d1 (+0.090/+0.100) and Mt1 (+0.111/+0.058), while intracellular PT-S2->S1 coupling is more modest (Tsc22d1 +0.116/+0.058, Mt1 +0.181/+0.099, Clu +0.201/+0.095, PC1_no_Fib_Spp1 +0.092/+0.050) — proving the 150-300um patches are pan-tubular (PT+distal) regional stress territories and cautioning against claiming Fib/Spp1 cross-tubule r~0.30 is ambient-free. (3) AXIAL IDENTITY EROSION + WITHIN-TUBULE KILLER TEST: a Control-trained 704-gene Ridge predictor of t_blind6 (0 input genes) initially suggested massive PT-S2 S1->S3 distalization along +PC1 (+0.285/+0.278 in PT_cell_only across 10/10 gene-half axes vs Ctrl +0.043/+0.018), BUT our within-same-tubule single-cell killer test (3,638/6,120 PT-S2 cells in 407/680 tubules, ZERO axial measurement error) dissected it cleanly: 201 Homeostatic Early-S1 genes genuinely drop cell-intrinsically with +PC1/Dediff inside the same tubule (-0.102/-0.092 vs Ctrl -0.039/-0.021; tubule-level -0.118/-0.099 even controlling t_blind6+t_ref+ray+glom), whereas 268 Homeostatic Late-S3 genes do NOT rise within the same tubule (-0.017/-0.000; tubule-level rise was residual axial-position attenuation in t_blind6), and only 20 AKI-induced S3-native stress/NRF2 genes (Plau, Gclm, Ugdh, Cryab, Nqo1) rise with +PC1. (4) HONEST NULLS/BOUNDARIES: intra-tubule external-microenvironment polarity (H1C) is null (p>0.13); 20-80um single-tubule PT-ligand <-> peritubular-receptor L-R coupling with 500um tile FE (H3) is weak/null (top r<=0.08, confirming Myofib coupling is regional 150-300um, not tight 20-80um lock-step); transporter superfamilies (H4A) are not cleanly AKI-specific vs Ctrl1A2, though individual Slc13a1 (-0.247/-0.206) & Atp1a1 (-0.155/-0.147) favor secretory while Slc2a1/GLUT1 (+0.072/+0.070) favors cycling; across all 3,136 pooled-CPM AKI-induced non-input genes (H4B), secretory-end genes still have 2.9x/4.9x higher mean residual Moran's I than cycling-end genes (0.0132/0.0191 vs 0.0046/0.0039), though global rank rho across all 3,136 sparse genes is null (+0.006/-0.012).",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round17_aki_new_hypotheses/r17_part1_intratubule_and_transsegmental.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round17_aki_new_hypotheses/r17_part2_paracrine_lr_and_transporters.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round18_aki_territory_and_axial_identity/r18_audit_h2_and_axial_identity.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round19_aki_axial_distalization_audit/r19_part2_intratubule_distalization_killer_test.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round19_aki_axial_distalization_audit/r19_part3_pc1xcoast_audit.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-088"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-089"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-081"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-011"
+        }
+      ]
+    },
+    {
+      "id": "F-091",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "permutation"
+      ],
+      "title": "Round 20 COAST axial mitotic-competence gate (0 input genes, strict PT_cell_only, 200x within-tile perm null): S-phase enters early along COAST while G2/M spindle (20 genes) & Serpine1 gate sharply at late-PT-S2/PT-S3, opposing early-PT Atf5/Gsta4/Lgals3 stress; intrinsic COAST beats 2D anatomy",
+      "summary": "Four decisive Round-20 tests dissecting the F-090 PC1 x COAST (t_blind6) axial gate strictly in bin2cell PT_cell_only using 0-overlap non-input gene arms, Controls side-by-side, and F-089-compliant 200x within-500um-tile permutation nulls of t_blind6: (1) S-PHASE vs G2/M-SPINDLE DISSOCIATION ALONG COAST: 13 non-input S-phase replication genes (S_phase_0in: Gins2/Pola1/Pole/Rfc2-5/Fen1/Lig1/Prim1/Dtl/Cdc6/Cdt1) already couple to +PC1 in PT-S1 and early-PT-S2 (D2-D7 r=+0.22 to +0.35; r_PC1xCOAST=+0.028/+0.061, perm_p=0.325/0.000, ctrl_anat +0.003/+0.035), whereas 20 non-input G2/M mitotic spindle genes (G2M_Spindle_0in: Foxm1/E2f8/Kif11/Prc1/Anln/Incenp/Gtse1/Aurka/Aurkb/Plk1/Ccnb1/2/Bub1/1b/Mad2l1/Cenpa/e/Nusap1/Tpx2/Ube2c) are strongly gated to late-PT-S2 and PT-S3 (r_PC1xCOAST=+0.197/+0.170, 200x within-tile perm_z=+6.72/+7.05, perm_p=0.000/0.000; 10/10 independent gene-half COAST axes +0.163..+0.200 / +0.144..+0.180; Controls +0.035/-0.066), jumping sharply in decile 8 (t_mid=0.68/0.70, 66-79% PT-S2: r_G2M=+0.525/+0.398, hi-PC1 mean jumps 3-5x). Serpine1 follows the same late-COAST gate (r_PC1xCOAST=+0.104/+0.135, perm_z=+2.52/+6.87, perm_p=0.005/0.000; 10/10 gene-half axes +0.069..+0.096 / +0.071..+0.109; Controls +0.026/+0.009). In the exact opposite direction, 10 non-input early UPR/antioxidant/proteasome genes (Early_Stress_0in: Atf5/Gsta4/Lgals3/Ddit3/Trib3/Chac1/Psma1-2/Psmb1/5) are gated to early PT (r_PC1xCOAST=-0.117/-0.085, perm_z=-5.43/-5.06, perm_p=0.000/0.000; 10/10 gene-half axes -0.118..-0.072 / -0.092..-0.066; Controls -0.016/+0.019; individual Atf5 -0.067/-0.059 perm_p=0.005/0.000, Gsta4 -0.129/-0.079 perm_p=0.000/0.000, Lgals3 -0.088/-0.069 perm_p=0.000/0.000). (2) SINGLE-CELL bin2cell RESOLUTION: inside +PC1 tubules, single-cell G2M+/S-phase+ ratio DOUBLES along COAST from 0.43/0.39 (PT-S1) and 0.46/0.28 (early-S2) -> 0.53/0.42 (late-S2, pct_G2M_hi doubles 13.0%/6.9% -> 26.3%/15.9%) -> 0.87/0.81 (PT-S3, pct_G2M_hi=52.0%/48.9%); pct_Serp_hi stays 1.3-2.2% through S1/early-S2 then jumps to 36.1%/19.6% in PT-S3; Atf5+ enrichment (+PC1 vs -PC1) is 2.7x/2.0x in PT-S1 (5.3%/4.0% vs 2.0%/2.0%) and collapses to 1.16x/0.90x in PT-S3. Within the same late-S2/PT-S3 tubule (2,745/4,803 cells in 320/561 tubules), single-cell Serpine1 co-expresses with Dediff (+0.060/+0.095 vs Ctrl -0.016/+0.025) and G2M_Spindle_0in (+0.042/+0.041), not S_phase_0in (+0.020/-0.006), while anti-correlating with Fibrinogen (-0.045/-0.034), and G2M_Spindle_0in co-expresses with Cdkn1a (+0.060/+0.068 vs Ctrl -0.008/+0.002). (3) MECHANISM — INTRINSIC COAST vs 2D ANATOMY: controlling PC1xdepth + PC1xfrac_ray_k6 + PC1xlog_d_glom leaves Early_Stress_0in virtually unchanged (-0.093/-0.084 vs PC1xdepth +0.020/+0.003, PC1xray +0.002/+0.023), and leaves G2M_Spindle_0in primarily COAST-driven (+0.118/+0.099) with a secondary medullary-ray boost (+0.065/+0.082); Serpine1 receives additive COAST (+0.043/+0.087), depth (+0.041/+0.038), and ray (+0.043/+0.044) contributions.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round20_aki_coast_mitotic_gate/r20_coast_mitotic_gate.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-090"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-089"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-011"
+        }
+      ]
+    },
+    {
+      "id": "F-092",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "axial_gate",
+        "scale_artifact",
+        "audit"
+      ],
+      "title": "Audit of F-090/F-091: the within-tubule killer test is sound and vindicates the S3-identity null, but the G2/M axial gate is largely an additive-scale artefact; the early-stress arm is clean",
+      "summary": "VERIFIED AND ACCEPTED - the Round-19 within-tubule killer test (killer_check2_within_same_tubule_cells.csv) reproduces exactly and is the best-designed test in the series. With zero axial measurement error inside a tubule, Early_S1_Homeostatic genes drop cell-intrinsically along +PC1 (-0.102/-0.092 vs Ctrl -0.039/-0.021) while Late_S3_Homeostatic genes do NOT rise (-0.017/-0.000), so the apparent +0.285/+0.278 'distalization' of F-090 test 3 was residual axial-position attenuation, not S3 identity gain. This resolves the conflict I raised between the Ridge distal-shift number and F-078's s3_identity null (-0.085 to +0.028): the null was right. One nuance the entry should state: Late_S3_Homeostatic genes also DROP against Dediff within the same tubule (-0.094/-0.059), so the cycling end loses BOTH early-S1 and late-S3 homeostatic programmes. The correct wording is general loss of axial identity, NOT distalization or a shift toward S3. PROBLEM WITH THE G2/M GATE (F-091 test 1) - the 'near-dormant in PT-S1/early-S2, turns ON sharply crossing mid-PT-S2' claim is scale-dependent. From t1_coast_10decile_gate.csv, the high-PC1 minus low-PC1 difference for G2M_Spindle_0in rises 12-14x along COAST (IR2A2 0.021->0.255, IR2A4 0.013->0.184), but the high/low RATIO rises only ~1.5x to ~2.5x and is not monotone (IR2A2 1.45, 1.53, 1.89, 2.74, 2.65, 3.42, 1.99, 4.71, 2.76, 3.88; IR2A4 1.38, 1.92, 1.77, 1.56, 1.07, 1.47, 2.70, 2.82, 2.76, 2.43), with ratios already 2.6-3.4 by deciles 4-6 (mid-S2). Because the G2/M mean itself rises steeply along COAST from a near-zero floor (hi level 0.067->0.399 and 0.048->0.313), an interaction estimated on an additive scale is positive almost by construction; the 200x within-tile permutation null tests significance, not scale. The correct test is a multiplicative-scale model (NB/Poisson with offset, or log-link) or the ratio comparison above. Also note the control is not uniformly null per decile (Ctrl1A2 decile 6 r_G2M=+0.261, comparable to several AKI early deciles). THE EARLY-STRESS ARM IS CLEAN and survives the same scrutiny: Early_Stress_0in levels are flat and far from any floor (hi 0.69-0.99) and the high/low ratio genuinely declines along COAST (IR2A2 1.22->1.03; IR2A4 1.17->1.08), so no floor effect can generate it. F-091's own detection-rate argument (Atf5 coupling strongest in PT-S1 despite HIGHER Atf5 detection in PT-S3) is a good control that protects this arm; the symmetric argument does not exist for G2/M, whose detection is LOWEST exactly where coupling is weakest (5.5%/2.6% early-S2 vs 22.2%/24.4% in S3). RECOMMENDATION: keep 'the opposing ends differ in which downstream programme they engage, early-PT UPR/antioxidant vs late-PT mitotic' as a qualitative claim resting on the early-stress arm and the single-cell pct_G2M_hi rates, and re-estimate the G2/M interaction on a multiplicative scale before quoting r_PC1xCOAST=+0.197/+0.170 or calling it a gate. Also honest and worth keeping from F-090: the trans-segmental Fib/Spp1 patches are pan-tubular (nearby cTAL/DCT also correlate, Fib +0.219/+0.275), so they are regional stress territories and not an ambient-free PT-to-PT coupling.",
+      "trust": "measured",
+      "under": {
+        "cohort": "2v2_mouse_1_human_donor",
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round20_aki_coast_mitotic_gate/r20_coast_mitotic_gate.py"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-090"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-091"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-091"
+        },
+        {
+          "rel": "supports",
+          "target": "F-078"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-030"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-093",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "injury_state_axis",
+        "s1_s3_bleed",
+        "identity_loss",
+        "audit"
+      ],
+      "title": "Is the within-S2 injury axis just S1-vs-S3 bleed? Partly entangled with loss of S1-like identity, but not reducible to it",
+      "summary": "Direct test of the obvious objection that the within-PT-S2 injury axis is only S1-ish and S3-ish tubules mixed inside one bin. FOUR RESULTS. (1) SEGMENT-INDEPENDENT EXISTENCE (decisive against pure bleed): rebuilding the 9-programme axis separately inside PT-S1 only, PT-S2 only and PT-S3 only gives AKI-AKI loading agreement +0.985/+0.989/+0.978 while the two controls ANTI-correlate (-0.950/-0.922/-0.935), with cross-segment agreement of the AKI axis +0.995 (S1 vs S2), +0.988 (S2 vs S3) and +0.981 (S1 vs S3). An S1-to-S3 mixing artefact inside S2 cannot produce the same axis inside S1 alone or inside S3 alone. This independently confirms F-081's pan-PT claim. (2) THIN POSITION WINDOWS (pooled per condition, library+depth+glom+tiles+position removed): the opposing structure survives at nearly fixed position but is modest - AKI Fibrinogen-vs-Dediff -0.151/-0.259/-0.038/-0.107 across windows 0.36-0.44, 0.42-0.50, 0.48-0.56, 0.54-0.62 (controls -0.006/-0.064/+0.095/+0.036) and Fibrinogen-vs-E2F +0.116/-0.092/-0.173/-0.285 (controls -0.064/-0.085/+0.042/+0.025). Mean AKI Fib-Dediff about -0.14 vs control about +0.015. Real, consistent in sign for Fib-Dediff in all four windows, but weak. (3) THE AXIS IS ENTANGLED WITH IDENTITY. Using marker sets defined from CONTROL kidneys only (top 60 genes separating control PT-S1 from control PT-S3), inside AKI PT-S2 at matched position the axis correlates with S1-like identity at -0.394/-0.252 and with S3-like identity at +0.206/+0.191, against controls -0.055/-0.009 and +0.003/-0.005. So moving along the axis DOES mean looking less like S1 and somewhat more like S3. The loss-of-S1 half is large and is confirmed cell-intrinsically by the Round-19 within-tubule test (Early_S1_Homeostatic -0.102/-0.092 within the same tubule); the gain-of-S3 half is NOT confirmed within tubules (Late_S3_Homeostatic -0.017/-0.000, per F-092) and is therefore most likely residual axial-position attenuation rather than real distalization. (4) UNDERPOWERED VARIANT TO AVOID: refitting the whole axis inside a single kidney's thin window (n about 190-360) is unstable - PC1 flips sign between windows (loading agreement +0.527, +0.776, -0.807, -0.938) and controls behave identically, because PC1 and PC2 variance are close (0.21 vs about 0.19). Do not quote that version; pool kidneys or use the per-segment test instead. CONCLUSION AND WORDING: the axis is not reducible to S1-vs-S3 mixing, but it is not independent of axial identity either. The defensible statement is that the cycling end has LOST early-PT identity, not that it has moved toward S3, and that the axis is defined by what tubules do (secrete vs dedifferentiate and cycle) rather than by where they are, while remaining correlated with where they are. Prototype: scratchpad severity/{bleed_test,bleed_test2}.py.",
+      "trust": "measured",
+      "under": {
+        "cohort": "2v2_mouse_1_human_donor",
+        "method": "coast",
+        "segmentation": "v4fix"
+      },
+      "sources": [
+        "docs/knowledge.json"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-081"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-092"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-065"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "L-010",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "aki",
+        "novelty",
+        "prior_art",
+        "injury_state_axis"
+      ],
+      "title": "Prior art for the AKI injury-state axis: the two PT states and their segmental association are known; continuous within-segment position and the spatial-scale split are not found in what was read",
+      "summary": "Novelty review for the Fig. 4 AKI story (closes part of Q-001). READ IN FULL this session: Melo Ferreira 2021 JCI Insight 6(12):e147703 (PMC8262485). Its scRNA-seq of 6h mouse IRI identifies 'two clusters of injured PT cells highly expressing either Havcr1 or fibrinogen (Fga, Fgb, Fgg)'; the Havcr1 cluster 'PT (S3-OS)' expresses S3 markers while 'the PT fibrinogen cluster also had some expression of Havcr1, but was rich in Fga, Fgb, and Fgg and markers of the more cortical S1 and S2 PT markers'. THIS IS DIRECT PRIOR ART for the segmental association of our two poles (secretory=proximal, dedifferentiated/KIM-1=distal) and it must be cited as such; we cannot claim that association as new. Limits of that paper relative to ours: n=1 mouse per model, single 6h timepoint, 55um Visium spots, discrete clusters only, no continuous position, no analysis relating the two injured clusters to each other, and no spatial-scale/autocorrelation analysis; its own stated novelty is immune colocalisation (Atf3 in PT S3-OS with neutrophils; Mdk with macrophages in CLP). ALSO OBTAINED AND SEARCHED IN FULL TEXT this session: Wang et al. 2026 Nat Commun 17:5038 (PMC13407907, doi 10.1038/s41467-026-72679-z), single-cell Stereo-seq + snRNA of rat IRI (Stereo-seq Con/1/3/7/21 DPI; snRNA Con/0.5/1/2/3 DPI). Six PT subclusters (PTS1_2, PTS3, proliferative PT, transitional PT, injured PT, adaptive PT); spatial S1/S2 vs S3 inferred from segment markers, i.e. discrete. Its pseudotime (PT_C1->PT_C4, 'a continuous transition... a progressive shift from an injury response toward active proliferation') is INJURY PROGRESSION IN TIME, not anatomical position. Full-text search returns ZERO hits for fibrinogen/Fga/Fgb/Fgg, Moran, spatial autocorrelation, or neighborhood, so it contains neither our secretory pole nor any spatial-scale analysis. IMPORTANT CONVERGENCE: its central finding is Acsm2 marking proliferative PT and protecting in knockout/overexpression mice; Acsm2 is independently in OUR cycling-end gene list (round-19 'newly rises along S2 in AKI'), which is external support for that pole. ALSO CHECKED: Wehbi et al. 2026 (PMC13803888, Crot/peroxisomal IRI) uses discrete PTS3 and temporal pseudotime, with no spatial autocorrelation and no fibrinogen. PREVIOUSLY READ IN FULL (see memory fibrinogen-literature, 2026-12-14/15): Krishnamoorthy 2011, Hoffmann 2012, Ajay 2012, Craciun 2014 establish tubular fibrinogen induction after IRI and its functional role; Kirita 2020 PNAS and Gerhardt 2021 PNAS establish FR-PTC and Vcam1+/Ccl2+ failed-repair PT states (neither mentions fibrinogen); Lake 2019 reports FGA/FGB in a healthy human S3-like PT cluster; Xuanyuan 2025, Polonsky 2024, the Humphreys-lab HybISS 2024 paper and Dixon 2022 are spatial AKI studies that do not condition on nephron position. NET POSITION: do NOT claim as new (a) fibrinogen induction in injured PT, (b) the existence of a fibrinogen-high injured PT state distinct from a KIM-1-high state, (c) its association with cortical/S1-S2 versus S3 identity, (d) dedifferentiation/proliferation as an injury response. Defensible as new in what was read: (i) resolving both responses CONTINUOUSLY WITHIN a single segment label rather than between clusters, (ii) showing they are two ends of ONE reproducible axis that predicts held-out genes and transfers across animals, (iii) the orthogonal burden dimension, and (iv) the spatial-scale separation (secretory 300-450um regional and pan-tubular versus cycling tubule-autonomous below ~120um). Caveat already on record: our own earlier measurement found segment labels give nearly the same fibrinogen patchiness as continuous position (0.215 vs 0.211), so fibrinogen alone does not demonstrate continuous-over-discrete; claims (i)-(iv) must carry it. STILL UNREAD and should be checked before submission: Rudman-Melnick 2020 JASN (PMC7790221, local), Buse 2024 iScience (PMC10914483, local, reversible STC phenotype - directly relevant to the continuum claim), Chen 2022 kidney-fibrosis epithelial injury atlas (PMC9742301, local), Li 2022 Cell Metab, Sorensen-Zender 2013.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/lit/fibrinogen/PMC8262485.main.txt",
+        "results/lit/aki_axis/PMC13407907.txt",
+        "results/lit/aki_axis/PMC13803888.txt"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-093"
+        },
+        {
+          "rel": "reviews",
+          "target": "Q-001"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-004"
+        }
+      ]
+    },
+    {
+      "id": "L-011",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "aki",
+        "prior_art",
+        "stc",
+        "dedifferentiation",
+        "hypotheses"
+      ],
+      "title": "Buse 2024 iScience (read in full): the injured PT phenotype is transient and REVERSIBLE, is segment-split (STC-S1 vs STC-S2/S3), and its marker set is almost exactly our cycling pole",
+      "summary": "Buse et al. 2024, iScience 27:109255 (PMC10914483), read in full. Lineage tracing in PEC-rtTA quadruple-transgenic mice, unilateral IRI 35 min, male, 9 wk, n=3/timepoint at 8/24/48 h and 6/12/28 d; CD13+ FACS then 10x scRNA-seq; irreversible LacZ plus reversible H2B-eGFP tags cells that ever entered the 'scattered tubular cell' (STC) phenotype. CORE CLAIM: 'any differentiated proximal tubular cell (PT) may transition into a specific injured phenotype' and 'STCs re-differentiate back into fully differentiated PTs upon the resolution of the injury', i.e. a 'transient and reversible' adaptive transcriptional programme, not a fixed cell type or a resident progenitor. This SUPPORTS our continuum framing (F-080) against any fate-switch wording. DIRECTLY RELEVANT DETAILS: (1) STC markers are Havcr1, Anxa2, Anxa3, S100a6, Spp1, Krt8/18, Lgals3, Sfn, Cryab, Rbp4, Krt20 - almost exactly our cycling/dediff pole from the unsupervised genome-wide PC1 (Krt8/20, Anxa2/3, Lgals3, Cryab, S100a6, Plau, Havcr1), so our +PC1 end IS the STC programme under another name and must be described as such. Note Spp1 is listed as an STC marker here while in our data Spp1 sits at the SECRETORY pole, a discrepancy to resolve (our single-cell data show Spp1+ in 92-99% of PT cells in every axis bin, F-083, so Spp1 detection is near-ubiquitous and only its level is polarised). (2) THE PHENOTYPE IS SEGMENT-SPLIT: they define separate STC-S1 and STC-S2/S3 clusters, 'as they displayed unique gene signatures of the proximal tubule segment S1 and -S2/S3 together with STC markers', and note these resemble Kirita's injured S1/S2 and injured S3. So segment-conditioned injured states are established prior art at CLUSTER level; our contribution remains the continuous within-segment resolution. (3) SEGMENT-DIFFERENTIAL BIOLOGY WE CAN TEST CONTINUOUSLY: 'Sox9 ... was expressed only in STC-S2/S3 and not in STC-S1'; PROGENy TNFa/p53/NF-kB/MAPK/VEGF/WNT/EGFR 'upregulation occurred particularly in S3 segments, which are more susceptible to ischemia'; ferroptosis genes 'Chac1, Acsl4, Hmox1 ... particularly in the STC-S3 fraction'; and at 12 d 'cell cycle and proliferation markers were found to be activated only in STCs-S1/S2', which they attribute to hyperfiltration after nephron loss. (4) STC HETEROGENEITY: three subclusters - STC-A (normal-PT-like, present in uninjured kidneys), STC-B (inflammatory: Havcr1, Cxcl16, Cd74, MHC genes, complement, loss of terminal differentiation), STC-C (Krt8/18, Vimentin, Akap12). An inflammatory-versus-structural split inside the injured compartment is therefore already described, though without position or spatial scale. (5) TIMING: STC-S1 and STC-S2/S3 appear 8 h, peak 24 h, fall by 48 h; proliferating STC (pSTC; Ki67, Top2a, Stmn1) appears 24 h, peaks 48 h, gone by day 12; at 4 wk STCs are 0.4% of PT and Havcr1 remains elevated only in S3. Our cohort is a single early timepoint, so our axis is a snapshot of this sequence and we must not infer trajectory from it. (6) LINKS TO THE MALADAPTIVE LITERATURE: failed-repair/maladaptive PT = Vcam1, Ccl2, Pdgfd (Kirita 2020, Gerhardt 2021); Balzer et al. maladaptive/profibrotic PT with pyroptosis and ferroptosis; Rudman-Melnick 'mixed-PT' (Sox4, Cd24, Vimentin). Buse argues these are 'the same cell population at different stages of differentiation'. LIMITATIONS: unilateral IRI, male only, CD13+ sorting may exclude the most severely injured PT, no spatial information at all, no positional analysis.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/lit/aki_corpus/PMC10914483.txt"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-010"
+        },
+        {
+          "rel": "supports",
+          "target": "F-080"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "reviews",
+          "target": "Q-001"
+        }
+      ]
+    },
+    {
+      "id": "Q-010",
+      "kind": "open_question",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "hypotheses",
+        "literature_driven",
+        "coast"
+      ],
+      "title": "Literature-derived hypotheses testable with COAST position that the source papers could not test (from L-010, L-011)",
+      "summary": "Each item below is a claim the literature makes at CLUSTER or SEGMENT level that our continuous axis can test at within-segment resolution on our own data. They are leads, not results. H1 FERROPTOSIS IS DISTAL: Buse 2024 reports ferroptosis genes Chac1, Acsl4, Hmox1 'particularly in the STC-S3 fraction'. Test whether a ferroptosis score rises continuously along COAST position and whether it sits on the cycling pole of PC1; note Chac1 is already in our Round-20 Early_Stress_0in set and Hmox1 loads on the cycling pole, so the two may dissociate along position. H2 SOX9 IS SEGMENT-RESTRICTED: Buse reports 'Sox9 ... expressed only in STC-S2/S3 and not in STC-S1'. Test the continuous position profile of Sox9 within AKI PT and whether its onset coincides with the S1/S2 boundary or lies inside S2. H3 THE STC PROGRAMME IS OUR CYCLING POLE: score Buse's STC marker set (Havcr1, Anxa2, Anxa3, S100a6, Krt8/18, Krt20, Lgals3, Sfn, Cryab, Rbp4) on our axis; it should load with +PC1. If it does, we can rename our pole in the field's own vocabulary and then ask the question the field has not: where along the nephron does STC-ness peak, and is that position stable between animals? H4 INFLAMMATORY VERSUS STRUCTURAL INSIDE THE INJURED COMPARTMENT: Buse's STC-B (Havcr1, Cxcl16, Cd74, MHC, complement) versus STC-C (Krt8/18, Vimentin, Akap12) is an inflammatory-vs-structural split with no position or spatial scale attached. Test whether that split is our PC1, our orthogonal burden PC2, or a third direction, and whether STC-B is regional like our secretory pole. H5 SPP1 DISCREPANCY: Buse lists Spp1 as an STC (cycling-pole) marker whereas Spp1 sits at our secretory pole. Our F-083 single-cell result (Spp1+ in 92-99% of PT cells in every bin) suggests detection is ubiquitous and only level is polarised. Resolve explicitly, because Spp1 is used in the Fig. 4 panels. H6 S3 VULNERABILITY AS A GRADIENT NOT A LABEL: multiple papers assert S3 is the most ischaemia-susceptible segment and Melo Ferreira localises Havcr1 to the outer stripe. Test whether susceptibility is a step at the S2/S3 boundary or a continuous ramp, which is a direct continuous-beats-discrete demonstration using a claim the field already accepts. H7 TIME VERSUS POSITION: Buse gives a clean sequence (STC 8-24 h, proliferating STC 24-48 h, resolution by day 12) and Wang 2026 orders PT states along a temporal pseudotime. Our cohort is one early timepoint, so our axis is a snapshot. Ask whether our axis is better explained as position or as local time-since-injury; if the latter, the regional 300-450 um secretory patches would be tissue that was reperfused later. This is the single most important alternative explanation for our axis and is currently untested. H8 ACSM2: Wang 2026 shows Acsm2 marks proliferative PT and is protective in knockout/overexpression mice; Acsm2 is independently in our cycling-end list. Test its continuous position profile and whether it tracks PC1 beyond proliferation. H9 LATE S1/S2 PROLIFERATION: Buse finds that at 12 d 'cell cycle and proliferation markers were activated only in STCs-S1/S2' and attributes it to hyperfiltration. Not testable in our single early timepoint; record as a prediction for any later-timepoint cohort.",
+      "trust": "agent_claim",
+      "under": {},
+      "sources": [],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-011"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-010"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "L-012",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "aki",
+        "prior_art",
+        "fr_ptc",
+        "kirita",
+        "hypotheses"
+      ],
+      "title": "Kirita 2020 PNAS (read in full): injured PT states retain segment identity (injured S1/2 vs injured S3), FR-PTC is a late scattered state, and FR-PTC markers occur in HEALTHY human kidney",
+      "summary": "Kirita, Wu, Uchimura, Wilson, Humphreys 2020, PNAS 117:15874 (PMC7355049), read in full. snRNA-seq, mouse bilateral IRI 18 min, n=3 per group, timepoints 4 h, 12 h, 2 d, 14 d, 42 d; 99,935 AKI nuclei plus 26,643 healthy; Harmony integration. PT subclustering gives healthy S1/S2/S3 plus four injury states. KEY PRIOR ART FOR OUR SEGMENT CLAIM: the acute states are annotated 'injured S1/2' and 'injured S3', are composed mainly of 4 h and 12 h cells, express Myc and Havcr1, and 'shared a part of differentially expressed genes of healthy S1 and healthy S2 as its DEGs' - i.e. injured PT states retain their segment identity. Together with Melo Ferreira 2021 (L-010) and Buse 2024 (L-011) this makes segment-conditioned injury states firmly established prior art at cluster level; our continuous within-segment resolution remains the contribution. OTHER STATES: 'severe injured PT' adds Krt20 and heat-shock genes and is enriched for CELL CYCLE ARREST, whereas 'repairing PT' arises at 2 d with mitotic cell-cycle terms and Top2a and has the highest cycling fraction. This is a documented dissociation between ARREST and PROLIFERATION that our PC1 currently lumps at the cycling pole (Arrest loads only +0.06 to +0.13 while E2F loads +0.43), so test whether Cdkn1a-type arrest and E2F-type cycling separate along our axis or along position - the literature predicts they are different states. FR-PTC: a distinct late cluster (Vcam1, Dcdc2a, Sema5a) that down-regulates terminal differentiation markers Slc5a12, Slc22a30 and Slc7a13, arises at 2 d, reaches ~30% of PT at 14 d and ~8% at 6 wk, is proinflammatory (NF-kB and Relb regulons; Tcf7l1/Wnt), and by Monocle2 forms an ALTERNATE BRANCH off the successful-repair trajectory rather than a point on it. By immunofluorescence 'Vcam1-positive FR-PTCs emerged within Kim1-positive injured tubule in a scattered manner at 2 d after IRI'. Our cohort is early, so FR-PTC is probably absent or minimal in our data; check Vcam1/Dcdc2a/Sema5a before claiming our axis spans repair outcomes. DIRECTLY RELEVANT TO OUR HUMAN DATA (F-056): 'We could detect FR-PTC marker expression in apparently healthy human kidneys... located in a scattered fashion, adjacent to normal proximal tubule cells, throughout the proximal tubule' (VCAM1 and DCDC2 in Human Protein Atlas images), concluding 'a conserved injury response occurs in individual, isolated cells even during homeostasis'. Our healthy human micro-focal stress patches should be tested against the FR-PTC marker set; if they match, that is prior art for their existence and our contribution becomes their spatial organisation and positional distribution, not their discovery. REGIONAL STROMAL ASYMMETRY RELEVANT TO OUR MYOFIBROBLAST RESULT: cortical fibroblasts up-regulate Acta2 and Col1a1 only transiently with a peak at 2 d and then revert, whereas medullary fibroblasts sustain Acta2 to 6 wk; verified by immunofluorescence. Our peritubular myofibroblast enrichment around the secretory pole should therefore be interpreted against a cortex-versus-medulla fibroblast difference that already exists. Ligand-receptor: Ccl2-Ccr2 signalling comes first from fibroblasts and endothelium, then leukocyte-leukocyte at 2 d, and only later from FR-PTC; 'proximal tubule destined for successful repair minimally up-regulated Ccl2 even in acute injury'. No spatial transcriptomics, no positional analysis, no spatial autocorrelation anywhere in the paper.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/lit/aki_corpus/PMC7355049.txt"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-011"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-010"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-056"
+        },
+        {
+          "rel": "reviews",
+          "target": "Q-001"
+        }
+      ]
+    },
+    {
+      "id": "L-013",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "aki",
+        "prior_art",
+        "gerhardt",
+        "injury_spread",
+        "hypotheses"
+      ],
+      "title": "Gerhardt 2021 PNAS (read in full): injury STARTS at the cortico-medullary boundary and SPREADS to cortex over weeks - a positional injury front, and the key alternative reading of our axis",
+      "summary": "Gerhardt, Liu, Koppitch, Cippa, McMahon 2021, PNAS 118:e2026684118 (PMC8271768), read in full. Krt20-T2A-CreERT2 INTACT lineage tracing, moderate bilateral IRI (18 min), snRNA-seq of GFP+ injured PTC nuclei at day 7 ('early', n=2) and day 28 ('late', n=3) plus controls. MOST IMPORTANT POINT FOR US - INJURY IS A POSITIONAL FRONT THAT MOVES: 'the predominant location of these cells shifted from the cortico-medullary boundary (CMB) in early injured samples to the outer cortex at 28 d'; 'Cells with cluster 11 characteristics are evident at the site of primary injury in the hypersensitive S3 proximal tubule segments'; and the paper's own summary, 'even moderate IRI is associated with a lasting injury, which spreads from the CMB to cortical regions'. Ki67-CreERT2 fate mapping separates the origins: labelling replicating cells on days 2-3 then scoring day 28 gives 89% of Vcam1+/Ccl2+ cells at the CMB GFP+ but only 27% in the cortex, so cortical late-injured cells largely did NOT arise from early injury-invoked replication and represent 'late-arising sites of secondary PTC injury'. CONSEQUENCE FOR OUR STORY: at a single early timepoint, a front that begins distally (S3/late-S2 at the CMB) and spreads proximally would generate precisely our axis - cycling/dedifferentiated distally where primary injury began, secretory/acute-phase proximally in not-yet-or-secondarily injured tissue. This is the concrete mechanism behind Q-010 H7 (position versus local time-since-injury) and it is now a LITERATURE-SUPPORTED alternative reading of F-078, not a speculative one. It is also an opportunity: nobody has measured that front CONTINUOUSLY, and our axis is exactly the instrument for it. Reframing our result as 'COAST locates the injury front along the nephron and shows what sits on each side of it' is defensible, builds on an accepted phenomenon, and sidesteps the novelty overlap in L-010/L-011/L-012. OTHER TESTABLE ITEMS: (1) Cdh6 and Cdh13, normally descending-thin-limb markers, are DE NOVO up-regulated in injured PTC (immunofluorescence-confirmed) - a non-PT identity gain that our F-092/F-093 'loses S1 identity but does not gain S3' result should be tested against; the identity the cycling pole gains may be DTL-like rather than S3-like. (2) Slc7a12, a FEMALE-specific S3 marker, is ectopically activated in male PTC after IRI (RNAscope-confirmed, also seen after ureteral obstruction); our specimens are all male (memory all-specimens-male), so this is directly testable and would be a striking continuous-position result. (3) Clusters 3 and 7 (S2/3 and S1) show Hsf1 and Hcfc1 regulon activity with reduced Hnf4a - a 'stressed transcriptional state' that retains segment identity, which resembles our secretory pole; compare. (4) Early injured cells show Hippo/Tead1 and E2f3 regulons; late injured show NF-kB (Nfkb1/2, Rela, Relb, Bcl3) and AP-1 (Jun, Junb, Jund, Fosl2) plus Smad3. (5) CONTRADICTS THE G2/M DOGMA: 'neither snRNA-seq analysis nor immunolocalization of p-H3+ cells identified G2/M arrest' in Vcam1+ cells; <0.5% of day-28 Vcam1+ cells were p-H3+. They conclude 'G2/M arrest may not be a cell-intrinsic feature of proinflammatory PTCs'. Our Cdkn1a/arrest programme should therefore not be described as G2/M arrest. (6) HEALTHY-KIDNEY BASELINE, matching Kirita (L-012): rare Krt20+/Vcam1+ PTC exist in healthy 3-month mouse kidney, some Relb+/Il34+/Dock10+, and Vcam1+ PTC increase markedly from 3 to 18 months; rare Vcam1+ and Vcam1+/Havcr1+ PTC are also reported in normal adult human kidney. Our healthy human micro-focal stress patches (F-056) must be checked against this before any novelty claim. (7) Human relevance: Vcam1, Ccl2, Nfkb1 and Dock10 are all elevated in chronically injured human transplant biopsies. LIMITS: no spatial transcriptomics, positions are scored as cortex versus CMB regions by immunofluorescence only, and the two timepoints are day 7 and day 28, both later than our cohort.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/lit/aki_corpus/PMC8271768.txt"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-012"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-078"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-056"
+        },
+        {
+          "rel": "reviews",
+          "target": "Q-010"
+        }
+      ]
+    },
+    {
+      "id": "L-014",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "aki",
+        "prior_art",
+        "mixed_identity",
+        "developmental",
+        "ambient"
+      ],
+      "title": "Rudman-Melnick 2020 JASN (read in full): injured PT form MIXED-IDENTITY cells expressing distal markers (Umod, Aqp2, Slc12a1/3) - which collides with our ambient-bleed controls - plus a developmental Sox4/Cd24a programme",
+      "summary": "Rudman-Melnick et al. 2020, JASN 31:2793 (PMC7790221), read in full. scRNA-seq (DropSeq), unilateral IRI 30 min, 4-week-old male Swiss-Webster, days 1, 2, 4, 7, 11, 14, 54,730 cells; validated throughout by qPCR, Western, CISH and single-molecule RNAscope with Imaris quantification. THE FINDING THAT MATTERS MOST TO US - MIXED-IDENTITY CELLS: at days 1-4 a cluster appears with 'unexpected overlapping expression of the collecting duct marker Aquaporin 2 (Aqp2) and the loop of Henle marker Umod, along with both proximal (Kim1) and distal (Lcn2) nephron tubule segment injury markers', also Slc12a3 and Slc12a1, plus activated-fibroblast (Ctgf, Col1a2, Cald1) and immune (Ccl5, Lyz2) markers. They defend it hard: DoubletDecon removal 'did not affect the presence and gene expression signature of this cluster', and RNAscope with nuclear DAPI 'verified the presence of multiple renal tubule segment markers within the same cell', with Imaris quantification of Umod and Aqp2 transcripts inside Slc34a1-positive tubules (p<0.0001 vs control), reproduced in two independent cohorts and resolving by day 14. CONSEQUENCE FOR OUR ANALYSES: F-075 and the Round-9/16 audits treat distal transcripts inside PT units (Umod, Slc12a3) as AMBIENT BLEED and adjust them away. If mixed identity is real biology, part of what we remove as contamination is injury signal, and our 'loss of axial identity without gain of S3 identity' (F-092, F-093) may really be a GAIN OF DISTAL/MIXED identity that our controls delete by construction. This is a concrete, testable confound in our own pipeline and should be checked before the figure: compare distal-marker levels inside PT units against the ambient model's prediction, and test whether any excess tracks our axis. Note Gerhardt (L-013) independently reports de novo Cdh6/Cdh13 (descending-thin-limb markers) in injured PT, so two papers converge on injured PT acquiring distal identity. DEVELOPMENTAL REACTIVATION: Sox4 and Cd24a are induced, with Lhx1, Hes1, Pou3f3 and Hox genes across the course. Sox4 shows 'a strong inverse relationship with Slc34a1' and by RNAscope is confined to remaining Kim1-positive tubules at days 4-7, so Sox4 marks PT dedifferentiation; Cd24a is 'substantially more enriched in the Lcn2-positive tubules than in the Slc34a1-positive proximal tubules', so Cd24a primarily marks DISTAL injury. A day-7/11 'dedifferentiated-prox' cluster carries Sprouty1, Nephronectin, Foxc1, Osr2, Notch2, Jag1. NOVEL INDUCED GENES WE CAN POSITION: Ahnak, Sh3bgrl3, Col18a1 and Myh9 - Myh9 is 'essentially absent in normal proximal tubules' but strongly induced in all tubules at days 1-2, validated by CISH inside Aqp1+ tubules; Vim and Col18a1 are induced inside Slc34a1+ tubules (mesenchymal phenotype) and pair with stromal Cd44, Gpc4 and Itgb1 as epithelial-to-stromal crosstalk. A persistent interferon signature (Ifi27, Ifit2, Ifit3, Ifitm3, Ifi44) appears in injured PT AND in collecting duct and distal tubule. Clu is broadly induced. RELEVANT TO OUR SPP1 DISCREPANCY (Q-010 H5): 'we observed some normal Spp1 expression, mostly in the distal nephron tubule segment; however, UIR caused widespread Spp1 elevation in both medulla and cortex' - so Spp1 is natively a distal gene, which may explain why it behaves differently from the other secretory-pole genes in our data. AGE: identical injury in 4-week versus 10-week mice gives recovery versus fibrosis, with Sox4 and Cd24a remaining elevated at days 7 and 14 only in the older animals; our mice are adult, so we sit on the maladaptive side. LIMITS: n=1 per day for days 1, 2, 4 and n=2 for days 7, 11, 14 in the sequencing; whole-cortex dissociation; no spatial transcriptomics and no positional analysis.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/lit/aki_corpus/PMC7790221.txt"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-013"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-012"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-075"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-092"
+        },
+        {
+          "rel": "reviews",
+          "target": "Q-010"
+        }
+      ]
+    },
+    {
+      "id": "L-015",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "aki",
+        "prior_art",
+        "kpmp",
+        "lake2023",
+        "degenerative_adaptive"
+      ],
+      "title": "Lake 2023 Nature KPMP atlas (read in full): our two poles map onto the field's DEGENERATIVE (SPP1/CLU/IGFBP7) and ADAPTIVE (HAVCR1/VCAM1/DCDC2) states - adopt that vocabulary",
+      "summary": "Lake et al. 2023, Nature 619:585 (PMC10356613), read in full. KPMP/HuBMAP/HCA human atlas: >400,000 nuclei/cells, 45 reference and 48 diseased kidneys, snCv3 + scCv3 + SNARE2 multiome + Slide-seq2 + Visium + 3D imaging of ~1.2M neighbourhoods; 51 cell types and 28 ALTERED CELL STATES grouped as cycling, transitioning, adaptive (successful or maladaptive repair) and degenerative (damaged or stressed). THE KEY MAPPING FOR OUR STORY: their DEGENERATIVE state is defined by 'elevated expression of the known injury markers SPP1, CST3, CLU and IGFBP7' with a shared FOS/JUN regulatory signature; their ADAPTIVE PT (aPT) state carries 'VCAM1, DCDC2 and HAVCR1' plus CDH6 and maps onto rodent failed repair. Our secretory pole (Spp1, Clu, Igfbp7, fibrinogen, acute phase) is therefore the DEGENERATIVE state and our cycling/dediff pole (Havcr1, Krt8/20, Anxa2/3, proliferation) is the ADAPTIVE/repair state, in the field's own terms. We should adopt this vocabulary rather than invent names; note Igfbp7 and Clu are already in our F-016/F-021 gene sets. CRITICAL TIMING POINT, REINFORCING Q-010 H7: mapping their states onto mouse AKI shows degenerative states 'arose early in mice after injury' and were 'largely depleted in recovered mouse kidneys, consistent with possible cell death or a progression into repair states', whereas adaptive states persist to 6 weeks. If our axis runs degenerative -> adaptive, it is at least partly an axis of LOCAL TIME SINCE INJURY or of progression, not purely anatomical position. Combined with Gerhardt's CMB-to-cortex front (L-013), this is now the dominant alternative reading of F-078 and must be tested before the figure. OUTCOME DATA: in NEPTUNE (193-199 patients) aTAL early-repair signatures predict ESRD or 40% eGFR decline (P=0.003) and aPT signatures do too (P=0.021), while DEGENERATIVE signatures do NOT (P=0.55). So the two poles differ in prognostic meaning, which is a strong framing for why resolving them matters. Late aPT and aTAL express CDKN1A, CDKN1B, CDKN2A and CCL2, i.e. a senescence/SASP signature. OTHER USEFUL CONTENT: adaptive epithelia show 'epithelial differentiation, morphogenesis, mesenchymal differentiation and EMT' with 'marked downregulation of transporters critical to their normal function' - the loss-of-identity phenotype we measure; a parallel adaptive TAL state (aTAL) marked by PROM1/CD133, DCDC2 and ITGB6 with downregulated EGF, originating from C-TAL, which is directly relevant to our distal-segment analyses (F-052) and to our observation that distal tubules participate in the fibrinogen territories (L-013/F-090); repair trajectories ordered early (PROM1, DCDC1, HAVCR1, SPP1) to mid to mature; adaptive epithelia recruit IMMUNE cells first (early repair) then STROMA (mid-repair) via FGF, BMP, WNT, EGF, IGF and TGF-beta, with NRG1/NRG3 for stromal and macrophage recruitment - relevant to our peritubular myofibroblast enrichment around the secretory pole; aStr comprises MyoF, cycling MyoF and adaptive fibroblasts (POSTN, FAP, ACTA2, collagens). Spatial: aTAL niches colocalise with aStr (COL1A1) and lymphoid/myeloid cells; 3D imaging shows CD3+ T cells almost exclusively in damaged/fibrotic neighbourhoods while myeloid cells sit in healthier repairing niches. Degenerative CD cells and DEFB1 mark medullary cast/sloughing regions. CAVEAT THEY STATE: altered states also appear in REFERENCE tissue, where 'they might arise from ischaemic stress during sample acquisition or normal ageing' - directly relevant to our healthy human micro-focal stress patches (F-056), which may be procurement ischaemia rather than biology.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/lit/aki_corpus/PMC10356613.txt"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-014"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-013"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "contradicts",
+          "target": "F-078"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-056"
+        },
+        {
+          "rel": "reviews",
+          "target": "Q-010"
+        }
+      ]
+    },
+    {
+      "id": "L-016",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "aki",
+        "prior_art",
+        "etiology",
+        "ferroptosis",
+        "necroptosis",
+        "cyp4a14"
+      ],
+      "title": "Chen 2023 Cell Death Dis (read in full): five AKI aetiologies, seven SEGMENT-ANNOTATED PT states, a ferroptosis-vs-necroptosis fate split, and three direct convergences with our own gene lists",
+      "summary": "Chen Z. et al. 2023, Cell Death Dis 14:318 (PMC10175265), read in full (results and discussion). scRNA-seq of five mouse AKI aetiologies - cisplatin (CP), IRI, unilateral ureteral obstruction (UUO), folic acid (FA), sodium oxalate (SO) - plus control; 80,689 cells, 20 cell types, SoupX ambient correction and Harmony. MODEL GROUPING: FA and SO resemble UUO rather than IRI or CP in immune and parenchymal proportions, attributed to crystal-induced intrarenal obstruction; CP and IRI have distinct injury characteristics. So our IRI findings should not be generalised to AKI as a whole. SEVEN PT STATES, AGAIN SEGMENT-ANNOTATED (further prior art for L-010/L-012/L-014): Healthy S1, Healthy S2, Injured S1 (Slc34a1/Slc5a2/Havcr1), Maladaptive S1 (Fxyd5), NewInjured (Krt20), Proliferative (Mki67), Injured S3 (Slc5a10/Havcr1). IMPORTANT FOR HOW WE DESCRIBE OUR CYCLING POLE: ranking pro-inflammatory and pro-fibrotic scores, Maladaptive PT is highest, Havcr1 Injured-S1 next, but 'NewInjuredPT (Krt20) exhibited weak inflammatory and weak fibrotic properties with pro-fibrosis scores even lower than Healthy-S1 PTCs'. They conclude Maladaptive and Havcr1 PT, 'but not novel Krt20 PTCs', drive pro-inflammatory and pro-fibrotic levels. Krt20 sits in our cycling pole, so that pole is not automatically the pathogenic one; combined with Lake 2023 (L-015), where adaptive signatures predict progression but degenerative ones do not, the prognostic ordering of our two poles is genuinely unsettled and we should not assert it. TWO-FATE TRAJECTORY WITH DISTINCT DEATH MODES: Monocle gives cellfate1 (Maladaptive, Proliferative, part of Krt20; necroptosis genes) and cellfate2 (remaining Krt20 and Injured-S3; ferroptosis genes), with Injured-S1 at the bifurcation node. Ferroptosis pathway activity is significantly raised in PT across ALL five models; necroptosis in CP, UUO, IRI and SO; pyroptosis only in UUO and IRI, and PT have the LOWEST pyroptosis activity of any cell type. This is a concrete, position-testable prediction: if our two poles correspond to these two fates, ferroptosis and necroptosis gene sets should separate along our axis - and Buse (L-011) independently places ferroptosis genes (Chac1, Acsl4, Hmox1) in the S3 fraction. THREE DIRECT CONVERGENCES WITH OUR DATA: (1) Cyp4a14 is among their 18 unsupervised AKI-PT biomarkers, and Cyp4a14 is already one of our strongest position results (F-076 lead: control +0.153/+0.097 versus AKI -0.195/-0.159; also top of our round-19 slope-change list). (2) Xbp1 and Atf3 are among the nine SCENIC transcription factors governing distal-segment function and apoptosis/autophagy; Xbp1 is our secretory-pole regulator and Atf3 our early-stress gene (F-091), so these are not PT-specific factors and our interpretation must allow for that. (3) S100a6, which sits in our cycling pole, is shown here to be MORE expressed in endothelial cells than in PT, so S100a6 in tubule aggregates may be partly endothelial. ALSO: SPP1 is one of the ligand-receptor pathways significantly enriched between Arg1+ M2 macrophages and tubular cells across models, so our Spp1 focal fields may be macrophage-coupled rather than tubule-intrinsic - testable against our peritubular immune data. Distal segments (DCT, LOH, CD) retain normal transport function and show only mild apoptosis/autophagy, supporting PT as the vulnerable segment. Cytoskeletal remodelling (Tmsb4x, Arpc1b) is pervasive in injured PT at transcript, protein and phosphoprotein level. LIMITS: n=2 per group, early timepoints only, proteomics from UUO alone, no spatial data and no positional analysis.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/lit/aki_corpus/PMC10175265.txt"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-015"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-011"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-076"
+        },
+        {
+          "rel": "reviews",
+          "target": "Q-010"
+        }
+      ]
+    },
+    {
       "id": "L-017",
       "kind": "literature_review",
       "area": "literature",
@@ -4346,6 +5878,115 @@
       ]
     },
     {
+      "id": "F-096",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "injury_front",
+        "position_vs_time",
+        "spatial_confound",
+        "pc1_axis"
+      ],
+      "title": "The AKI injury-state axis is NOT a cortico-medullary injury front: nephron position survives the most flexible spatial model, and a second, focal spatial field exists alongside it",
+      "summary": "scratchpad severity/front_test.py and front_test2.py, answering Q-010 H7 and the L-013 (Gerhardt) alternative reading of F-078. PC1 recomputed per kidney from the 9 residualised programmes with LIBRARY SIZE ONLY removed - nothing spatial residualised out, because residualising on depth or tiles would delete the field under test. Oriented KIM1>0, PT-S1/S2/S3, injury-blind axis t_blind. (T1) VARIANCE PARTITION of PC1: AKI position R2=0.555/0.559 vs depth R2=0.233/0.067 vs free 500um tile dummies R2=0.499/0.339; partial R2 of position GIVEN the full tile model = 0.365/0.484; partial R2 of tiles given position = 0.286/0.227. Controls: position 0.081/0.193, tiles 0.174/0.179, partial pos|tiles 0.037/0.149. Both geometries are real in AKI and separable, and position is the larger. (T-A) WITHIN-TILE Spearman of PC1 vs position, size-weighted over tiles with >=15 units, against a 200x within-tile position-permutation null: AKI 1500um rho=0.499/0.618 (z=27.8/40.8), 800um rho=0.435/0.593 (z=20.1/35.5); controls 1500um 0.191/0.290, 800um 0.180/0.272. A spatial front is flat inside an 800um tile and cannot produce this. (T-B) NEIGHBOUR PAIRS <150um apart with |dt|>=0.08, same permutation null: AKI frac=0.661/0.716 vs null 0.518/0.513, z=13.1/22.7; controls 0.594/0.627, z=7.5/9.6; n=2015-4546 pairs per kidney. (T-C) THE FRONT'S OWN PREDICTION FAILS - PC1 should rise toward the cortico-medullary boundary at matched nephron position; partial R2 of depth given position is only 0.020/0.016 in AKI (0.006/0.006 control) and the sign is INCONSISTENT between the two AKI mice (fitted deep-minus-shallow +0.233 vs -0.038). (T4) Residual spatial clustering after position is removed is nevertheless REAL and AKI-specific: Moran I k=6 on PC1 residuals = 0.173/0.145 AKI vs 0.018/0.029 control (raw PC1 0.490/0.355 vs 0.066/0.107); after tiles are removed instead, 0.087/0.114 AKI vs -0.063/-0.036 control. CONCLUSION: the injury state has TWO independent geometries - a nephron-position gradient and a focal tissue field - and the focal field is patchy, NOT a depth gradient. This closes Q-010 H7 against the front reading of L-013 as an EXPLANATION of F-078, while establishing that a second, non-positional spatial component is genuinely there. It also reframes F-073/Fig4h: the position-versus-focality plane is the real finding, not a scatter. LIMITS: 2 AKI and 2 control mice, descriptive not confirmatory; one timepoint, so a front that had already swept the whole field would be invisible; the control PC1 is a weak axis (var 0.19 vs 0.38) so control numbers are a floor, not a matched comparison.",
+      "trust": "measured",
+      "under": {
+        "era": "coast-v4fix",
+        "cohort": "2v2-mouse-aki"
+      },
+      "sources": [],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "contradicts",
+          "target": "L-013"
+        },
+        {
+          "rel": "reviews",
+          "target": "Q-010"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-073"
+        }
+      ]
+    },
+    {
+      "id": "F-097",
+      "kind": "retracted",
+      "area": "aki_injury",
+      "topic": [
+        "handover_point",
+        "injury_front",
+        "depth",
+        "crossing",
+        "figure4"
+      ],
+      "title": "RETRACTED: the secretory-to-cycling hand-over position does NOT move with tissue depth in AKI; the apparent 0.44->0.66 shift was a centring artefact",
+      "summary": "scratchpad severity/cross_stab.py and cross_stab2.py. Statistic: the COAST position at which the centred PC1 spline (df=5) crosses zero, i.e. where the secretory/quiescent pole hands over to the dediff/cycling pole. Fitted on the COMMON SUPPORT 0.30-0.80 only, so depth strata are compared over the same positional range; 200 bootstrap resamples per stratum. THREE depth strata on the injury-blind axis: IR2A2 0.456 [0.441,0.474] -> 0.488 [0.473,0.510] -> 0.644 [0.619,0.661]; IR2A4 0.518 [0.486,0.550] -> 0.576 [0.549,0.606] -> 0.678 [0.667,0.686]. Controls flat with wide CIs: Ctrl1A2 0.366/0.366/0.370, Ctrl1A4 0.405/0.431/0.373. FIVE strata (Q5) are MONOTONE in both AKI mice: IR2A2 0.435, 0.468, 0.478, 0.625, 0.658; IR2A4 0.519, 0.530, 0.579, 0.653, 0.683; controls non-monotone and wide (Ctrl1A2 0.361, 0.392, 0.412, 0.344, 0.455; Ctrl1A4 0.408, 0.306, 0.424, 0.433, 0.344). ROBUST to the axis: on the plain COAST axis t the same monotone AKI shift appears (IR2A2 0.508/0.585/0.656, IR2A4 0.541/0.609/0.656) with flat controls. ATTENUATED but same-signed when restricted to PT-S2 LABELLED units only (IR2A2 0.501/0.506/0.609; IR2A4 0.569/0.553/0.588, CIs wide) - so part of the shift uses the S1-to-S3 span and should not be quoted as a within-S2 result. INTERPRETATION: this is the F-096 'second geometry' with a shape. Depth does NOT change how injured the tissue is (F-096 T-C: no consistent depth main effect) but it DOES change WHERE ALONG THE NEPHRON the two states hand over. Deep (juxtamedullary / outer-stripe) tissue keeps the secretory state further down the nephron; superficial cortex switches to the cycling state earlier. NOTE this is the OPPOSITE of the naive L-013 front timing prediction (deep = injured first = should be further along toward the adaptive/cycling state), so it is not simply time-since-injury; nephron origin (juxtamedullary vs superficial) is the leading alternative explanation and is NOT yet excluded. PROPOSED USE: this is the one measurement in the AKI figure that no published method can make - a continuous, in-tissue location for an injury-state boundary along the nephron - and it belongs as its own panel. LIMITS: 2 AKI, 2 control mice, descriptive; control crossings are crossings of a weak PC1 (var 0.19) so 'flat in controls' means 'no reproducible shift', not a calibrated null; the deepest stratum has the most S3 and the fewest S1 units even on common support.",
+      "trust": "retracted",
+      "under": {
+        "era": "coast-v4fix",
+        "cohort": "2v2-mouse-aki"
+      },
+      "sources": [],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-096"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        },
+        {
+          "rel": "reviews",
+          "target": "L-013"
+        }
+      ],
+      "superseded_by": "F-098",
+      "why_wrong": "Each depth stratum's PC1 spline was centred on that stratum's OWN mean before the zero-crossing was taken. Deeper strata contain more high-t units even inside the 0.30-0.80 window (stratum t_mean 0.458->0.650 IR2A2, 0.486->0.613 IR2A4) and so a higher PC1 mean (-0.51->+0.57, -0.27->+0.23); re-centring on a higher mean slides the crossing right with an unchanged curve. Controls looked flat only because their PC1 barely depends on t, so composition cannot move their crossing - flat controls never ruled the artefact out. With a FIXED kidney-wide reference the AKI crossings are non-monotone (IR2A2 0.574/0.512/0.510/0.480/0.570; IR2A4 0.594/0.599/0.590/0.545/0.662), unchanged by reweighting each stratum to the kidney t distribution, and 500um tile-block bootstrap CIs overlap. The unit bootstrap CIs were also too narrow because tubules are spatially correlated. The panel label 'distance from cortical surface' was wrong too: depth is distance to the section's convex hull, which includes cut edges. Do not build a hand-over-position-vs-depth panel. scratchpad severity/audit_front.py, audit_crossing.csv."
+    },
+    {
+      "id": "F-098",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "injury_front",
+        "audit",
+        "position_vs_time",
+        "pc1_axis"
+      ],
+      "title": "Audit of F-096/F-097: F-096 (axis is not a cortico-medullary front) holds; F-097 (hand-over moves with depth) is retracted as a centring artefact",
+      "summary": "scratchpad severity/audit_front.py and audit_front2.py. (1) SAME AXIS: in AKI the library-only PC1 used in F-096 has loadings r=+0.97/+0.99 with the F-078 position-residualised S2 PC1, so F-096 tested the right axis. In CONTROLS the library-only PC1 is a different axis (Proliferation/E2F vs FAO; r with F-078 loadings -0.90/+0.83, sign-unstable), so F-096's AKI-vs-control numbers compare unlike axes and are context only; the AKI conclusion does not rest on them. (2) CIRCULARITY: every injury-programme gene is in the 3,629 genes withdrawn from the injury-blind axis except 7 FAO genes (Cpt1a, Cpt2, Acox1, Acadl, Hadha, Hadhb, Eci1) and Ccnb1. Dropping FAO and E2F from PC1 leaves F-096 intact: within-800um-tile rho=0.472/0.611 (z=24.0/35.6, 100 within-tile permutations); neighbour pairs <150um frac=0.688/0.723 vs null 0.517/0.513 (z=13.3/21.0); controls 0.228/0.303 and 0.591/0.638. (3) F-097 RETRACTED: the per-stratum crossing was taken against each stratum's own mean; deeper strata have higher t and higher PC1 even on common support, so the crossing moved with no change in the curve. Fixed kidney-wide reference: IR2A2 0.574/0.512/0.510/0.480/0.570, IR2A4 0.594/0.599/0.590/0.545/0.662 - non-monotone; t-distribution reweighting gives the same; 500um tile-block bootstrap CIs overlap. (4) Remaining F-096 caveats: unit-level permutation counts in the pair test are not independent (pairs share units), so z is descriptive; 'depth' is distance to the section convex hull, not to the capsule; one timepoint. NET: the AKI injury state is ordered by nephron position inside 800um tiles and among <150um neighbours, there is additional focal residual clustering (F-096 T4), and depth has no reliable effect on either level (F-096 T-C) or hand-over position (this entry).",
+      "trust": "measured",
+      "under": {
+        "era": "coast-v4fix",
+        "cohort": "2v2-mouse-aki"
+      },
+      "sources": [],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-096"
+        },
+        {
+          "rel": "supersedes",
+          "target": "F-097"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-078"
+        }
+      ]
+    },
+    {
       "id": "F-099",
       "kind": "finding",
       "area": "cross_species",
@@ -4612,6 +6253,54 @@
         {
           "rel": "supports",
           "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "Q-015",
+      "kind": "open_question",
+      "area": "aki_injury",
+      "topic": [
+        "story",
+        "figure4",
+        "framing",
+        "healthy_vs_aki"
+      ],
+      "title": "Proposed AKI (Fig. 4) story arc: injury follows the healthy positional programme, resolved at four scales; awaiting user decision",
+      "summary": "Agent synthesis of the KB on 2026-12-20, not user-confirmed. ARC: (1) the coordinate survives injury and labels do not - order kept rho 0.91-0.92 injury-blind (F-004), placement confidence unchanged (X-016), 37%/28% of AKI S3-labelled tubules sit outside the control S3 range having lost S3 identity (F-030). (2) the healthy programme breaks at one place - S2/S3 step at t~0.66-0.67, 390 genes, r=0.95 between mice, S3/FAO lost and replication gained (F-004, F-061); labels show the mean step as well (X-015), so it is biology, not the method argument. (3) inside S2 one continuous injury axis - fibrinogen/Spp1/Igfbp7 proximal vs KIM-1/Krt20/E2F distal (F-078, F-021, F-026, F-016), flat in controls, position beats label and depth (F-066), a continuum not a fate split (F-080), tracks but is not reducible to the healthy S1-to-S3 gradient (F-093, a correspondence, not a mechanism). Independent Buse STC markers Krt18/Lgals3/S100a6/Sfn rise along it (F-094); an external Kirita day-2 temporal signature does not explain it (F-094); and it is not a cortico-medullary front (F-096/F-098, the spatial complement of the F-094 timing test). (4) what position leaves is focal - fibrinogen/Spp1/Clu graded and patchy, KIM-1/cycling mainly graded (F-073, F-096 T4); the focal fields do not track a nearby capillary activation panel (F-095), so their origin is open. HEALTHY-vs-AKI HINGE: healthy rewired genes collapse 78-99% onto 1D position (F-049) while AKI adds 2D focal fields. CORRECTIONS TO EARLIER AGENT ADVICE: (a) L-015 recommended adopting Lake's degenerative/adaptive vocabulary, but F-094 found Lake marker subsets do not show robust opposing gradients in our data - keep the Fig. 4 marker-based programme names and cite the state overlap as context only; (b) panel h is biology, not the method argument, because the fibrinogen clustering and the niche-vs-axial split are largely label-removable (F-031, F-072) - the method claim rests on F-030, F-066 and F-073. DROP: fate/bifurcation wording (F-080), G2/M arrest (F-092, L-013), secretory pathway lists (F-086, F-089), the CYP7B1 mechanism (X-024, F-095), hand-over vs depth (F-097, retracted), severity ordering of the poles (L-015, L-016), tubule-size coupling (sign flips in PT-only cells, F-074). OPEN BEFORE LOCKING: Spp1 discrepancy; non-PT gene filter for h (Ren1, collagens, haemoglobin); Clu outlier; the 12 parallel_explore round directories and docs/results/final-story-evidence-audit.md were not re-read for this synthesis. The independent preferred framing in docs/results/aki-literature-story-test.md (approach A, continuous positional remodelling plus local tissue geography) is consistent with this arc; D-008 locks the current e-h layout, so any panel change needs user approval.",
+      "trust": "agent_claim",
+      "under": {
+        "era": "coast-v4fix",
+        "cohort": "2v2-mouse-aki"
+      },
+      "sources": [
+        "docs/results/aki-literature-story-test.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-094"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-096"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-049"
+        },
+        {
+          "rel": "contradicts",
+          "target": "L-015"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-008"
+        },
+        {
+          "rel": "reviews",
+          "target": "G-001"
         }
       ]
     }
