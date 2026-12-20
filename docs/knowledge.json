@@ -6340,6 +6340,127 @@
           "target": "D-004"
         }
       ]
+    },
+    {
+      "id": "F-105",
+      "kind": "finding",
+      "area": "residual_niche",
+      "topic": [
+        "crawdad",
+        "anatomy",
+        "injury-niches"
+      ],
+      "title": "Fixed-union CRAWDAD confirms late-S2/S3 anatomical reversal; position/geography adjustment substantially weakens injury-state separation",
+      "summary": "Current v4fix injury-blind COAST, published pooled two-proportion Z on unique fixed reference neighborhoods, exact marginal hypergeometric label-shuffle draws, five grid offsets, 50/100/150um radii and 150-1500um shuffle scales. At 100um/500um observed/expected near S3: unsplit S2 0.75/0.74 Ctrl -> 1.04/1.04 AKI, early S2 0.32/0.36 -> 0.72/0.80, mid 0.55/0.56 -> 0.97/0.99, late 0.79/0.76 -> 1.22/1.18 on fixed control COAST boundaries .480/.601. Late association changes direction across scales; baseline also shows condition difference, and S3 molecular identity changes can explain part of result. Bin2cell PT-only RNA score with cross-AKI loadings r=.995 and outside-cell identities fixed: at 100um/500um raw high-minus-low S2 myofibroblast proxy fractions -8.8/-4.2 percentage points, excess after t/depth/local tile matched state permutations -1.22/-0.75 vs controls ~0/-0.29. At 60um PLVAP conditional excess +5.23/+1.11 vs controls +2.57/+2.23. Unique-neighborhood secretory-to-cycling Z -0.66/-0.84 at 100/500 before conditioning, +0.15/-0.14 after. Cross-AKI composition prediction rho .170/.185, controls .029-.151. No stable candidate gene-local cell composition partial |r|>=.1 across both AKI; Gpx3/Pck1 instead associate with the cross-trained state score at matched position/depth/tiles. Strong crude state segregation in F-103 is substantially qualified by neighborhood saturation and geography; remaining small fibroblast proxy tilt is exploratory. HVM cortex-restricted exploratory comparison limited by shared cortical coverage and donor. Code and figures in spatial_compare, report documents caveats.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/coast-spatial-compare-exploration.md",
+        "analysis/paper/spatial_compare/crawdad_anatomy.py",
+        "analysis/paper/spatial_compare/crawdad_niche.py",
+        "analysis/paper/spatial_compare/joint_niche.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-104"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-075"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-106",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "stcompare",
+        "spatial-remodeling",
+        "ammoniagenesis",
+        "slc38a3",
+        "cyp4a31"
+      ],
+      "title": "STcompare-style count profiles identify six stable AKI whole-PT crossovers and selective early-to-late metabolic remodeling; strict within-label screen fails",
+      "summary": "At 20 matched reference-quantile bins, count/exposure CPM, all four cross-condition contrasts, opposite early/late >=0.5 log2 and max complete PT bulk |log2FC|<=.5, 11 AKI crossover calls vs 0/0 swaps, 6 surviving matched direction/criteria >=4 and >=80% target-withheld fits plus nonmito exposure (Aqp7,Cyp4a31,Selenbp1,Slc26a1,Slc38a3,Vasn). All except Vasn retain strict crossover in PT-assigned cell counts; all six external Gharaie 24h PT-rich spot interactions agree in all 4 cross-comparisons. Gharaie early/late signs opposite for Aqp7,Cyp4a31,Slc38a3; Selenbp1 and Vasn interactions also all nine Cheung day1 pairs. Slc38a3 early/late +1.82/-1.55 bulk -.21, 5/5 withheld; Pck1 +.62/-1.61, stable hidden interaction 5/5 and both external cohorts; aligned in three jointly withheld axes. Known SNAT3 early-PT extension during experimental metabolic acidosis (doi:10.1152/ajprenal.00113.2006 and 10.1152/ajprenal.90318.2008), motivates selective metabolic response hypothesis, no measured pH/flux. Cyp4a31 mean S2 early/late +.46/-.25, bulk +.03, all 5 withheld and PT cell opposite mean signs but min all-pair interaction .24-.82, below strict 1 log2 threshold. Label+COAST 3-bin tile holdout gains in S2: Cyp4a31 5.9/11.5% controls -> .2/.2% AKI; Selenbp1 -.3/-.6% -> 7.8/9.2%; Pck1 22/21% ->44/35%; target-included CV diagnostic. Whole PT 53 hidden interactions (1/0 swaps), 27 stable; 48 reversals (0/0) 24 stable. None of strict S1/S2/S3 crossover, hidden-interaction or reversal calls remain >=80% stable. No negative profile association BH<.05 on rank-remapped nonperiodic variogram null (small calibration independent AR1 p<=.05 1-4%, strong opposition 98-100%). Reported as exploratory 2v2. Whole-PT evidence partly visible to label-only models and physical depth; S2 specific effects are smaller or targeted.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/coast-spatial-compare-exploration.md",
+        "analysis/paper/spatial_compare/stcompare_axis.py",
+        "analysis/paper/spatial_compare/candidate_audit.py",
+        "analysis/paper/spatial_compare/pt_cell_audit.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-104"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
+    },
+    {
+      "id": "F-107",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "stcompare",
+        "cross-species",
+        "continuous-resolution"
+      ],
+      "title": "Human–mouse STcompare-style profiles reproduce whole-PT relocation across gene-half fits and external segmented atlases; no stable strict within-segment calls",
+      "summary": "Same linear CPM and replicate-aware filters as F-106, one human donor two healthy cortex sections. Whole PT 31 crossovers, 109 hidden interactions and 70 strict reversals (both mixed swaps zero for all), 13/40/27 survive >=80% target-withheld repeat criteria plus nonmito exposure. Strict within-S1/S2/S3 candidates fail stability (S2 22 hidden interactions vs 5/2 swaps, 4 reversals vs 1/0). No negative association BH<.05 under adapted nonperiodic spatial surrogate diagnostic. Direct external Chen microdissection, mature Census mouse cells and Lake normal cortex nuclei (accepted mapped orthologs, paired S1/S3 donor pseudobulks) validate direction of species S3/S1 difference across every donor pair in both reference contrasts for 8/11 evaluable stable crossovers and 17/26 reversals. Dcxr and Aspg are strong examples, but label-based validation supports segment-level redistribution; no within-S2 external proof. Cyp24a1 whole-PT strong crossover 5/5 and median label+COAST tile deviance gain 8.5%, no adequate independent atlas coverage for S1/S3 validation. Current study is descriptive one human donor; direct within-label claims still require targeted analyses (F-033).",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/coast-spatial-compare-exploration.md",
+        "analysis/paper/spatial_compare/hvm_public.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-104"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-033"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-005"
+        }
+      ]
     }
   ]
 }
