@@ -4344,6 +4344,276 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-099",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "coast",
+        "PAT2",
+        "B0AT3",
+        "glycine",
+        "continuous_position",
+        "figure5"
+      ],
+      "title": "Human PAT2/B0AT3 transcript balance is predicted beyond segment labels on every correctly oriented joint-withheld COAST fit and in PT-assigned RNA",
+      "summary": "Pre-specified literature system Q-012/L-021. Jointly exclude 20 measured targets from integration, fit one full and five independent half pools. Four half fits preserve PT order (one reverses, recorded; half 3 whole-nephron order weak but PT order correct). In full matched cortical support, Slc36a2 reads 0/1 mouse vs 10,956/9,041 human, Slc6a18 11,581/14,767 vs 236/271. Human PAT2/(PAT2+B0AT3) observed RNA fraction ~99.7% first bin to 16–17% last bin; matched S1/S2/S3 99.1/97.1/55.8% and 98.6/94.8/42.1%. Binomial conditional two-gene counts, baseline labels, library, mito, morphology, depth, 500um whole-tile 5-fold CV. Continuous position improves full-fit human prediction 7.97/20.87% (log2 odds slopes -8.35/-12.19); PT-assigned cells 11.68/21.10% (slopes -9.85/-13.59). All 4 correctly oriented half fits retain negative slope and positive gain in both human sections for tubule (0.69–7.59/5.14–18.61%) and PT-cell RNA (0.60–5.90/3.46–23.15%). Mouse PAT2 too sparse for pair regression. S3-only gain mixed, no within-S2 carrier transition established. Lake independent paired 13/13 cortical reference donors share S1→S3 PAT2 fraction decline, paired medians 99.36→49.42%. Human B0AT3 activity absent in tested heterologous assay; mouse PAT2 protein reported, so expression pattern is not functional human handoff or human-origin gene. SLC6A19 declines much more sharply in mouse. Strongest candidate for new Fig. 5 e–g row, user has not selected. Both human sections one donor.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/results/hvm-literature-hypothesis-tests.md",
+        "analysis/paper/hvm_literature_hypotheses.py",
+        "analysis/paper/hvm_literature_cell_test.py",
+        "analysis/paper/hvm_literature_external.py",
+        "analysis/paper/hvm_literature_figure.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-012"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-020"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-010"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-100",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "phosphate",
+        "NaPi",
+        "sglt",
+        "continuous_position"
+      ],
+      "title": "NaPi-IIc relative RNA abundance is higher in human while the IIc/IIa transcript balance declines along PT in both species",
+      "summary": "Predefined Q-012/L-022 analysis, same matched joint-withheld fits and binomial tile-held-out design as F-099. SLC34A3/(SLC34A3+SLC34A1) RNA share S1 1.9/1.8% mouse vs 10.9/11.8% human; S3 0.3/0.2% vs 3.8/3.2%. Full fit negative log2 odds slope in all four sections (-4.74/-9.78 M, -2.04/-3.18 H) and every correctly oriented half fit. Continuous gain 2.10/8.36% M, 1.64/3.73% H, all four oriented half gains positive; PT-cell full 1.40/8.80% M and 0.59/2.63% H, some half gains negative. Lake 10/13 paired donors decline, paired median 10.83→5.24%, Chen 3/3 and Census 5/6 decline. Thus higher human relative abundance plus similarly declining axial balance, with modest incremental prediction; no evidence of a relative IIc→IIa positional switch. Prior Fernandes/Lang direct vesicle uptake shows more human IIc activity but RNA fraction is not flux. Glucose SGLT1/2 full positive CV but human half gains mixed, still consistent with separate F-070 positional crossover estimand.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/results/hvm-literature-hypothesis-tests.md",
+        "analysis/paper/hvm_literature_hypotheses.py",
+        "analysis/paper/hvm_literature_external.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-012"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-022"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-020"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-099"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-101",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "inositol",
+        "coast",
+        "continuous_position",
+        "withholding"
+      ],
+      "title": "Frozen three-gene inositol score keeps opposing PT-wide label-adjusted gradients across joint target-withheld pools and PT cells",
+      "summary": "Re-test F-034/Q-013: SLC5A11/MIOX/DCXR fixed score, position beyond conventional label and technical/depth terms, matched reference/refit support 0.15–0.90 and 500um held-out tiles. Joint-full tubule tile-adjusted rho -0.23/-0.25 mouse vs +0.19/+0.19 human, gain 7.26/7.43 vs 4.57/4.89%; PT cells rho -0.17/-0.22 vs +0.17/+0.17, gain 4.21/5.58 vs 3.05/2.95%. All 4 independently seeded correctly PT-oriented joint-withheld halves retain opposite full-PT gradients and positive gain in all sections for tubule and PT-cell RNA. Human half ranges 0.12–3.93/0.90–3.82% tubule and 0.37–3.29/0.07–3.01% cells. Full adjusted model includes segment; strict central-S2 replication fails X-025, so do not equate full-PT gain with robust central S2. MIOX/DCXR S3-vs-S1 balance declines in 12/13 Lake donors, 6/6 Census mice and 3/3 Chen mice but human continuous conditional slopes differ between sections. One human donor, post-hoc score from original discovery.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/results/hvm-literature-hypothesis-tests.md",
+        "analysis/paper/hvm_literature_hypotheses.py",
+        "analysis/paper/hvm_literature_cell_test.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-013"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-034"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-035"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-019"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "X-025",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "inositol",
+        "central_S2",
+        "continuous_position",
+        "validation"
+      ],
+      "title": "Frozen inositol score does not reproducibly improve central human S2 prediction across independent joint-withheld fits",
+      "summary": "F-034 prior targeted fit showed positive matched-S2 gains under its definition. Re-test uses identical reference/refit label S2 and position 0.38–0.64, 500um whole-tile CV, all three genes removed from integration in six new fits, and PT-assigned-cell RNA. Joint-full n M 559/658, H 129/80 (H reads 524/243), mouse gain 6.71/5.19%, H 0.99/9.12%, but none of four correctly oriented half fits yields positive gain in BOTH human sections. All four mouse half score gains positive. PT-cell joint-full human gain -2.32/+5.87% and no correctly oriented fit yields positive gain in both H; prior 73-gene axis gives mixed/negative gains under this new spatial-fold definition. Sparse human S2 support limits tile-adjusted rho. F-101 robust full-PT label-adjusted result still holds; narrower central-S2 result should be qualified, not primary claim.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/results/hvm-literature-hypothesis-tests.md",
+        "analysis/paper/hvm_literature_hypotheses.py",
+        "analysis/paper/hvm_literature_cell_test.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-013"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-034"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-101"
+        }
+      ],
+      "reopen_if": "Independent healthy human spatial donors with sufficient observed target support in S2, or improved axis orientation/precision producing robust pre-specified score improvement with matched spatial folds."
+    },
+    {
+      "id": "X-026",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "inositol",
+        "MIOX",
+        "glucose",
+        "mechanism"
+      ],
+      "title": "Healthy PT expression provides weak support for local glucose transporter–MIOX coupling after positional adjustment",
+      "summary": "L-019 primary mouse high-glucose PTEC study suggests glucose entry can induce MIOX; test MIOX log expression conditioned on segment, flexible position, morphology/library/depth and tile, adding SLC5A1/A2 and SLC2A1/A2 individually. All jointly withdrawn from integration; evaluate whole-PT and central-S2 tile-block CV across correctly oriented fits. Largest human full-PT predictive increments only 0.51% H1 and 0.38% H2, inconsistent signs and negative gains in other fits; S2 sparse and inconsistent. This does not support using glucose RNA coupling as the mechanism for the inositol reversal. Published glucose perturbation remains functional evidence in that experimental setting.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/results/hvm-literature-hypothesis-tests.md",
+        "analysis/paper/hvm_literature_hypotheses.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-019"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-013"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-101"
+        }
+      ],
+      "reopen_if": "Independent glucose-load/transport perturbation with segment-resolved MIOX RNA/protein/activity, or direct luminal substrate and metabolism measurements."
+    },
+    {
+      "id": "F-102",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "hvm",
+        "regulatory_conservation",
+        "DMR",
+        "epigenome",
+        "amplitude"
+      ],
+      "title": "2026 kidney methylome conserved-consensus PT bin proximity shows weak adjusted association with COAST shape; full divergent PT DMR comparison remains open",
+      "summary": "Retrieved Nature Aging 2026 official supplementary workbook (10.1038/s43587-026-01221-z; paper supplement SHA recorded in source doc). S3 contains 99 PT and 2,081 other cell-type conserved consensus bins; S4 motifs/S5 GO enrichment omit divergent PT DMR gene links, S6 altered-state DMRs distinct. Narrow proxy: link hg38 consensus bins within 10/50 kb of Ensembl human TSS, compare PT-only versus other-cell-type-only membership on existing 3,912 orthologs; gh profile correlation when both amps>=.5. 10 kb 24 vs 35 genes raw median r 0.501 vs -0.025, adjusted beta +0.055 HC3 descriptive interval -0.366,+0.475; 50 kb 41 vs 113 median 0.400 vs 0.084 adjusted beta +0.100 (-0.111,+0.311). Adjust for both amplitudes, GH expression, detection, LOEUF, CDS length. Flattening result changes with adjustment and window (beta +0.378/+0.127). Small selected subset, gene-level intervals ignore correlated genes, nearest-TSS proxy does not identify causal targets. No strong independent shape association; direct Q-014 conserved-vs-divergent PT DMR annotation remains open.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/results/hvm-literature-hypothesis-tests.md",
+        "analysis/paper/hvm_literature_regulatory.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-014"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-024"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-023"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
