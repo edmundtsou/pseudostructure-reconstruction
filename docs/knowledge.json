@@ -3796,6 +3796,131 @@
           "target": "D-004"
         }
       ]
+    },
+    {
+      "id": "F-094",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "STC",
+        "injury_timing",
+        "manuscript"
+      ],
+      "title": "Independent STC markers support positional injury remodeling within central S2; external temporal signatures explain little of the axial contrast",
+      "summary": "Current v4fix target-withheld fit (F-021), concordant central S2 n=676/786 controls, 717/1196 AKI; PT-assigned-cell aggregates n=646/767/693/1170. Anatomical covariates include depth, area, ray and glomerulus proximity; whole-500um tile CV. KIM1/dediff minus fibrinogen contrast tile-adjusted rho +0.381/+0.314 in AKI tubules (+0.078/+0.025 controls), +0.343/+0.265 in PT cells (+0.072/-0.044 controls), held-out SSE gains 6.5%/8.0% and 5.2%/5.7%. A pre-specified Buse 2024 STC score excluding the existing injury-program inputs uses the four measured and withheld markers Krt18/Lgals3/S100a6/Sfn: AKI rho +0.233/+0.123 tubules and +0.116/+0.103 PT cells, gains 5.1%/1.7% and 1.6%/0.9%; leave-one-marker-out preserves all directions, with smaller effects without Lgals3. At fixed position, identity and anatomy the score associates with the injury contrast (+0.271/+0.160 tubule; +0.209/+0.089 PT cells). Lake degenerative/adaptive marker subsets do not show robust opposing gradients. Train 80+80 early vs day2 genes using Kirita per-animal PT pseudobulks, excluding tested programme targets and retaining only measured integration-withheld genes. All 3 held-out replica-number folds separate day2 from 4h/12h, whole-PT and PTS2. Cheung independent Visium transfer shows lower 12h expression vs quiescent and variable day1 rebound; lacks 2d, so exact time calibration unvalidated across studies. In our central S2, control-position-adjusted temporal scores have rho -0.045/+0.034 (whole PT) and -0.080/+0.001 (PTS2) in tubules, gains <=0.5%; PT-cell similarly weak. Joint conditioning on temporal score and healthy PT identity retains contrast position gain 6.4–6.8%/7.9–8.2% tubules and 4.9–5.3%/5.8–5.9% PT cells across raw and control-subtracted signatures. Supports position-dependent deployment of injury-associated expression with independent STC marker overlap. Timing proxy does not establish local biological age or exclude timing as contributor. Exact IRI interval unconfirmed. Descriptive 2v2. Preferred manuscript framing and draft in report.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/aki_literature_story_test.py",
+        "analysis/paper/aki_literature_external_time.py",
+        "docs/results/aki-literature-story-test.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-026"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-061"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-017"
+        }
+      ]
+    },
+    {
+      "id": "F-095",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "cytochrome",
+        "oxysterol",
+        "vascular",
+        "cycling",
+        "manuscript"
+      ],
+      "title": "Literature-derived mechanistic alternatives lack incremental support in current central S2: CYP7B1 coupling, endothelial stress and mitotic gate",
+      "summary": "Tested Q-011 and L-017 hypotheses on current target-withheld v4fix fit and validated PT-cell counts. Cyp7b1 mark is depleted at late PT (0.8–0.9 pooled CP10k 20.34/23.01 controls vs 0.935/0.222 AKI PT cells), but only 0.9%/0.2% injured central-S2 cell aggregates detect it. Five measured/withheld Reactome 27-HC pathway RNAs have weak ACTUAL S2 gradients (-0.046/+0.012 cell rho and negative heldout gains); control-subtracted deficits mechanically inherit control position trend. At fixed coordinate/identity/anatomy Cyp7b1 deviation vs Hmox1 +0.008/+0.023, pathway deviation vs injury contrast +0.073/-0.009; stress genes show sparse detection or no consistent conditional coupling (Gpx4 absent from common measured set). Regional test: PT-cell fibrinogen vs distinct capillary Plvap+ cell expression F3/Serpine1/Icam1/Sele/Vcam1 in 75–150um annulus, source support 676/1134 central S2 units, panel detection 96%/95%, tile rho +0.038/+0.018, heldout gain -0.2%/-0.7%; 75–300um -0.083/+0.015, negative gains; fibroblast/neutrophil support sparse. Does not establish flow/clotting, preserves existing focal geography. Cycle test: multiplicative binomial read-composition model G2M vs S markers, 1919/2712 AKI PT-cell tubules with phase reads; continuous-position-by-contrast extra heldout logloss gains only 0.028%/0.033%, Ctrl1A4 0.034%, conditional on segment-by-contrast and position main effect. Sharp competence-gate interpretation unsupported; E2F-associated expression remains. Use Cyp7b1 metabolism as context for panel d and published mechanism in Discussion, keep regional observation in h, and prioritize F-094. Prospective RNA analyses are descriptive, not measurements of ferroptosis, microvascular perfusion or mitosis.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/aki_literature_story_test.py",
+        "analysis/paper/aki_literature_region.py",
+        "docs/results/aki-literature-story-test.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-011"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-017"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-031"
+        }
+      ]
+    },
+    {
+      "id": "X-024",
+      "kind": "dead_end",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "coast",
+        "cytochrome",
+        "oxysterol",
+        "ferroptosis"
+      ],
+      "title": "CYP7B1 loss alone cannot explain the opposing within-S2 injury programmes",
+      "summary": "F-095 identifies very sparse residual Cyp7b1 expression in injured central S2 and no consistent matched-position relationship of either Cyp7b1 or the five-gene 27-HC pathway with oxidative injury or the injury-programme contrast. Cyp7b1 decline is strongest in late PT where it is normally expressed. Avoid elevating the published CYP7B1-ferroptosis mechanism into a measured explanation of the S2 gradient or repeating gene-list fishing around it.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/aki-literature-story-test.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-095"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-011"
+        }
+      ],
+      "reopen_if": "A preregistered independent IRI cohort with adequate CYP7B1 and stress RNA/protein detection inside S2, directly measured 27-HC/lipid peroxidation or a position-resolved perturbation of CYP7B1, allowing mechanistic discrimination."
     }
   ]
 }
