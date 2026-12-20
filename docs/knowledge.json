@@ -6303,6 +6303,43 @@
           "target": "G-001"
         }
       ]
+    },
+    {
+      "id": "F-104",
+      "kind": "finding",
+      "area": "residual_niche",
+      "topic": [
+        "crawdad",
+        "stcompare",
+        "method-audit"
+      ],
+      "title": "Round 21 exploratory spatial comparisons use modified statistics; strongest opportunities are directional multiscale niche contrasts and within-segment spatial change",
+      "summary": "Read the original CRAWDAD (doi:10.1038/s41467-024-55700-1) and STcompare (doi:10.1093/bioinformatics/btag644) full texts and checked the Round 21 scripts and saved CSVs. CRAWDAD-inspired implementation permutes both endpoints of repeated annular edges on fixed-origin tiles and standardizes counts by permutation SD; published CRAWDAD fixes observed reference neighborhoods, counts unique neighboring units, averages binomial proportion Z across offset-grid permutations, and corrects across directed pairs. No unsplit S2 baseline, reverse microenvironment direction, signed trend AUC, or neighborhood subsetting in Round 21. At 500 um tile size, late-S2 to S3 observed/expected edge ratios are 0.74/0.76 controls vs 1.17/1.29 AKI, secretory-to-cycling ratios 0.98/0.94 vs 0.85/0.88; conservative descriptive signals, not tissue-level replication tests. STcompare-inspired profiles use 30 control-quantile bins with all bins occupied (human slice minimum 7 units), circular shifts and reversal of a nonperiodic COAST axis rather than variogram-matched surrogates, mean log2(1+normalized counts) differences instead of log2 FC of linear expression, no low-expression-bin mask or BH, and heuristic cutoffs. Among 2244 AKI structured genes 345 Q3, only 20 meet both-condition replicate-r and range criteria, and 3 of 20 have r<=-0.5 (mt-Nd2, Cd164, Slc11a2); 27/345 have nominal p_neg<=.05. Among 249 shared structured HvM genes 47 have r<=-0.5, 40/47 nominal p_neg<=.05. Mixed-swap counts are descriptive and use incomplete criteria. Original STcompare already analyzes Gharaie AKI Visium (local GSE233512); Psap is a published spatial-change gene and our Q3 r=-.771 (AKI replicate r=.472), Acsm2 and Slc34a1 reproduce its conserved-pattern level-loss examples (our r=.920/.949, S_0.5=0/.167). Prioritize published CRAWDAD with both directions and position/depth-conditioned PT-state shuffles, local spatial phenotype subsetting and all-scale per-specimen comparisons; for STcompare calibrate linear-axis variogram nulls and match coverage, compute location-wise normalized-count log ratios with detection filtering and sample pair consistency, benchmark 2D region-alignment and S1/S2/S3 against held-out COAST within-S2 changes. Retain cohort caveats, target withholding and PT-assigned count validation. No new fit performed.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round21_crawdad_stcompare/r21_part1_coast_crawdad.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round21_crawdad_stcompare/r21_part2_coast_stcompare.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-075"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-033"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
     }
   ]
 }
