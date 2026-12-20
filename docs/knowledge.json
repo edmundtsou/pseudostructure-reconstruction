@@ -3710,6 +3710,92 @@
           "target": "F-063"
         }
       ]
+    },
+    {
+      "id": "L-017",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "aki",
+        "coast",
+        "metabolic_susceptibility",
+        "injury_timing",
+        "reperfusion",
+        "repair"
+      ],
+      "title": "AKI manuscript synthesis: continuous within-S2 response linked to positional metabolic susceptibility and regional injury",
+      "summary": "Synthesized L-010–L-016 with the current Draft 2 e–h evidence and followed primary mechanistic studies. Existing segment-associated fibrinogen-rich versus KIM-1-rich PT is direct prior art (Melo Ferreira 2021); retain marker-defined programme names because Buse STC and Lake degenerative/adaptive/cycling signatures overlap. The central-S2 target-withheld, spatially held-out and PT-cell-restricted gradients (F-021/F-026) are the strongest continuous-position result. New mechanistic context: Yamamoto 2020 JASN (PMID 33046532) directly measures markedly worse ATP recovery in S2 versus S1 after severe mouse IRI; Zhang 2026 JASN (PMID 40952808, DOI 10.1681/ASN.0000000857) links proximal straight tubule Cyp7b1 loss, 27-hydroxycholesterol accumulation and ferroptotic susceptibility with functional perturbations. This is a specific bridge from Draft 2 Fig. 4d oxysterol loss to later S2 Hmox1/KIM-1 expression, still requiring a matched-position and cell-restricted test. Li 2022 Cell Metab shows transient early PLIN2/lipid/FAO induction followed by later FAO loss; local injury stage is a plausible competing explanation. Bordoni 2023 Nat Commun (PMID 37479698) demonstrates downstream cast-associated propagation and cycling in partial IRI, whereas Gerhardt 2021 and Xuanyuan 2025 document cortical expansion at tissue level. Dominguez 2022 AJP Renal (PMID 36007891) demonstrates patchy postischemic capillary flow, fibrin, tissue factor and complement, motivating regional vascular-stress tests for the Fibrinogen/SPP1 fields. Chang-Panesso 2019 JCI (PMID 31710314) validates injured KIM1-lineage clonal expansion and EGFR/FOXM1; De Chiara 2022 Nat Commun (PMID 36195583) detects cortical polyploidy, so cycling RNA alone does not establish mitosis or repair outcome. Rietjens 2026 JASN (PMID 42545760; abstract) finds metabolic abnormalities extending beyond failed-repair PT at day 14. Integrate two spatial contributions, continuous axial deployment of injury-associated programmes and residual regional tissue geography. F-074/F-080/F-089/F-092 audits constrain morphology, fate, enrichment and sharp G2/M gating; do not use those superseded claims. Exact cohort IRI timing remains a placeholder in Draft 2. The accompanying document includes source-by-source evidence, ranked prospective tests, external datasets and suggested Results/Discussion paragraphs. Targeted search, no exhaustive novelty claim.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/research/aki-coast-mechanistic-synthesis.md",
+        "docs/results/aki-final-row-audit.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-026"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-061"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-031"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-004"
+        }
+      ]
+    },
+    {
+      "id": "Q-011",
+      "kind": "open_question",
+      "area": "aki_injury",
+      "topic": [
+        "aki",
+        "cyp7b1",
+        "oxysterol",
+        "ferroptotic_stress",
+        "coast"
+      ],
+      "title": "Does positional loss of CYP7B1/oxysterol metabolism connect the late-PT metabolic deficit to within-S2 oxidative injury expression?",
+      "summary": "Prospective hypothesis from Zhang 2026 JASN (PMID 40952808) and Yamamoto 2020 JASN (PMID 33046532). Project the Cyp7b1 and pre-defined oxysterol programme deviations from matched healthy expression onto injury-withheld COAST. Test whether their deficits track externally specified lipid-peroxide defense and stress transcripts (Acsl4, Gpx4, Slc7a11, Chac1, Hmox1, Atf3) within concordant central S2, and whether continuous position improves tile-held-out prediction beyond label and physical location, separately in both mice. Check PT-cell-only RNA, loss of baseline identity and detection/compositional effects. Compare alternative local injury timing using independently trained time profiles, and assess regional reperfusion/stromal associations separately (L-017). Cyp7b1 loss may be a general marker of lost late PT specialization; only a robust incremental association qualifies for the within-S2 story. RNA does not establish oxysterol accumulation, ferroptotic death, or causal ATF3 action. Independent lipid/peroxidation and protein measurements would establish mechanism. Descriptive 2v2.",
+      "trust": "agent_claim",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/research/aki-coast-mechanistic-synthesis.md"
+      ],
+      "date": "2026-12-19",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-017"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-021"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-061"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        }
+      ]
     }
   ]
 }
