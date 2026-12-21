@@ -1,0 +1,65 @@
+# Human–mouse PT functional conservation across transport and metabolism
+
+December 21, 2026 | Exploratory Figure 5 story assessment | Current COAST and v4fix.
+
+The most reproducible overarching theme is preferential conservation of the longitudinal expression profiles of solute transporters, especially amino acid transporters, compared with enzymes participating in nutrient metabolism. The two sides of the plasma membrane provide weaker explanations after accounting for profile strength, reliability and expression. The location of transport proteins at the cell surface versus inside organelles also gives inconsistent adjusted results. This extends F-069, which used a mouse-amplitude-filtered ortholog universe, to a broader symmetric analysis and a direct comparison of transport and metabolism within the same physiological substrate class.
+
+## Biological motivation
+
+The PT simultaneously transports filtered nutrients back toward circulation, produces and consumes metabolites, and secretes waste compounds. The 2024 Nature Reviews Nephrology review by Knol and colleagues explicitly organizes renal amino acid physiology around both transporter networks and metabolic enzymes, including arginine production, amino acid degradation, gluconeogenesis and nitrogen balance. The review also identifies dietary exposure, sex and species as important determinants of renal amino acid metabolism. [Knol et al. 2024](https://doi.org/10.1038/s41581-024-00872-8). Mouse studies and physiological reviews establish specialization in reabsorption, secretion and intracellular metabolic functions along the PT. [Biology of the proximal tubule](https://pmc.ncbi.nlm.nih.gov/articles/PMC11852287/), [Curthoys and Moe](https://pmc.ncbi.nlm.nih.gov/articles/PMC4152816/), [SLC-omics of the kidney](https://doi.org/10.1152/ajpcell.00197.2021). Genetic and functional data link the apical and basolateral amino acid carriers in both species. [LAT2/TAT1 transport cooperation](https://pmc.ncbi.nlm.nih.gov/articles/PMC6054336/).
+
+A plausible interpretation is that transepithelial nutrient reclamation imposes a shared functional organization, while intracellular substrate processing can adapt to physiological context. The data measure expression profiles. Functional capacity, substrate concentrations, biological flux and evolutionary mechanisms remain unresolved.
+
+## Analysis
+
+We used 15,555 shared nuclear orthologs from the 15,567-ortholog current COAST space, excluding mitochondrial-encoded genes. At least 70% of the 20 common-position bins in each of four sections contain ≥2 CPM for 9,023 genes. Of these, 2,962 have a reproducible profile in at least one species and 503 in both. The original score compares section-level log₂(CPM + 2) expression on normalized shared PT position 0.10–0.90. A gene is graded when the two sections within a species have profile correlation ≥0.6 and the average profile varies by ≥0.5 log₂. Conservation requires grading in both species and cross-species mean-profile correlation ≥0.6. This endpoint includes genes whose gradient attenuates or loses reproducibility and avoids conditioning only on patterns with sufficiently steep gradients in both species. The anchor species is alternated to address asymmetric selection.
+
+Groups from independently defined annotations are compared on the shared ortholog universe. QuickGO terms and descendants, downloaded on December 19 and December 21, 2026, define transporter activity (GO:0005215), catalytic activity (GO:0003824), apical (GO:0016324), basolateral (GO:0016323), plasma (GO:0005886) and organelle membrane (GO:0031090). The strict localization classes require consistent mouse and human annotation, excluding conflicting annotations in either species. Reactome SLC transport (R-HSA-425407) is compared with the combined amino acid, carbohydrate, lipid and biological oxidation pathways (R-HSA-71291, 71387, 556833 and 211859). Reactome amino acid transport across plasma membrane (R-HSA-352230) is compared with amino acid metabolism (R-HSA-71291). A second operationalization uses QuickGO amino acid transport (GO:0006865) intersected with transporter activity and amino acid metabolism (GO:0006520) intersected with catalytic activity. Overlapping genes are removed from each pair. The broad contrast also uses SLC nomenclature and catalytic-enzyme membership as a sensitivity.
+
+All ten existing gene-half reconstructions preserve the PT orientation (Spearman ρ 0.843–0.930). Each target gene is assessed only on axes with the gene absent from integration. A stable conserved pattern requires grading in the anchor species on at least four withheld fits and conservation in ≥80% of those eligible fits. Nonmitochondrial library normalization, criterion sensitivity, both species as anchors, matched cell-measured genes, PT-assigned cell RNA, and restricting late axial coverage assess technical explanations. Gene-level adjusted linear probability models include both expression levels and detection, anchor amplitude, within-species shape reliability, anchor signed early-to-late direction, and a sensitivity including PT enrichment and probe counts. The intervals are exploratory gene-level summaries, with correlated genes and only one human donor limiting interpretation. Same-tissue cell restriction checks composition. It contributes no additional independent biological replicates.
+
+## Main result
+
+| Class comparison | Tubules, stable mouse-anchored | PT-assigned cells, stable mouse-anchored |
+|---|---:|---:|
+| Reactome SLC transport vs nutrient/oxidation metabolism | 21/63 (33%) vs 24/320 (8%) | 16/57 (28%) vs 13/251 (5%) |
+| Reactome amino acid transport vs amino acid metabolism | 9/13 (69%) vs 9/92 (10%) | 8/12 (67%) vs 5/80 (6%) |
+| QuickGO amino acid transport vs amino acid metabolic enzymes | 11/29 (38%) vs 10/77 (13%) | 9/24 (38%) vs 6/72 (8%) |
+| Apical vs basolateral transporters | 13/38 (34%) vs 4/20 (20%) | 8/36 (22%) vs 3/17 (18%) |
+| Plasma vs organelle transporters | 20/68 (29%) vs 3/43 (7%) | 14/61 (23%) vs 2/32 (6%) |
+
+The adjusted difference between Reactome SLC transport and metabolism is +17.3 percentage points (descriptive HC3 interval +6.3 to +28.4) in tubule RNA and +14.3 points (+2.5 to +26.2) in PT-assigned-cell RNA. The same difference for Reactome amino acid transport versus amino acid metabolism is +51.0 points (+20.9 to +81.1) and +55.5 points (+21.9 to +89.1). The independent QuickGO amino acid definition gives +32.2 and +28.5 points. Plasma versus organelle and apical versus basolateral adjusted differences have intervals spanning zero. Thus the broad membrane-localization associations depend substantially on detection, anchoring gradient and gene properties.
+
+On the reference axis, SLC transport genes retain conserved shape for 28/71 (39%) of mouse-graded genes, versus 44/364 (12%) for metabolism. Reactome amino acid transport retains 10/13 (77%) versus 18/101 (18%). Among genes graded in both species, median profile correlations are 0.835 versus 0.479 for SLC transport/metabolism and 0.877 versus 0.533 for Reactome amino acid transport/metabolism. The nonmitochondrial exposure and the individual target-withheld median profiles support these contrasts. The strict human-anchored cell sensitivity has fewer eligible genes and wider descriptive intervals, although its raw proportions agree in direction. Among mouse-anchored stable genes, requiring greater ranges (0.75 or 1 log₂), greater reproducibility (r≥0.7), or tighter cross-species similarity (r≥0.7 or 0.8) retains the advantage for both transport comparisons in tubules and cells. The matched cell-measured tubule sensitivity yields the same threshold differences.
+
+Censoring the latest S3 units in mouse to the human labeled fraction preserves the SLC vs metabolic retention difference of +20.8 to +23.9 percentage points and the amino acid transport difference of +46.0 to +55.4 points, using fixed and reranked axes. Censoring both species at PT position 0.72 preserves differences of +26.5 and +35.7 points. These checks reduce the possibility that the theme is driven entirely by coverage of the late PT.
+
+Shape conservation and profile amplitude are separate measurements. Among detected genes graded in either species, the reference smoothed human/mouse range ratio is 0.60 for Reactome SLC transport and 0.75 for metabolism (0.74 vs 0.71 for amino acid transport/metabolism). Transport profile shape can remain conserved despite a weaker amplitude or a shifted transition. The class difference is stronger for preservation of the characteristic longitudinal expression pattern than for preservation of its magnitude.
+
+## Independent segment-level reference
+
+The external comparison uses S1/S2/S3 profile correlations per donor or animal (3 Chen microdissected mice, 6 mature Census mice, 10 normal cortical Lake human donors with ≥30 units in all three segments). The class contrast is directionally positive for every Chen–Lake (30 pairings) and Census–Lake (60 pairings) pairing for both SLC vs metabolism and Reactome amino acid transport vs metabolism, using the mouse-anchored retained-profile endpoint. Median SLC retention differences are +11.6 and +18.2 percentage points, and amino acid transport differences are +29.9 and +45.0 points. Independent QuickGO amino acid contrasts have positive direction in 28/30 and 60/60 pairings. Pairings share donors and are descriptive. Comparing the two mouse references gives median differences +11.9 (SLC vs metabolism), +18.5 (Reactome amino acids) and −2.9 (QuickGO amino acids), and the adjusted consensus-profile differences within mouse are near zero or negative. Thus some apparent class retention differences reflect assay/label differences, particularly for the plasma versus organelle comparison, but the species contrast in amino acid transport versus metabolism is consistent across both independent mouse reference sets and two independent annotation definitions.
+
+The external validation addresses segment-scale architecture. COAST resolves where the differences occur in the continuous tubule coordinate.
+
+## Connection to the Figure 5 biological examples
+
+The arginine-handling analysis (F-109) directly illustrates the broad theme within one specific physiological system. The SLC6A19 and SLC7A7 profiles retain high cross-species correlation and the latter declines substantially later in the human cortical PT (joint-withheld shift +0.29 to +0.32). The synthesis enzyme ASL loses a steep mouse gradient, and ASS1 retains its direction but displays a smaller range. The arginine-consuming creatine precursor enzyme GATM has an 8.18 versus 1.11 log₂ primary gradient range (mouse versus human) and retains strong attenuation on all five individual target-withheld axes and same-tissue cell axes. This aligns with the physiological coupling of arginine metabolism and transport.
+
+The SLC6A18, SLC7A8, SLC7A9 and SLC3A1 amino acid transport profiles are additional conserved examples. Amino acid metabolic genes such as ACMSD, involved in the tryptophan-to-NAD pathway, and OAT, ornithine aminotransferase, show opposing profiles in the tubule comparisons. PT-cell restriction weakens the OAT reversal, so it remains a supporting observation. These heterogeneous examples complement the broader result and demonstrate that metabolic differences can involve attenuation or a change in profile shape.
+
+The proposed narrative is conservation of the spatial organization of nutrient transport with selective redistribution of intracellular nutrient metabolism in the human cortical PT. Amino acid handling is the best-supported specific biological system. The SGLT2/SGLT1 crossover and the robust carbon-metabolism findings provide broader context. A final manuscript claim should retain the descriptive one-human-donor limitation and avoid interpreting transcript position as flux or an established evolutionary mechanism.
+
+## Reproducibility
+
+The analyses and public annotation provenance are under `results/paper_figures/fig5/theme_audit/` (ignored). The two scripts read the current fits, create tables and track QuickGO annotation hashes. The same-tissue composition analysis includes the previously validated PT cell assignments and excludes 140 requested genes unavailable in one or more cell inputs. The matched-universe sensitivity limits tubule comparisons to the measured cell genes.
+
+```bash
+python analysis/paper/spatial_compare/hvm_transport_compartments.py
+python analysis/paper/spatial_compare/hvm_transport_compartments.py --pt-cells
+python analysis/paper/spatial_compare/hvm_transport_compartments.py --reuse --match-cell-universe
+python analysis/paper/spatial_compare/hvm_transport_compartments.py --coverage-only
+python analysis/paper/spatial_compare/hvm_transport_external.py
+```
+
+The plot `overarching_theme.png` displays the estimated stable retention fractions, covariate-adjusted differences and independent donor-pair reference contrasts. It is an exploratory overview for choosing the Figure 5 narrative.

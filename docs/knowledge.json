@@ -6643,6 +6643,121 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "L-027",
+      "kind": "literature_review",
+      "area": "cross_species",
+      "topic": [
+        "amino-acid-physiology",
+        "transport-metabolism",
+        "story-review"
+      ],
+      "title": "Amino acid transport and intracellular metabolism are complementary renal functions with distinct physiological dependencies",
+      "summary": "Knol et al Nature Reviews Nephrology 2024 (10.1038/s41581-024-00872-8) reviews human renal amino acid reabsorption, excretion, synthesis and degradation, and highlights renal inter-organ arginine and other substrate metabolism, species and sex dependence plus dietary effects. Reviews 10.1007/s00424-022-02701-y, PMC11852287 and PMC4152816 describe PT transport, secretion and metabolism, and nutrient-specific functional organization. LAT2/TAT1 cooperation PMC6054336 establishes functional cooperation of basolateral neutral amino acid pathways and human/mouse aciduria context. These motivate matched-amino-acid-class transport vs metabolic enzyme expression comparisons and physiological interpretation, with flux and evolutionary causality unmeasured. Verified references in report.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/results/hvm-overarching-functional-theme.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-026"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-111",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "transport-metabolism",
+        "amino-acid-handling",
+        "conservation",
+        "continuous-resolution",
+        "story-review"
+      ],
+      "title": "Solute transport, especially amino acid transport, preserves axial expression more often than nutrient metabolism in symmetric full-panel COAST audit",
+      "summary": "Full 15,555 shared nuclear genes; 9,023 detected and 2,962 graded in either species. GO both-species annotation and independent Reactome sets, all 10 oriented saved gene-half fits. Stable retention among mouse-graded genes (>=4 eligible omitted axes, >=80% preserve human gradient and r>=.6): Reactome SLC vs metabolism 21/63 (33%) vs 24/320 (8%); PT-cell 16/57 (28%) vs 13/251 (5%). Reactome AA membrane transport vs AA metabolism 9/13 (69%) vs 9/92 (10%); cell 8/12 (67%) vs 5/80 (6%). Independent GO AA transport vs metabolic enzymes 11/29 vs 10/77; cell 9/24 vs 6/72. Extended adjustment expression, detection, anchor amplitude, within species correlation, anchor direction, PT enrichment and probe counts: +17.3/+14.3 pp SLC contrast tubule/cell, +51.0/+55.5 AA, +32.2/+28.5 GO AA. Human anchor agrees, high-cell-universe attrition yields wider intervals. Stable directions survive threshold sensitivity r>=.7/.8, range>=.75/1, reliability>=.7 and matched cell-measured universe, reference coverage censor (S3 matched or common 0.10-.72). External S1/S2/S3 profiles Chen 3 mice, Census 6 mature mice, Lake 10 cortical donors: median SLC retained difference +11.6/+18.2 pp, AA +29.9/+45.0; all 30/60 donor pairings positive for both anchors, GO AA 28/30 and 60/60 mouse anchor. Same-mouse Chen/Census differences +11.9,+18.5,-2.9 raw, adjusted consensus near zero/negative; source effects matter. Reference r among both-graded SLC .835 vs metabolism .479, AA .877 vs .533. Amplitude ratio SLC .60 vs metabolism .75, so shape and amplitude differ; no general stronger transporter amplitude. Arg handling F109 illustrates conserved/shifted SLC6A19/SLC7A7 and weaker ASL/ASS1/GATM positional gradients; GATM attenuation 5/5 tubule and cell individually withheld. One human donor with two cortical sections, all effects descriptive; cross-species biology and manuscript story provisional.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-overarching-functional-theme.md",
+        "analysis/paper/spatial_compare/hvm_transport_compartments.py",
+        "analysis/paper/spatial_compare/hvm_transport_external.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-108"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-069"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-109"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-027"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-112",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "polarity",
+        "subcellular-localization",
+        "shape-retention",
+        "story-review"
+      ],
+      "title": "Independent membrane-polarity and organelle-location contrasts are weaker than transporter-versus-metabolism retention",
+      "summary": "Same full nuclear panel and omitted-feature audit as F111; stringent consistent GO annotation both species, exclude other-compartment annotation in either species. Stable mouse-anchor retention apical 13/38 (34%) vs basolateral 4/20 (20%), PT-cell 8/36 (22%) vs 3/17 (18%). Extended-adjusted +13.2 pp tubules and +10.8 pp cells, descriptive intervals span zero. Plasma membrane 20/68 (29%) vs organelle 3/43 (7%), cell 14/61 (23%) vs 2/32 (6%); extended-adjusted -2.1/-15.7 pp, intervals include zero. Strict both-graded shape sample for organelles small (10 reference, 3 median withheld) and no clear independent shape effect. Chen/Census same-mouse pairs already show +26.7 pp plasma/organelle raw retained difference vs +14.4/+18.3 across human pairs. External apical/basolateral contrasts mixed and frequently negative. Nutrient vs organic-ion category shape medians comparable. This extends F064 outside 3912-gene screen and supports priority for physiological transport vs metabolic class contrast, not polarity or universal luminal shift. One human donor, exploratory.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-overarching-functional-theme.md",
+        "analysis/paper/spatial_compare/hvm_transport_compartments.py",
+        "analysis/paper/spatial_compare/hvm_transport_external.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-064"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-111"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
