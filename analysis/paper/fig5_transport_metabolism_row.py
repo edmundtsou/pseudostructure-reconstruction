@@ -262,9 +262,44 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
     # PANEL f: Continuous COAST profiles in two coupled nutrient circuits
     # =========================================================================
     gs_f = outer[1].subgridspec(2, 3, wspace=0.34, hspace=0.62)
+    draw_gene_profiles(fig, gs_f, prof, ref_metrics)
+    gs_g = outer[2].subgridspec(2, 1, height_ratios=[0.95, 1.15], hspace=0.58)
+    draw_position_tests(fig, gs_g, wh_metrics, jt_full, jc_full)
+    c_mouse, c_human = MOUSE_COLOR, HUMAN_COLOR
+
+    # Panel letters & top legend for mouse/human curves
+    fig.text(0.010, 0.935, "e", fontsize=13.5, fontweight="bold")
+    fig.text(0.415, 0.935, "f", fontsize=13.5, fontweight="bold")
+    fig.text(0.755, 0.935, "g", fontsize=13.5, fontweight="bold")
+
+    fig.legend(
+        [
+            Line2D([], [], color=c_mouse, lw=2.0),
+            Line2D([], [], color=c_human, lw=2.0),
+        ],
+        ["Mouse (2 healthy kidneys)", "Human (2 cortical sections, 1 donor)"],
+        loc="upper center",
+        bbox_to_anchor=(0.59, 0.985),
+        ncol=2,
+        frameon=False,
+        fontsize=8.6,
+    )
+
+    for ext in ("png", "pdf"):
+        out_path = out_dir / f"fig5_transport_metabolism_row.{ext}"
+        fig.savefig(out_path, dpi=300 if ext == "png" else None, facecolor="white")
+    plt.close(fig)
+    print(f"Saved prototype Fig. 5e-g row to {out_dir}")
+
+
+MOUSE_COLOR = "#235F83"
+HUMAN_COLOR = "#C62B21"
+
+
+def draw_gene_profiles(fig, gs_f, prof, ref_metrics, *, compact=False):
     # Use the same blue/red species encoding as manuscript panels a–d.
-    c_mouse = "#235F83"
-    c_human = "#C62B21"
+    c_mouse, c_human = MOUSE_COLOR, HUMAN_COLOR
+    scale = .76 if compact else 1.0
 
     circuits = [
         (
@@ -292,8 +327,8 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
             for col, prefix in [(c_mouse, "Ctrl"), (c_human, "HUK")]:
                 s = sub[sub["sample"].str.startswith(prefix)]
                 wide = s.pivot(index="position", columns="sample", values="value")
-                ax.plot(wide.index, wide.to_numpy(), color=col, alpha=0.35, lw=0.8)
-                ax.plot(wide.index, wide.mean(axis=1), color=col, lw=1.7)
+                ax.plot(wide.index, wide.to_numpy(), color=col, alpha=0.35, lw=0.8*scale)
+                ax.plot(wide.index, wide.mean(axis=1), color=col, lw=1.7*scale)
             if show_half and gene in ref_metrics.index:
                 hm = float(np.nanmean([ref_metrics.loc[gene, "half_Ctrl1A2"], ref_metrics.loc[gene, "half_Ctrl1A4"]]))
                 hh = float(np.nanmean([ref_metrics.loc[gene, "half_HUK1_COR1"], ref_metrics.loc[gene, "half_HUK1_MED1"]]))
@@ -309,20 +344,23 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
             ax.set_xlim(0.10, 0.90)
             ax.set_xticks([0.2, 0.5, 0.8])
             ax.spines[["top", "right"]].set_visible(False)
-            ax.tick_params(labelsize=7.2, length=2.2)
-            ax.set_title(sym, fontstyle="italic", fontweight="bold", fontsize=8.8, pad=11)
-            if j == 0:
+            ax.tick_params(labelsize=7.2*scale, length=2.2*scale)
+            ax.set_title(sym, fontstyle="italic", fontweight="bold", fontsize=8.8*scale, pad=7 if compact else 11)
+            if j == 0 and not compact:
                 ax.set_ylabel("Centered\nlog₂(CPM+2)", fontsize=7.4)
                 ax.text(0.0, 1.33, row_title, transform=ax.transAxes, ha="left", va="bottom", fontsize=8.2, fontweight="bold", color="#111111")
             if r == 1:
-                ax.set_xlabel("COAST PT position", fontsize=7.4)
+                ax.set_xlabel("PT position" if compact else "COAST PT position", fontsize=7.4*scale)
+            elif compact:
+                ax.tick_params(labelbottom=False)
 
-    # =========================================================================
-    # PANEL g: Continuous COAST resolution beyond discrete S1/S2/S3 labels
-    # =========================================================================
-    gs_g = outer[2].subgridspec(2, 1, height_ratios=[0.95, 1.15], hspace=0.58)
+
+def draw_position_tests(fig, gs_g, wh_metrics, jt_full, jc_full, *, compact=False):
     ax_g1 = fig.add_subplot(gs_g[0, 0])
-    ax_g2 = fig.add_subplot(gs_g[1, 0])
+    ax_g2 = fig.add_subplot(gs_g[0, 1] if compact else gs_g[1, 0])
+    c_mouse, c_human = MOUSE_COLOR, HUMAN_COLOR
+    scale = .76 if compact else 1.0
+    shift_labels = []
 
     # Top (g1): Gene-selective distal shifts vs anchored transporters (withheld axes)
     shift_genes = [
@@ -339,21 +377,23 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
         med = float(np.median(vals))
         lo, hi = float(np.min(vals)), float(np.max(vals))
         col = c_human if is_shifted else c_mouse
+        shift_labels.append(f"{lbl.split()[0]} ({len(sub)}/{len(withheld)})" if compact else lbl)
         ax_g1.plot([lo, hi], [idx, idx], color=col, lw=1.6, alpha=0.55, zorder=2)
-        ax_g1.scatter(vals, np.full_like(vals, idx), color=col, s=14, alpha=0.55, zorder=2)
-        ax_g1.scatter(med, idx, color=col, s=44, edgecolor="white", lw=0.6, zorder=3)
-        ax_g1.text(hi + 0.015, idx, f"{med:+.2f} ({len(sub)}/{len(withheld)})", va="center", ha="left", fontsize=7.4, color=col, fontweight="bold")
+        ax_g1.scatter(vals, np.full_like(vals, idx), color=col, s=14*scale**2, alpha=0.55, zorder=2)
+        ax_g1.scatter(med, idx, color=col, s=44*scale**2, edgecolor="white", lw=0.6, zorder=3)
+        if not compact:
+            ax_g1.text(hi + 0.015, idx, f"{med:+.2f} ({len(sub)}/{len(withheld)})", va="center", ha="left", fontsize=7.4, color=col, fontweight="bold")
 
     ax_g1.axvline(0, color="#666666", lw=0.8, ls="--", zorder=1)
     ax_g1.set_yticks(range(len(shift_genes)))
-    ax_g1.set_yticklabels([s[1] for s in shift_genes], fontsize=7.5)
+    ax_g1.set_yticklabels(shift_labels, fontsize=7.5*scale)
     ax_g1.set_ylim(len(shift_genes) - 0.5, -0.5)
-    ax_g1.set_xlim(-0.05, 0.54)
+    ax_g1.set_xlim(-0.05, 0.43 if compact else 0.54)
     ax_g1.set_xticks([0.0, 0.1, 0.2, 0.3, 0.4])
-    ax_g1.set_xlabel("Human − mouse half-position (Δp)", fontsize=7.8)
-    ax_g1.set_title("Selective transporter shifts (withheld axes)", fontsize=8.4, fontweight="bold", pad=6)
+    ax_g1.set_xlabel("Human − mouse half-position" if compact else "Human − mouse half-position (Δp)", fontsize=7.8*scale)
+    ax_g1.set_title("Transporter shifts" if compact else "Selective transporter shifts (withheld axes)", fontsize=8.4*scale, fontweight="bold", pad=6)
     ax_g1.spines[["top", "right"]].set_visible(False)
-    ax_g1.tick_params(labelsize=7.5, length=2.3)
+    ax_g1.tick_params(labelsize=7.5*scale, length=2.3*scale)
 
     # Bottom (g2): Held-out prediction gain (%) beyond discrete S1/S2/S3 labels (5 joint-withheld fits)
     gain_items = [
@@ -380,41 +420,21 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
 
     ax_g2.axvline(0, color="#666666", lw=0.7)
     ax_g2.set_yticks(y_pos)
-    ax_g2.set_yticklabels([lbl for _, lbl in gain_items], fontsize=7.6, fontstyle="italic")
+    ax_g2.set_yticklabels([lbl for _, lbl in gain_items], fontsize=7.6*scale, fontstyle="italic")
     ax_g2.set_ylim(len(gain_items) - 0.5, -0.5)
     ax_g2.set_xlim(-0.8, 13.0)
-    ax_g2.set_xlabel("Held-out prediction gain beyond S1/S2/S3 (%)", fontsize=7.8)
-    ax_g2.set_title("Continuous COAST gain over discrete labels", fontsize=8.4, fontweight="bold", pad=6)
+    ax_g2.set_xlabel("Prediction gain (%)" if compact else "Held-out prediction gain beyond S1/S2/S3 (%)", fontsize=7.8*scale)
+    ax_g2.set_title("Gain beyond S1/S2/S3" if compact else "Continuous COAST gain over discrete labels", fontsize=8.4*scale, fontweight="bold", pad=6)
     ax_g2.spines[["top", "right"]].set_visible(False)
-    ax_g2.tick_params(labelsize=7.5, length=2.3)
-    ax_g2.legend(loc="lower right", fontsize=6.6, frameon=True, facecolor="white", edgecolor="none")
-
-    # Panel letters & top legend for mouse/human curves
-    fig.text(0.010, 0.935, "e", fontsize=13.5, fontweight="bold")
-    fig.text(0.415, 0.935, "f", fontsize=13.5, fontweight="bold")
-    fig.text(0.755, 0.935, "g", fontsize=13.5, fontweight="bold")
-
-    fig.legend(
-        [
-            Line2D([], [], color=c_mouse, lw=2.0),
-            Line2D([], [], color=c_human, lw=2.0),
-        ],
-        ["Mouse (2 healthy kidneys)", "Human (2 cortical sections, 1 donor)"],
-        loc="upper center",
-        bbox_to_anchor=(0.59, 0.985),
-        ncol=2,
-        frameon=False,
-        fontsize=8.6,
-    )
-
-    for ext in ("png", "pdf"):
-        out_path = out_dir / f"fig5_transport_metabolism_row.{ext}"
-        fig.savefig(out_path, dpi=300 if ext == "png" else None, facecolor="white")
-    plt.close(fig)
-    print(f"Saved prototype Fig. 5e-g row to {out_dir}")
+    ax_g2.tick_params(labelsize=7.5*scale, length=2.3*scale)
+    if compact:
+        ax_g2.set_xticks([0, 4, 8, 12])
+    else:
+        ax_g2.legend(loc="lower right", fontsize=6.6, frameon=True, facecolor="white", edgecolor="none")
+    return ax_g2
 
 
-def assemble_figure(draft_figures: Path, out_dir: Path) -> None:
+def assemble_figure(draft_figures: Path, out_dir: Path, *, row_stem="fig5_transport_metabolism_row", full_stem="fig5_transport_metabolism_complete") -> None:
     """Preserve Draft 2 panels a–d and key, then append the vector replacement row."""
     import pymupdf
     from PIL import Image
@@ -425,7 +445,7 @@ def assemble_figure(draft_figures: Path, out_dir: Path) -> None:
     width = 183 * 72 / 25.4
     gap = 2 * 72 / 25.4
     heights = [width * crop.shape[0] / crop.shape[1] for crop in source_crops]
-    with pymupdf.open(out_dir / "fig5_transport_metabolism_row.pdf") as row:
+    with pymupdf.open(out_dir / f"{row_stem}.pdf") as row:
         row_height = width * row[0].rect.height / row[0].rect.width
         with pymupdf.open() as full:
             page = full.new_page(width=width, height=sum(heights) + gap + row_height)
@@ -437,8 +457,8 @@ def assemble_figure(draft_figures: Path, out_dir: Path) -> None:
                 top += height
             top += gap
             page.show_pdf_page(pymupdf.Rect(0, top, width, top + row_height), row, 0)
-            full.save(out_dir / "fig5_transport_metabolism_complete.pdf", garbage=4, deflate=True)
-            page.get_pixmap(dpi=400, alpha=False).save(out_dir / "fig5_transport_metabolism_complete.png")
+            full.save(out_dir / f"{full_stem}.pdf", garbage=4, deflate=True)
+            page.get_pixmap(dpi=400, alpha=False).save(out_dir / f"{full_stem}.png")
 
 
 def main() -> None:
