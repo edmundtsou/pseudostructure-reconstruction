@@ -107,7 +107,7 @@ def render(curves, summary, grid, bounds, out):
     fig, axes = plt.subplots(4, 2, figsize=(8.1, 4.8), sharex=True)
     draw_programmes(axes, curves, summary, grid, bounds)
     fig.text(.015, .97, "e", fontsize=13, fontweight="bold", va="top")
-    fig.text(.055, .97, "Conservation of pathway profiles", fontsize=10, fontweight="bold", va="top")
+    fig.text(.055, .97, "Transport versus metabolism", fontsize=10, fontweight="bold", va="top")
     fig.legend(handles=[
         Line2D([], [], color=COLORS[0], lw=1.4, label="Mouse"),
         Line2D([], [], color=COLORS[1], lw=1.4, label="Human"),
@@ -153,7 +153,7 @@ def render_complete_row(curves, summary, grid, bounds, fig5, out):
                ncol=3, frameon=False, fontsize=5.0, handlelength=1.2, columnspacing=.9)
 
     for letter, title, x, y in [
-        ("e", "Conservation of pathway profiles", .008, .97),
+        ("e", "Transport versus metabolism", .008, .97),
         ("f", "Nutrient-handling genes", .51, .97),
         ("g", "Continuous PT organization", .51, .445),
     ]:
