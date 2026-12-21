@@ -10,6 +10,7 @@ Adheres to manuscript constraints:
 from __future__ import annotations
 
 import argparse
+import io
 import os
 import sys
 from pathlib import Path
@@ -113,13 +114,15 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
             "font.family": "sans-serif",
             "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
             "axes.linewidth": 0.7,
+            "pdf.fonttype": 42,
+            "svg.fonttype": "none",
             "xtick.major.width": 0.7,
             "ytick.major.width": 0.7,
         }
     )
 
     # Nature full-width row proportions (~183 mm wide x ~78 mm tall => ~14.4 x 6.1 in at 2x preview scale)
-    fig = plt.figure(figsize=(15.8, 6.2), dpi=250, facecolor="white")
+    fig = plt.figure(figsize=(15.8, 6.2), dpi=300, facecolor="white")
     outer = fig.add_gridspec(
         1,
         3,
@@ -209,7 +212,7 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
         ax.axhline(3.5, color="#CCCCCC", lw=0.8, ls=":")
         ax.spines[["top", "right"]].set_visible(False)
         ax.tick_params(labelsize=7.8, length=2.5)
-        ax.grid(axis="x", color="#EEEEEE", lw=0.6, zorder=0)
+    ax_e2.grid(axis="x", color="#EEEEEE", lw=0.6, zorder=0)
 
     ax_e1.set_yticks(range(len(rows_e)))
     ax_e1.set_yticklabels([r[2] for r in rows_e], fontsize=7.8)
@@ -259,30 +262,31 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
     # PANEL f: Continuous COAST profiles in two coupled nutrient circuits
     # =========================================================================
     gs_f = outer[1].subgridspec(2, 3, wspace=0.34, hspace=0.62)
-    c_mouse = "#1F5AA6"
-    c_human = "#C51B7D"
+    # Use the same blue/red species encoding as manuscript panels a–d.
+    c_mouse = "#235F83"
+    c_human = "#C62B21"
 
     circuits = [
         (
             "Arginine handling (transport shifted, synthesis flattened)",
             [
-                ("Slc7a7", "SLC7A7", "AA efflux (+0.32 shift)", True),
-                ("Ass1", "ASS1", "Synthesis (attenuated)", False),
-                ("Asl", "ASL", "Synthesis (flattened)", False),
+                ("Slc7a7", "SLC7A7", True),
+                ("Ass1", "ASS1", False),
+                ("Asl", "ASL", False),
             ],
         ),
         (
             "Carbon / pyruvate handling (enzymes inverted or gained)",
             [
-                ("Pdk4", "PDK4", "PDH kinase (r = −0.92)", False),
-                ("Pck1", "PCK1", "PEPCK (r = −0.65)", False),
-                ("Mpc1", "MPC1", "Pyruvate carrier (gained)", False),
+                ("Pdk4", "PDK4", False),
+                ("Pck1", "PCK1", False),
+                ("Mpc1", "MPC1", False),
             ],
         ),
     ]
 
     for r, (row_title, items) in enumerate(circuits):
-        for j, (gene, sym, sublabel, show_half) in enumerate(items):
+        for j, (gene, sym, show_half) in enumerate(items):
             ax = fig.add_subplot(gs_f[r, j])
             sub = prof[prof["gene"] == gene]
             for col, prefix in [(c_mouse, "Ctrl"), (c_human, "HUK")]:
@@ -307,7 +311,6 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
             ax.spines[["top", "right"]].set_visible(False)
             ax.tick_params(labelsize=7.2, length=2.2)
             ax.set_title(sym, fontstyle="italic", fontweight="bold", fontsize=8.8, pad=11)
-            ax.text(0.5, 1.02, sublabel, transform=ax.transAxes, ha="center", va="bottom", fontsize=6.6, color="#444444")
             if j == 0:
                 ax.set_ylabel("Centered\nlog₂(CPM+2)", fontsize=7.4)
                 ax.text(0.0, 1.33, row_title, transform=ax.transAxes, ha="left", va="bottom", fontsize=8.2, fontweight="bold", color="#111111")
@@ -335,7 +338,7 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
         vals = sub["half_shift"].to_numpy()
         med = float(np.median(vals))
         lo, hi = float(np.min(vals)), float(np.max(vals))
-        col = "#C51B7D" if is_shifted else "#5E81AC"
+        col = c_human if is_shifted else c_mouse
         ax_g1.plot([lo, hi], [idx, idx], color=col, lw=1.6, alpha=0.55, zorder=2)
         ax_g1.scatter(vals, np.full_like(vals, idx), color=col, s=14, alpha=0.55, zorder=2)
         ax_g1.scatter(med, idx, color=col, s=44, edgecolor="white", lw=0.6, zorder=3)
@@ -351,7 +354,6 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
     ax_g1.set_title("Selective transporter shifts (withheld axes)", fontsize=8.4, fontweight="bold", pad=6)
     ax_g1.spines[["top", "right"]].set_visible(False)
     ax_g1.tick_params(labelsize=7.5, length=2.3)
-    ax_g1.grid(axis="x", color="#EEEEEE", lw=0.6, zorder=0)
 
     # Bottom (g2): Held-out prediction gain (%) beyond discrete S1/S2/S3 labels (5 joint-withheld fits)
     gain_items = [
@@ -373,7 +375,7 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
     m_tub = [_mean_gain(jt_full, g, ["Ctrl1A2", "Ctrl1A4"]) for g, _ in gain_items]
 
     ax_g2.barh(y_pos - bar_h, h_tub, height=bar_h, color=c_human, label="Human tubules")
-    ax_g2.barh(y_pos, h_cell, height=bar_h, color="#E99AC4", label="Human PT cells")
+    ax_g2.barh(y_pos, h_cell, height=bar_h, color="#E99A8F", label="Human PT cells")
     ax_g2.barh(y_pos + bar_h, m_tub, height=bar_h, color=c_mouse, alpha=0.85, label="Mouse tubules")
 
     ax_g2.axvline(0, color="#666666", lw=0.7)
@@ -385,7 +387,6 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
     ax_g2.set_title("Continuous COAST gain over discrete labels", fontsize=8.4, fontweight="bold", pad=6)
     ax_g2.spines[["top", "right"]].set_visible(False)
     ax_g2.tick_params(labelsize=7.5, length=2.3)
-    ax_g2.grid(axis="x", color="#EEEEEE", lw=0.6, zorder=0)
     ax_g2.legend(loc="lower right", fontsize=6.6, frameon=True, facecolor="white", edgecolor="none")
 
     # Panel letters & top legend for mouse/human curves
@@ -413,14 +414,44 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
     print(f"Saved prototype Fig. 5e-g row to {out_dir}")
 
 
+def assemble_figure(draft_figures: Path, out_dir: Path) -> None:
+    """Preserve Draft 2 panels a–d and key, then append the vector replacement row."""
+    import pymupdf
+    from PIL import Image
+    from fig5_draft2_assembly import source_image
+
+    rgb, _ = source_image(draft_figures)
+    source_crops = [rgb[:2161], rgb[3043:3108]]
+    width = 183 * 72 / 25.4
+    gap = 2 * 72 / 25.4
+    heights = [width * crop.shape[0] / crop.shape[1] for crop in source_crops]
+    with pymupdf.open(out_dir / "fig5_transport_metabolism_row.pdf") as row:
+        row_height = width * row[0].rect.height / row[0].rect.width
+        with pymupdf.open() as full:
+            page = full.new_page(width=width, height=sum(heights) + gap + row_height)
+            top = 0.
+            for crop, height in zip(source_crops, heights):
+                buffer = io.BytesIO()
+                Image.fromarray(crop).save(buffer, format="PNG")
+                page.insert_image(pymupdf.Rect(0, top, width, top + height), stream=buffer.getvalue())
+                top += height
+            top += gap
+            page.show_pdf_page(pymupdf.Rect(0, top, width, top + row_height), row, 0)
+            full.save(out_dir / "fig5_transport_metabolism_complete.pdf", garbage=4, deflate=True)
+            page.get_pixmap(dpi=400, alpha=False).save(out_dir / "fig5_transport_metabolism_complete.png")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-root", default=None, help="Path to results root (defaults to PSEUDOSPACE_RESULTS_ROOT or repo results/)")
     parser.add_argument("--out-dir", default=None, help="Output directory for prototype figure")
+    parser.add_argument("--draft-figures", type=Path, help="Source manuscript PDF for optional full a–g assembly")
     args = parser.parse_args()
     results_root = _resolve_results_root(args.results_root)
     out_dir = Path(args.out_dir).expanduser().resolve() if args.out_dir else (results_root / "paper_figures" / "fig5" / "transport_metabolism_story")
     build_figure(results_root, out_dir)
+    if args.draft_figures is not None:
+        assemble_figure(args.draft_figures, out_dir)
 
 
 if __name__ == "__main__":
