@@ -6463,43 +6463,27 @@
       ]
     },
     {
-      "id": "F-108",
-      "kind": "finding",
+      "id": "D-014",
+      "kind": "decision",
       "area": "aki_injury",
       "topic": [
         "figure4",
-        "continuous_position",
-        "spatial_clustering"
+        "biological_discovery"
       ],
-      "title": "Figure 4 clarity review recomputed on the audited current target-withheld fit",
-      "summary": "Review layout, awaiting figure selection. Current fingerprint-checked 3629-gene-withheld coordinate (matched PT counts 2561/2532 control, 2990/4426 AKI) gives control label cuts 0.364/0.741. Central S2 held-out injury-balance gains are 6.45/7.96% tubule and 5.15/5.73% PT-cell RNA; controls -0.40 to +0.06%. A separate per-AKI-kidney twofold CPM and 10% detection screen, excluding specified non-PT markers, gives 642 genes. In the full matched PT, mean partial R2 beyond labels/library/area/depth and residual six-neighbor Moran I are Spp1 0.083/0.274, Fgg 0.075/0.164, Fga 0.052/0.170, Havcr1 0.074/0.112, Krt20 0.071/0.063, Cdkn1a 0.040/0.005, and Clu 0.197/0.147. Both axial and focal structure coexist in some genes. S2 maps use the same 2.4-mm expression-independent maximum-density crop and standardized residual scale; correlograms use all S2 profiles. Two kidneys per condition, descriptive. Proposed clarity figure uses unchanged source artwork a-d and revised e-h; it is a review alternative.",
-      "trust": "measured",
+      "title": "Keep the original Fig. 4; prioritize biological discovery in main-figure evidence",
+      "summary": "User rejected the Figure 4 clarity-review alternative and requested return to the original figure. The purpose of ordering tubules is to enable better biological discovery; the added PT-position prediction-gain panel was unhelpful for this story, the S2 score-distribution violins were uninformative, and the added residual-expression maps did not communicate a clear purpose. Use the original Figure 4 a–h layout as the working figure.",
+      "trust": "human_confirmed",
       "under": {
-        "method": "coast",
-        "segmentation": "v4fix",
-        "cohort": "2v2_mouse_1_human_donor"
+        "paper_story": "draft2_2026-12-19"
       },
       "sources": [
-        "analysis/paper/fig4_clarity_preview.py",
         "docs/paper/results_fig4_draft2_complete.md"
       ],
       "date": "2026-12-20",
       "links": [
         {
           "rel": "builds_on",
-          "target": "F-021"
-        },
-        {
-          "rel": "builds_on",
-          "target": "F-073"
-        },
-        {
-          "rel": "builds_on",
-          "target": "F-094"
-        },
-        {
-          "rel": "builds_on",
-          "target": "F-096"
+          "target": "D-007"
         },
         {
           "rel": "depends_on",
