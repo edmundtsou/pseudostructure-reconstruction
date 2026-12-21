@@ -6490,6 +6490,40 @@
           "target": "D-004"
         }
       ]
+    },
+    {
+      "id": "F-108",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "continuous-resolution",
+        "gradient-amplitude",
+        "story-review"
+      ],
+      "title": "Symmetric whole-PT profile audit recovers robust human-strengthened as well as attenuated and conserved gradients",
+      "summary": "Exploratory Figure 5 story review, using F-107 20-bin shared COAST profile screen (15,567 measured orthologs, 9,035 detected by >=2 CPM in >=70% of bins per section). Freeze primary candidates: 312 attenuated (mouse reproducible log profile r>=0.6, log2 range>=0.5 and human range <= half mouse), 621 strengthened (symmetric), 210 conserved shapes (both structured, averaged log-profile r>=0.6), 70 strict reversals. Require same primary call with nonmitochondrial library exposure and >=80% agreement across >=4 target-excluded gene-half reconstructions with reference Spearman rho>=0.5; all ten saved axes pass orientation agreement. Retained 173 attenuated, 26 strengthened, 100 conserved, 27 reversed. Categories can overlap (e.g. attenuation and reversal). MPC1 is a strengthened candidate, log2 ranges 0.469 mouse and 2.277 human, 5/5 withheld axes; OXCT1, SLC1A5, MLXIPL also retained. OAT3/SLC22A8, LAT2/SLC7A8 and PAH retained conserved shape. Difference in strength counts is descriptive and may reflect sampling/assay or human axis stability; no inference of universal species effect. One human donor with two cortical sections. This audit does not settle the manuscript narrative.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/spatial_compare/stcompare_axis.py",
+        "results/paper_figures/fig5/story_audit/audit_profiles.py",
+        "results/paper_figures/fig5/story_audit/summary.csv"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-107"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-069"
+        }
+      ]
     }
   ]
 }
