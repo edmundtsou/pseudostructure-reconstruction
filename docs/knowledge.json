@@ -7520,6 +7520,46 @@
           "target": "D-003"
         }
       ]
+    },
+    {
+      "id": "F-123",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "transition_velocity",
+        "mid_pt_peaks",
+        "redox_nrf2",
+        "acid_base",
+        "paralog_uniqueness"
+      ],
+      "title": "Continuous COAST geometry reveals distally re-timed human transition waves, zero conservation of interior S2 bell-peak genes (0/75), unique genome-wide SLC16A9/SLC16A12 swap, and redox/acid-base conservation splits",
+      "summary": "Full-spectrum exploratory scan on our own COAST v4fix data (pass1_labelled 2,925 structured genes on rank-normalized PT position 0.10-0.90 + 15,555-gene axis_metrics): (1) Continuous transcriptional transition velocity (mean |dE/dp| across both-structured genes): mouse exhibits two sharp boundary waves at p=0.26 (8.04 log2/unit; SLC 8.40) and p=0.78 (8.66; SLC 13.68) separated by a quiet mid-S2 plateau at p=0.54-0.62 (3.83-3.99); human cortical PT is quiet at p=0.26-0.34 (3.05-3.59), rises across mid-PT p=0.46-0.62 (4.79-5.20), and peaks at p=0.82-0.86 (8.64-10.76; All_H 13.28), providing a global continuous-geometry context for distal shifts of early nutrient carriers. (2) Interior mid-PT bell-peak genes (smoothed prominence >=0.75 log2, interior peak p=0.26-0.74 in both sections): mouse has 66 (e.g. Dpys 3.48, Azgp1 2.47, Hmgcs2 1.99, Irx3 1.90, Cpe 1.81, Hpd 1.81) and human has 9 (Spink1 1.40, Ptger3 1.07, Hspa1b 0.91, Esm1 0.88), with ZERO shared (0/75)—showing non-monotonic S2 specialists are completely species-specific compared with conserved end-to-end transport gradients. (3) Unbiased genome-wide paralog-swap scan confirms SLC16A9 (carnitine) <-> SLC16A12 (creatine) is the single unique opposite-pole paralog swap across all 15,555 orthologs, with SLC39A8 (+0.96) vs SLC39A5 (-0.68) the only other SLC within-family conservation split. (4) Eight-system scan highlights additional crisp splits: extracellular/secreted redox (Gpx3 +0.97, Sod3 +0.81, Gss +0.93) conserved vs intracellular Nrf2/stress axis (Ddit4 -0.89, Nqo1 -0.74, Gclm -0.58, Egln3 -0.60) inverted from late-mouse to early-human; acid-base/phosphate core (Car2 +0.97, Slc4a4 +0.95, Slc34a1 +0.88, Slc34a3 +0.84) conserved vs Slc9a3 (-0.68) inverted and Slc20a1/2 human-gained late; C2 (+0.96), Hsd11b2 (+0.86), Hmgcr (+0.87), Kl (+0.63) conserved vs Slc10a2 (-0.53), Sfrp1 (-0.67), Notch1 (-0.60), Cxcl14 (-0.78) inverted and Krt8/Vim/Vcam1 human-gained. All descriptive on 2v2-mouse vs 1-human-donor cortical COAST data.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-108"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-122"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        }
+      ]
     }
   ]
 }
