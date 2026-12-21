@@ -6524,6 +6524,125 @@
           "target": "F-069"
         }
       ]
+    },
+    {
+      "id": "L-026",
+      "kind": "literature_review",
+      "area": "cross_species",
+      "topic": [
+        "arginine",
+        "carbon-metabolism",
+        "lysosomal-zonation",
+        "physiology"
+      ],
+      "title": "Physiological studies motivate axial comparison of arginine handling, carbon-metabolism regulators and lysosomal processing",
+      "summary": "Targeted literature update for Fig5 story review. Levillain et al 1993 (10.1152/ajprenal.1993.264.6.F1038) directly measure mammalian microdissected nephron arginine synthesis; renal arginine synthesis review PMID 21567240 and 10.1152/physiolgenomics.00160.2007 establish ASS1/ASL synthesis and SLC7A7/y+LAT1 basolateral arginine exit, PMC8398474 describes candidate luminal citrulline uptake including SLC6A19. Renal metabolism review 10.1038/s41467-021-21301-5, mouse axial metabolic imaging PMC6336998, PCK1 mouse perturbation PMC10202477 and MPC perturbation DOI landing S2212877823001837 motivate selected carbon-entry/regulation genes. Mouse axial endocytosis PMC6218873 and recent Nature Communications 10.1038/s41467-026-70306-5 show distinct S1 protein degradation and downstream S2 lysosomal lipid processing, with LAL protein prominent in OAT1+ S2. RNA profiles cannot establish organellar dynamics or flux. EHHADH sex-dependent functions PMC8513500 and human Fanconi mistargeting 10.1056/NEJMoa1307581 motivate peroxisomal sensitivity. All verified links in report. Prior comparative findings F-069, F-070, F-099 and F-101 retained within scope.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/results/hvm-functional-story-hypotheses.md"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-019"
+        }
+      ]
+    },
+    {
+      "id": "F-109",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "arginine",
+        "continuous-resolution",
+        "transport-metabolism",
+        "story-review"
+      ],
+      "title": "Arginine handling is a coherent new cortical PT example: weaker synthesis gradients and later SLC7A7 decline",
+      "summary": "Literature-curated 22 classes/180 unique genes (165 shared measured, 158 detectable, 104 structured in either) tested current COAST. Joint exclusion of 34 offered genes: full fit rho .954, four correct half axes .830-.922, one reversed (-.832) excluded. SLC7A7 reference midpoint .361 mouse/.701 human, joint full .365/.656, all five shift +.289-.320 in all cross-section pairings, individual withholding +.285-.383. Mouse S3 censor to human labeled fraction 19.38% preserves +.32 fixed/+ .26 re-ranked; early-mid common support preserves flatter SLC6A19/ASS1/ASL. Joint-full log2 ranges mouse/human SLC6A19 6.47/1.25, ASS1 3.02/1.18, ASL 3.13/.39, SLC7A7 3.96/3.47. PT-cell SLC7A7 midpoint shift interpretable 3/5; all five correctly oriented joint fits retain negative conditional slope and positive spatial-heldout gain across four sections (median 1.60/2.21 mouse, 5.31/10.44 human tubules, 1.48/1.62 vs 3.35/5.35 PT cells). ASS1/ASL score median mouse gain 7.77/9.84 tubule and 4.01/5.72 cell, near-zero human cell gains. Four-gene donor S3-S1 mean contrast median Chen -4.72, Census -3.88, Lake cortex -.94, all 13 human donors less negative than all mouse donors; C-M two donors -1.65/-0.97, M single -1.72. Rat ASS1/ASL S1>S3 protein, Cheval pooled ASS1 opposite amplitude and medullary human SLC7A7 stronger decline temper full-length generalization. Relative RNA deployment, not flux. One human cortical donor and two mouse, exploratory provisional story.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-functional-story-hypotheses.md",
+        "analysis/paper/spatial_compare/hvm_functional_hypotheses.py",
+        "analysis/paper/spatial_compare/hvm_functional_position.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-108"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-026"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-110",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "carbon-metabolism",
+        "lysosomal-processing",
+        "gradient-amplitude",
+        "story-review"
+      ],
+      "title": "Targeted whole-PT carbon and lysosomal RNA contrasts replicate after joint withholding; broad transport/FAO claims are heterogeneous",
+      "summary": "Same 34-target joint axis audit as F-109. PDK4 reversal 5/5 tubule and cell profiles, median human full-PT conditional gains 11.95/9.18% tubule and 7.21/6.84% PT cells (5/5 each), near-zero mouse. Chen 3/3 and Census 6/6 positive S3/S1 vs Lake cortex 13/13 negative and 3 extra C-M/M negative; dietary/ischemia sensitivity remains. PCK1/PCX joint tubule reversal 5/5, PCX loses direction in 2/5 cell fits, PCK1 robust and MPC1 stronger human but modest gain; OXCT1 strengthened chiefly label-associated. LIPA marked mouse S3 decline weak human, CTSB conserved but stronger human prediction, log-LIPA minus log-CTSB adjusted slope negative mouse/positive human on all five fits tubule/cell, human CV 1.07/6.18% tubule, .99/3.61% cell (5/5), independent external difference of S3/S1 contrasts medians Chen -6.22, Census -5.18, Lake cortex +.64 (every donor pair agrees); external CTSB alone flatter in human, mouse 2026 protein lysosome study distinct measurement. Peroxisomal FAO median raw range ratio .46 (smooth .37) of 7 structured genes, 3 stable attenuated ACOX2/EHHADH/ACAA1A; mitochondrial FAO ratio 1.21 (smooth .75) of 13, heterogeneous, qualifiers for F-069 mouse-amplitude-filtered GO set. Curated Na nutrient set median shape r .79, basolateral nutrient r .89, only SLC7A7 strict stable half-point shift; no class-wide distalization inferred. Inositol full-PT score again opposite and CV positive 5/5 (F-101), strict S2 unstable, small human S1 positive 5/5 in this pool but prior pool mixed. All descriptive on one human donor, no final story decision.",
+      "trust": "measured",
+      "under": {
+        "method": "coast",
+        "segmentation": "v4fix",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-functional-story-hypotheses.md",
+        "analysis/paper/spatial_compare/hvm_functional_hypotheses.py",
+        "analysis/paper/spatial_compare/hvm_functional_position.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-109"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-048"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-069"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-101"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-026"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }

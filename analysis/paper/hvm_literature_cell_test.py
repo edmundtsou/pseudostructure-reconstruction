@@ -17,13 +17,13 @@ from hvm_literature_hypotheses import (REPO, SAMPLES, PAIRS, SYSTEMS, load, scor
 GENES = sorted(set(g for p in PAIRS.values() for g in p) | set(SYSTEMS["inositol"]))
 
 
-def aggregate_cells(counts, var, units, target_symbols, shared):
+def aggregate_cells(counts, var, units, target_symbols, shared, output_symbols=None):
     if not set(target_symbols) <= set(var):
         raise ValueError(f"Missing cell targets: {set(target_symbols)-set(var)}")
     target = counts[:, var.get_indexer(target_symbols)].toarray()
     lib = np.asarray(counts[:,var.isin(shared) & ~var.str.lower().str.startswith("mt-")].sum(1)).ravel()
     total = np.asarray(counts[:,var.isin(shared)].sum(1)).ravel()
-    d = pd.DataFrame(target, columns=GENES)
+    d = pd.DataFrame(target, columns=GENES if output_symbols is None else output_symbols)
     d["lib"], d["total"], d["n_cells"], d["unit"] = lib,total,1,units
     return d.groupby("unit").sum()
 
