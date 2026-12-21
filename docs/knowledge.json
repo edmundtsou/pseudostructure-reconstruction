@@ -7907,6 +7907,51 @@
           "target": "D-003"
         }
       ]
+    },
+    {
+      "id": "F-132",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "nad_biosynthesis",
+        "acmsd",
+        "polyol_pathway",
+        "sord",
+        "ammoniagenesis",
+        "pt_only"
+      ],
+      "title": "Literature-led PT-only tests uncover three externally replicated (9/10-10/10 Lake) human-mouse PT reorganizations: ACMSD inversion inside the de novo NAD+ cascade, late-PT shift of alternative-sugar/polyol enzymes (SORD/DCXR/MIOX), and NHE3/PCK1 decoupling from NBCe1",
+      "summary": "Three PT-focused literature hypotheses tested on current COAST v4fix (gene-withheld median r in tubules and PT-assigned cells, both-species PT enrichment, and external Chen 3 mice / Census 6 mice / Lake 10 cortical human donors): (1) De novo NAD+ biosynthesis (Katsyuba Nature 2018, Poyan Mehr Nat Med 2018; all core enzymes PT-enriched +1.3 to +3.6 in both species): upstream HAAO stays late-enriched in both species (wh_r +0.60; Chen +1.94 [3/3], Census +1.18 [6/6], Lake +0.66 [10/10]) and QPRT stays uniform across PT (range 0.44/0.48), whereas the negative gatekeeper ACMSD inverts completely (wh_r -0.75, PT-cell -0.71, PT enrich +2.67/+3.11; Chen -5.70 [0/3], Census -3.94 [0/6], Lake +0.40 [10/10 positive])—moving from opposite-end separation in mouse (early ACMSD vs late HAAO) to late-PT co-localization with HAAO in human cortex. (2) Polyol / endogenous fructose & alternative-sugar axis (all PT-enriched +1.64 to +4.50): bulk glucose carriers SLC5A2 (+0.87/+0.86) and SLC2A2 (+0.93/+0.89) and ALDOB (+0.67/+0.76) stay early-enriched, whereas sorbitol dehydrogenase SORD (-0.62/-0.60, PT enrich +1.92/+2.90; Chen -1.08 [0/3], Census -1.04 [0/6], Lake +0.48 [9/10]), DCXR (-0.96/-0.93; Lake +1.30 [9/10]), and MIOX (-0.81; Lake +0.46 [9/10]) all invert from early-mouse to late-human alongside late SLC2A5 (Lake +1.37 [10/10]) and TKFC (Lake +1.13 [10/10]). (3) PT ammoniagenesis/acid-base: basolateral SLC4A4/NBCe1 (+0.95/+0.94, PT enrich +2.92/+3.36; 0/10 Lake positive) and GPT2 (+0.86/+0.74) stay early-enriched, whereas PCK1 (-0.65/-0.57, PT enrich +2.78/+2.35; Lake +1.53 [10/10]) and apical SLC9A3/NHE3 (-0.72/-0.45, mouse PT enrich -1.20 due to TAL, human +1.20; Chen -4.49 [0/3], Census -5.32 [0/6], Lake +0.36 [7/10]) shift late in human cortex. Descriptive one-human-donor COAST caveat retained.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-110"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-129"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-131"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        }
+      ]
     }
   ]
 }
