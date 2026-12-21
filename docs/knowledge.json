@@ -7480,6 +7480,46 @@
           "target": "D-003"
         }
       ]
+    },
+    {
+      "id": "F-122",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "vasoactive_ras",
+        "slc16_swap",
+        "drug_secretion",
+        "vatpase",
+        "story_expansion"
+      ],
+      "title": "Four distinct withheld-stable biological axes beyond transport-vs-metabolism in our COAST human-mouse data: cardiorenal vasoactive/RAS remodeling, SLC16 carnitine-creatine pole swap, SLC22-vs-ABCC drug-secretion asymmetry, and V-ATPase/brush-border reversal",
+      "summary": "Exploratory discovery scan across all 15,555 shared nuclear orthologs in our own COAST v4fix data (checked across all 6 saved gene-half withheld axes per gene) identifies four distinct biological stories that expand the Human-Mouse section beyond transport-vs-metabolism: (1) Cardiorenal/vasoactive/RAS & prostaglandin axis: AGT (wh_med_r +0.96, half_shift -0.12 proximal, 4/4) and ACE (+0.81, half_shift +0.28 distal, 2/2) cross over in axial order (mouse ACE 0.35->AGT 0.62 vs human AGT 0.48->ACE 0.66), while major cardiorenal drug/hormone targets invert 6/6 withheld fits: MME/neprilysin (wh_med_r -0.97, late mouse->early human), HPGD/15-PGDH (-0.87, PT-cell -0.76, late->early), NPR3 (-0.76, early->late), DPP4 (-0.62, late->early), PTGR1 (-0.62, early->late), and SLCO2A1 (-0.54, late->early). (2) Within-family SLC16 fuel-shuttle pole swap: bulk lactate carrier SLC16A1 stays conserved (+0.92, 6/6; PT-cell +0.86) and SLC16A10 conserved (+0.66, 5/6), whereas carnitine transporter SLC16A9 (-0.91, 6/6; PT-cell -0.83; late mouse->early human) and creatine transporter SLC16A12 (-0.77, 6/6; PT-cell -0.74; early mouse->late human) swap PT poles, mirroring GATM/PDK4 metabolic remodeling. (3) Renal drug-secretion asymmetry: all five basolateral/urate SLC22 uptake carriers conserve longitudinal shape 6/6 (SLC22A6 +0.76, SLC22A8 +0.94 anchored +0.03, SLC22A7 +0.89, SLC22A2 +0.84, SLC22A12 +0.79; all PT-cell +0.80 to +0.89), whereas apical ABC efflux pumps ABCC2 (-0.52) and ABCC4 (-0.47) and Phase I/II enzymes diverge. (4) Brush-border/V-ATPase reversal: ATP6V1B2 (-0.85, 6/6; PT-cell -0.72), EZR (-0.76, 6/6), and AMN (-0.62, 5/6) invert from early-mouse to late-human while AQP7 (+0.82, 6/6) and CLDN10 (+0.66, 5/6) remain conserved. All descriptive on our 2v2-mouse vs 1-human-donor cortical COAST data; candidates for expanding Fig. 5 narrative.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-108"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-111"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        }
+      ]
     }
   ]
 }
