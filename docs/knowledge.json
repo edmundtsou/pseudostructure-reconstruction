@@ -7174,6 +7174,312 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "Q-016",
+      "kind": "open_question",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "story",
+        "transport_metabolism"
+      ],
+      "title": "Fig. 5 matched-substrate assembly: e-g headline conflicts with a-d and shows the weakest evidence",
+      "summary": "Review of fig5_matched_substrate_complete (2026-12-21). (1) Panel c shows transport switches MOVING (SGLT2->SGLT1 0.39->0.67, B0AT 0.41->0.65) while e-g claim transport is conserved; needs one reconciling headline (transport keeps order and shape but individual switches are retimed; metabolic gradients flatten). (2) d says solute and AA transport keeps 34% of mouse size, f says AA transport keeps 62-72%: different gene sets under near-identical names. (3) d shows glyoxylate/glycine degradation (metabolism) at r 0.98, against the e-g message. (4) e is the weakest available evidence: mean-r differences, mixed Reactome/GO sources, n=5-6 transporters for hexose and fatty acid, no spread, monocarboxylic +0.03; the doc itself calls F-111/F-117 gene-level covariate-adjusted results stronger. (5) CORRECTED by prototype: per-gene amplitude does NOT separate the classes (median log2 human/mouse gradient size SLC -1.17 vs metabolism -0.85; AA transport -1.10 vs AA metabolism -0.86, 1768-gene eligible universe, median over gene-withheld axes). Only shape r separates (0.59 vs 0.19; AA 0.82 vs 0.27). The low pathway 'size' in f (14-35%) comes from member genes disagreeing in shape, so their mean flattens; it is not gene-level attenuation, and f's % should not be read as amplitude loss. (6) The method point is weak: the contrast replicates with segment-level Lake/Chen/Census data (30/30, 60/60), so e-g does not show what COAST adds beyond labels; the old row (inositol within S2) did, but X-025 weakened it. COAST-specific evidence in the figure is c and the SLC7A7 +0.31 retiming. Proposal: e = gene-level points (shape r vs human/mouse size) for transport vs metabolism, f = AA pathways, g = SLC7A7 retimed with its arginine partners ASS1/ASL. Awaiting user decision. Prototype: scratchpad fig5_proto/proto_efg.py (e = gene scatter r x size with marginals, f = AA pathways, g = SLC3A1/SLC7A7/ASS1/ASL). Novelty status (2026-12-21): the only recorded novelty check, L-028, has no source file and does not state full-text reading; it covers kidney atlases only, not the comparative expression-evolution literature on whether metabolic genes diverge faster than transporters. Untested alternative: human metabolic gradients may differ through physiological state (diet, fasting, age, medication, surgical ischaemia of one donor; see L-023), not species; one donor cannot separate the two. Needs a full-text literature search before any novelty claim.",
+      "trust": "agent_claim",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-120"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-117"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-109"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-013"
+        }
+      ]
+    },
+    {
+      "id": "L-029",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "cross_species",
+        "expression_evolution",
+        "fig5"
+      ],
+      "title": "Chen 2019 Genome Res (read in full): across 17 mammals kidney oxidoreductase expression is among the least constrained; primate liver down-regulates lipid, fatty-acid, peroxisomal genes incl. PPARA",
+      "summary": "Chen J et al. 2019 Genome Res 29:53 (PMC6314168), main text read in full; supplementary GO tables S2/S5 not opened. OU model, 17 species x 7 tissues incl. kidney, 10,899 one-to-one orthologs, genes >5 TPM. 83% of genes fit stabilizing selection. Evolutionary variance: housekeeping genes low; tissue-specific high-variance terms include 'oxidoreductase activity in kidney (FDR = 6.10e-6)' and 'lipid metabolism in liver (FDR = 2.31e-9)'. Lineage tests (clade level, FDR 18-52%): primate liver down-regulates 'lipid metabolic processes (FDR = 1.88e-11)', 'peroxisomal functions', 'fatty acid metabolism', 'lipid transport'; examples LDLR, LIPC, PPARA. Kidney had no lineage-specific result at FDR<30%. Transporters/SLC/amino acid metabolism NOT addressed in main text. Relevance: cross-tissue precedent that metabolic (redox, lipid) expression is the least constrained class across mammals and that the primate lineage lowers lipid/PPARA programmes, consistent with our human PT FA-metabolism reorganisation and PPARA/PPARGC1A attenuation (F-114/F-116). Not a test of transport vs metabolism and not PT-resolved.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
+        }
+      ]
+    },
+    {
+      "id": "L-030",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "cross_species",
+        "ppara",
+        "fig5"
+      ],
+      "title": "Rakhshandehroo 2009 PLoS ONE (read in full): baseline PPARA similar in human and mouse hepatocytes, but most PPARalpha targets are species-specific; FA oxidation core conserved",
+      "summary": "Rakhshandehroo et al. 2009 PLoS ONE 4:e6796 (PMC2729378), body read in full. Primary hepatocytes, 6 human surgical donors (all with liver pathology) vs 6 mice of 6 strains, Wy14643 50 vs 10 uM, 6/24 h, Affymetrix, lenient thresholds (raw P<0.05, FC>1.1). 'Baseline PPARalpha expression was similar in human and mouse hepatocytes'; liver PPARA 'only slightly lower in human' (disputes Palmer 1998 10-fold lower). 125 genes induced in both; 'the far majority of genes were regulated specifically in one of the species'. Conserved: mitochondrial/peroxisomal FA oxidation, ketogenesis (HMGCS2, CPT1A, CPT2, ACOX1). Mouse-specific: glycolysis/gluconeogenesis, pentose phosphate, glycerolipid; human-specific: bile acid, amino acid metabolism, xenobiotic. PDK4 induced in both. No kidney, no PGC-1alpha. Authors: approximation; PPARA varies with circadian time, fasting, inflammation. Relevance: precedent that a conserved metabolic regulator drives largely divergent target sets; warns that PPARA RNA level is state-dependent, so our human PT PPARA attenuation needs the multi-donor check.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
+        }
+      ]
+    },
+    {
+      "id": "L-031",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "cross_species",
+        "confounders",
+        "expression_evolution",
+        "fig5"
+      ],
+      "title": "Breschi 2017/2016 and Liao & Zhang 2006 (read in full): no human-mouse study tests transporters vs metabolic enzymes; highly expressed and tissue-specific genes are generally more conserved; unmatched state inflates differences",
+      "summary": "Breschi, Gingeras, Guigo 2017 Nat Rev Genet 18:425 (PMC6413734): clustering by tissue vs species 'will depend specifically on the genes being considered'; kidney among conserved organs; no discussion of transporters, metabolic or drug-metabolism categories. Confounders: 'sex, age, circadian rhythms ... ischemic time and RNA integrity'; unmatched factors 'will likely overestimate the true interspecies transcriptional differences'; 'as many factors as possible should be matched'. Breschi 2016 Genome Biol 17:151 (7 vertebrates, 6 organs incl. kidney, one sample each): 1245 tissue-variable vs 268 species-variable genes; species-variable genes are housekeeping-like; GO terms only in Fig. S8 (not read); not a human-vs-mouse split. Liao & Zhang 2006 MBE 23:1119 (GNF arrays, 26 shared tissues incl. kidney, 10,607 orthologs): human-mouse profile similarity rises with expression level (rho 0.17-0.37) and tissue specificity tau (rho 0.34-0.38); no GO analysis. Relevance: (1) the specific transport-over-metabolism contrast is not addressed in these reviews/primary papers; (2) PT transporters are highly expressed and PT-specific, so generic expectations favour their conservation; our F-117 adjustment for expression, detection and PT enrichment is the required control and must be stated; (3) single-donor human state is a recognised source of inflated differences.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-117"
+        }
+      ]
+    },
+    {
+      "id": "L-032",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "cross_species",
+        "kidney_atlas",
+        "fig5"
+      ],
+      "title": "Klotzer 2025 Nat Genet SISKA (main text read in full): PT S1-S3 conserved as clusters, species DE only in Supp Table 4; no transport-vs-metabolism or positional analysis",
+      "summary": "Klotzer et al. 2025 Nat Genet 57:1922 (PMC12415535). >1M nuclei, >140 samples, human/mouse/rat; healthy human n=20, mouse n=10, rat n=8. 'PTS1 and PTS2, distinguished by varying expressions of SLC transporters'; 'markedly fewer PTS3 cells were detected in human kidneys'; species expression differences only in Supp Fig. 6/Table 4 (not read). ~906 conserved markers; no fraction-conserved for PT, no functional class contrast, no within-segment axis; FAO, gluconeogenesis, PPARA, PDK4, GATM, ASS1, ASL, MIOX not mentioned in main text. Relevance: no prior art for our contrast; Supp Table 4 with 20 healthy human donors is the best public resource to test the donor-state confound for transport vs metabolism (Extended Data only, D-010).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-018"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
+        }
+      ]
+    },
+    {
+      "id": "L-033",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "cross_species",
+        "diet",
+        "fig5"
+      ],
+      "title": "Blekhman 2014 Sci Rep (read in full): primate liver metabolite-enzyme divergence; diet and evolved regulation could not be separated",
+      "summary": "Blekhman et al. 2014 Sci Rep 4:5809 (PMC4894427). Human, chimpanzee, macaque liver, 6 individuals each, GC-TOF metabolomics plus earlier expression data. Rapid evolution of metabolic gene regulation in human liver is cited background (refs 13-15), not shown here. No diet manipulation; authors 'cannot distinguish between specific changes in gene regulation between species that are the result of a transient response' and evolved differences. Weak enzyme-metabolite coupling (perm P 0.017-0.026). No kidney, no transporters. Relevance: field acknowledges diet/state can mimic species differences in metabolic gene expression, the same open confound as our single-donor human PT.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
+        }
+      ]
+    },
+    {
+      "id": "X-027",
+      "kind": "dead_end",
+      "area": "literature",
+      "topic": [
+        "cross_species",
+        "transporters",
+        "proteomics"
+      ],
+      "title": "Basit 2019 DMD cross-species kidney transporter proteomics not readable (403 / PubMed cookie wall)",
+      "summary": "Attempted full-text read of Basit et al. 2019 Drug Metab Dispos 47:802 (PMID 31123036), whole-cortex transporter abundance in human, monkey, dog, rat, mouse. Publisher returned 403 and PubMed a cookie wall; no text read, so nothing may be said about its content. It is the main candidate counter-evidence (transporter ABUNDANCE may differ between species even if positional shape is conserved).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "reopen_if": "Full text of Basit et al. 2019 DMD 47:802 obtained (browser download or PMC link)",
+      "superseded_by": "L-034"
+    },
+    {
+      "id": "L-034",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "cross_species",
+        "transporters",
+        "proteomics",
+        "fig5"
+      ],
+      "title": "Basit 2019 DMD (read in full, user-supplied PDF): whole-cortex transporter protein ABUNDANCE differs by species (mostly higher in mouse/rat); says nothing about position along the PT",
+      "summary": "Basit, Radi, Vaidya, Karasu, Prasad 2019 Drug Metab Dispos 47:802 (doi 10.1124/dmd.119.086579), all 7 pages read. LC-MS/MS of total membrane protein from kidney cortex, 19 transporters; human n=34 from earlier Prasad 2016 data plus pooled QC (source/condition of human tissue not described here), cynomolgus n=11, beagle n=12, Wistar Han rat n=20, CD-1 mouse n=18. Scaled per gram kidney because human membrane protein per gram was lower. 'the abundance of all of the 19 membrane transporters was higher in preclinical species compared with human except for MDR1, OCT3, and OCTN1'. Cross-species variability: MRP4 8.2-, OCTN2 7.4-, OAT2 6.1-, Na/K-ATPase 5.9-, MRP3 5.4-, SGLT2 5.2-, OAT1 4.1-, MRP1 3.3-, OCT2 2.8-fold. OAT2 ~5-fold higher in mouse than human/monkey; SGLT2 and Na/K-ATPase 2-6-fold higher in all preclinical species; OCT3 detected only in human; OCT1 and BCRP only in rodents; MDR1 2.5-fold lower in mouse. Sex differences only in rodents and dog (e.g. mouse OAT1 M>F 3.2-fold). No segment/positional resolution, no metabolic enzymes, no RNA. Relevance: the expected counter-evidence is about LEVEL, not LAYOUT. Our Fig. 5 contrast uses section-centred, mouse-range-scaled profiles and Pearson r, which are blind to absolute abundance, so the two are compatible: transport layout conserved while per-gram transporter abundance is generally lower in human cortex. Wording must say 'layout/shape', never 'expression conserved'. Rodent sex effects (OAT1, OAT2, OCT2 male-biased) are a caveat for our 2 male mice (all specimens male).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
+        },
+        {
+          "rel": "builds_on",
+          "target": "X-027"
+        }
+      ]
+    },
+    {
+      "id": "L-035",
+      "kind": "literature_review",
+      "area": "cross_species",
+      "topic": [
+        "cross_organ",
+        "liver_zonation",
+        "transport_vs_metabolism",
+        "novelty"
+      ],
+      "title": "Cross-organ zonation contrast: liver lobules conserve metabolic division of labor while kidney PT preferentially conserves transepithelial solute transport",
+      "summary": "Comparative human-mouse liver zonation studies (single-cell/spatial transcriptomics and spatial proteomics) establish that hepatic metabolic division of labor (periportal FAO/gluconeogenesis/ureagenesis vs pericentral glycolysis/lipogenesis) is broadly conserved while hepatic bile/xenobiotic/solute transporters often shift or diverge across species. By contrast, our COAST PT audit shows the opposite architectural hierarchy in kidney proximal tubules: transepithelial solute transport (especially amino acid and glucose reclamation driven by HNF1A/HNF1B) preserves longitudinal order whereas intracellular nutrient metabolism (PPARA/PPARGC1A, FAO, arginine/creatine synthesis, mitochondrial carbon shuttles) is selectively flattened or inverted—matching the kidney PT's fixed physical requirement for sequential bulk reclamation along glomerular filtrate flow.",
+      "trust": "measured",
+      "under": {
+        "method": "coast"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-111"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-115"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-121",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "failure_modes",
+        "regulon_external",
+        "human_gained",
+        "mitochondrial_carbon"
+      ],
+      "title": "Metabolic divergence reflects both flattening and active rewiring among both-structured genes; HNF1A/B > PPARA replicates externally across 55/60 Census-Lake pairs; strict human-gained genes converge on mitochondrial carbon shuttles",
+      "summary": "Three stress tests on F-111/F-115 (current COAST v4fix + external Chen/Census/Lake): (1) Failure-mode decomposition on reference axis: metabolic enzymes fail both via human flattening (71.4% of 364 mouse-structured Reactome metabolism genes lose human structure vs 46.5% of 71 SLCs; 62.4% AA metabolism vs 23.1% AA transport) AND via active rewiring/inversion among genes strongly structured in BOTH species (both_structured: SLC 28/38 [73.7%] conserved, 26.3% rewired, 5.3% inverted vs metabolism 44/104 [42.3%] conserved, 57.7% rewired, 17.3% inverted; AA transport 10/10 [100%] conserved vs AA metabolism 18/38 [47.4%] conserved; lipid metabolism 18/49 [36.7%] conserved, 20.4% inverted). (2) External donor-pair validation of CollecTRI HNF1A/HNF1B vs PPARA regulons (non-overlapping targets): mouse-vs-mouse Chen-Census baseline shows zero artifact (54.0% vs 53.9%, median diff -3.5 pp, 5/18 positive), whereas cross-species Census-Lake shows +8.5 pp (36.6% vs 28.2%, 55/60 pairs positive) and Chen-Lake shows +3.8 pp (25.5% vs 22.3%, 21/30 pairs positive), directly echoing L-030 (Rakhshandehroo 2009). (3) Strict human-gained screen (COAST range_h>=1.0, >=2x mouse, range_m<=0.8): only 10 of 108 externally evaluable candidates strictly replicate in >=8/10 Lake donors with stronger |S3-S1| than both Chen and Census (cautioning against overclaiming 1-donor human-gained genes), and 4 of those 10 are mitochondrial carbon/TCA shuttle genes: late-human MPC1 (10/10 Lake, +0.92 vs +0.11/-0.11) and SLC25A1 (citrate carrier, 8/10 Lake, +0.99 vs -0.20/+0.40), plus early-human SUCLG1 (10/10, -1.03) and ALDH4A1 (10/10, -1.19), pairing with inverted PDK4/PCK1 as a human cortical mitochondrial carbon axis. Descriptive one-human-donor COAST caveat retained.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-110"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-111"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-115"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        }
+      ]
     }
   ]
 }
