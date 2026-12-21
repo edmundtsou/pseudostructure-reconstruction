@@ -6929,6 +6929,47 @@
           "target": "D-003"
         }
       ]
+    },
+    {
+      "id": "F-115",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "regulons",
+        "hnf1a",
+        "ppara",
+        "loeuf",
+        "constraint",
+        "aki_bridge"
+      ],
+      "title": "HNF1A/HNF1B regulon tops genome-wide PT axial conservation, gnomAD LOEUF does not explain transport-over-metabolism, and AKI-downregulated genes split into conserved transport vs species-divergent metabolism",
+      "summary": "Three mechanistic follow-ups on F-111/F-114 (current COAST v4fix, mouse-structured n_elig>=4): (1) Unbiased CollecTRI regulon scan (all TFs with >=25 mouse-structured PT targets; background 6.3% tubules [n=1768], 8.8% PT cells [n=387]): HNF1A is #1 genome-wide (11/32 [34.4%] tubules, 44.4% PT cells), and HNF1B is 7/16 (43.8% tubules, median r=+0.73; 57.1% PT cells). Excluding overlapping targets, HNF1A/HNF1B vs PPARA regulons retain 11/31 (35.5%) vs 6/75 (8.0%) in tubules (HC3 covariate-adjusted +20.8 pp [+5.2 to +36.4]) and 8/15 (53.3%) vs 1/36 (2.8%) in PT cells (adjusted +27.8 pp [+9.7 to +45.8]); even after excluding all SLC transporters, non-SLC HNF1A/HNF1B targets retain 7/26 (26.9%) vs 5/73 (6.8%) in tubules and 4/10 (40.0%) vs 0/34 (0.0%) in PT cells. (2) Evolutionary sequence constraint (gnomAD v4.1 MANE Select LOEUF & missense O/E, 1665/1768 mapped): overall correlation with stable axial conservation is near zero (LOEUF r=+0.048, mis_oe r=+0.038); adding LOEUF + mis_oe to covariate-adjusted LPM leaves Reactome SLC vs metabolism at +21.5 pp (+9.2 to +33.7) tubules / +18.1 pp (+5.0 to +31.1) PT cells, and AA transport vs AA metabolism at +61.0 pp (+34.4 to +87.7) / +60.2 pp (+30.8 to +89.6) (all LOEUF/mis p>0.3). (3) Fig. 4 AKI -> Fig. 5 HvM bridge (1716/1768 matched to Fig. 6/4 COAST AKI screen): mouse AKI-downregulated genes (lfc<=-0.5) are nearly 3x more likely to be HvM axially conserved (53/453 [11.7%]) than AKI-stable (35/849 [4.1%]) or AKI-upregulated (23/414 [5.6%]) genes. Within AKI-downregulated genes, 11/24 (45.8%) SLC transporters (3/3 AA transporters) sit on conserved HvM axial ground vs only 18/139 (12.9%) metabolic enzymes (8/52 [15.4%] AA metabolic enzymes, despite 57.8% of AA metabolic enzymes being downregulated in mouse AKI, e.g. Ass1 -1.96, Gatm -1.38, Asl -0.87). Pdk4 is both strongly induced in mouse AKI (+2.58 log2) and inverted in baseline human vs mouse cortex (r=-0.92). One-human-donor cortical caveat retained.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-111"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-114"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        }
+      ]
     }
   ]
 }
