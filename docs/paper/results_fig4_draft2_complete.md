@@ -9,6 +9,16 @@ Reproduce in the analysis environment:
 python analysis/paper/fig4_draft2_assembly.py --draft-figures "pseudonephron_supplementary_draft2 2.pdf"
 ```
 
+### Visual-polish review (2026-12-20)
+
+The 183 × 237 mm review figure adds substrate names to the supplied panel c artwork, clarifies the e–h headings and uses teal for fibrinogen-rich and purple for dedifferentiation/cycling programmes. The original coordinate and 743-gene screen are used for the review. Panel g includes the first distance bin on its full scale. In the analysis environment with the Nature Figure alignment checker on `PYTHONPATH`, run
+
+```bash
+python analysis/paper/fig4_draft2_assembly.py --draft-figures "pseudonephron_supplementary_draft2 2.pdf" --axis-path results/paper_figures/fig6/placement/injury_blind.parquet --output-stem fig4_visual_polish
+```
+
+Preview outputs are `results/paper_figures/fig4/draft2_assembly/fig4_visual_polish.{png,pdf,svg}`. For its legend, S1/S2/S3 in f are indicated by squares/circles/triangles; loading and PC1-association signs in f/h use teal/purple. In g the dotted grey control curve is fibrinogen and the distance bins span 0–600 µm. The existing source artwork and original figure export are available for comparison.
+
 ---
 
 ## Results Text (insert directly after the existing Fig. 4d paragraph)

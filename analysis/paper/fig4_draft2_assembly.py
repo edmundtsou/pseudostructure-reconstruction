@@ -31,7 +31,7 @@ sys.path.insert(0, str(REPO / 'results' / 'paper_figures' / 'fig5_aki' / 'parall
 import fig5_aki_last_row as row
 import run_round9_microenv as r9
 
-WIDTH_MM, HEIGHT_MM = 183.0, 226.0
+WIDTH_MM, HEIGHT_MM = 183.0, 237.0
 CTRL, AKI, ALL_SEC, PT_SEGS = r9.CTRL, r9.AKI, r9.ALL_SEC, r9.PT_SEGS
 S1_BG, S2_BG, S3_BG = '#EBF2FA', '#EEF6EE', '#FBF1E7'
 
@@ -132,11 +132,17 @@ def plot_source_ad(fig, rgb: np.ndarray) -> float:
         ax = axes_at(fig, 0.0, top, WIDTH_MM, h)
         ax.imshow(data, interpolation='nearest')
         ax.set_axis_off()
+        if sl.start == 40:
+            # Original raster positions below the transporter gene labels in panel c.
+            for y, label in zip((1335, 1497, 1659, 1821, 1983, 2145),
+                                ('Monocarboxylates', 'Glucose', 'Cystine', 'Neutral amino acids',
+                                 'Organic anions', 'Organic anions')):
+                ax.text(344, y-sl.start, label, ha='right', va='top', fontsize=5.2, color='#464646')
         top += h + pad
     return top
 
 
-def compute_row_data(results_root: Path):
+def compute_row_data(results_root: Path, axis_path: Path | None = None):
     """Compute all data for panels e, f, g, h from current pinned v4fix COAST + bin2cell PT_cell_only."""
     ps_all = pd.read_parquet(results_root / 'coast_runs/aki/04_pseudospace/pseudospace.parquet')
     qc_full = ad.read_h5ad(results_root / 'coast_runs/aki/02_qc/units_qc.h5ad')
@@ -154,7 +160,7 @@ def compute_row_data(results_root: Path):
         m = ps_all['sample'].eq(s).to_numpy()
         ps_all.loc[m, 'depth'] = row._radial_boundary_depth(xy[m])
 
-    fb = pd.read_parquet(results_root / 'paper_figures/fig6/placement/injury_blind.parquet')
+    fb = pd.read_parquet(axis_path or results_root / 'paper_figures/fig6/placement/injury_blind.parquet')
     tc = 'pseudospace' if 'pseudospace' in fb.columns else 't'
     ps_all = ps_all.join(fb[[tc]].rename(columns={tc: 'raw_b6'}), how='left')
     pt_m = ps_all['segment_class'].isin(PT_SEGS) & ps_all['raw_b6'].notna()
@@ -334,136 +340,147 @@ def compute_row_data(results_root: Path):
     return b_s12, b_s23, bin_c, e_curves, pnames, f_loads, corr_df, h_df
 
 
+# Distinct hue families for the two injury programmes; blue/red in a–d denote condition.
+SECRETORY, CYCLING = '#167C78', '#76479B'
+PROG_STYLES = {
+    'Fibrinogen': (SECRETORY, '-', 'Fibrinogen'),
+    'Spp1': ('#48A09A', '--', 'Spp1'),
+    'KIM1': (CYCLING, '-', 'KIM-1'),
+    'Dediff': ('#4D2E75', '--', 'Dediff.'),
+    'Buse_STC': ('#B17DBA', '-.', 'STC markers'),
+    'E2F': ('#A084C6', ':', 'E2F'),
+}
+CTRL_STYLE = ('#83898D', ':', 'Control')
+
+
+def programme_legend(ax, names, control_label="Control"):
+    """Shared line colours and line styles make e and g immediately comparable."""
+    from matplotlib.lines import Line2D
+    styles = [PROG_STYLES[k] for k in names] + [(CTRL_STYLE[0],CTRL_STYLE[1],control_label)]
+    handles = [Line2D([0], [0], color=c, ls=ls, lw=1.25, label=lab) for c, ls, lab in styles]
+    ax.legend(handles=handles, loc='lower center', bbox_to_anchor=(.5,1.015), ncol=3,
+              fontsize=5.2, handlelength=1.25, columnspacing=.55, handletextpad=.28,
+              labelspacing=.15, borderaxespad=0)
+
+
+def injury_axis_labels(fig, left, width, top):
+    fig.text(left/WIDTH_MM, 1-top/HEIGHT_MM, 'Fibrinogen-rich', fontsize=5.3,
+             color=SECRETORY, weight='bold', va='top')
+    fig.text((left+width)/WIDTH_MM, 1-top/HEIGHT_MM, 'Dediff./cycling', fontsize=5.3,
+             color=CYCLING, weight='bold', ha='right', va='top')
+
+
 def draw_row_eh(fig, row_top: float, data):
     b_s12, b_s23, bin_c, e_curves, pnames, f_loads, corr_df, h_df = data
+    head_y = row_top + .5
+    plot_top = row_top + 13.5
+    plot_h = 43.5
 
-    # Geometry for 4 crisp panels across 183 mm width
-    head_y = row_top + 0.5
-    plot_top = row_top + 7.5
-    plot_h = 41.0
+    # e — preserve individual injury programmes and the per-kidney ranges.
+    heading(fig, 'e', 'Opposing injury programmes\nalong the PT', 1.5, head_y)
+    ax_e = axes_at(fig, 10.5, plot_top, 36.0, plot_h)
+    for lo, hi, bg in ((.05,b_s12,S1_BG),(b_s12,b_s23,S2_BG),(b_s23,.95,S3_BG)):
+        ax_e.axvspan(lo,hi,color=bg,alpha=.85,lw=0,zorder=0)
+    for bound in (b_s12,b_s23):
+        ax_e.axvline(bound,color='#A2AAA8',ls='--',lw=.55)
+    for p in ('Spp1','Dediff','Buse_STC','E2F','Fibrinogen','KIM1'):
+        col,ls,label=PROG_STYLES[p]
+        a=e_curves[p]['aki']
+        main=p in ('Fibrinogen','KIM1')
+        ax_e.fill_between(bin_c,np.nanmin(a,axis=0),np.nanmax(a,axis=0),color=col,
+                          alpha=.17 if main else .10,lw=0)
+        ax_e.plot(bin_c,np.nanmean(a,axis=0),color=col,ls=ls,lw=1.55 if main else 1.0,
+                  zorder=4 if main else 2)
+        if main:
+            ax_e.plot(bin_c,np.nanmean(e_curves[p]['ctrl'],axis=0),color=CTRL_STYLE[0],ls=CTRL_STYLE[1],lw=.65)
+    ax_e.axhline(0,color='#999999',lw=.5,ls=':')
+    high=max(1.28,max(float(np.nanmax(v['aki'])) for v in e_curves.values())+.075)
+    low=min(-.06,min(float(np.nanmin(v['ctrl'])) for v in e_curves.values())-.015)
+    for q,lab in (((.05+b_s12)/2,'S1'),((b_s12+b_s23)/2,'S2'),((b_s23+.95)/2,'S3')):
+        ax_e.text(q,high-.025,lab,ha='center',va='top',fontsize=5.5,weight='bold',color='#4A5756')
+    ax_e.set(xlim=(.05,.95),ylim=(low,high),xticks=[.2,.5,.8],yticks=[0,.5,1],
+             xlabel='PT position (injury-blind)',ylabel='AKI induction (fraction of peak)')
+    programme_legend(ax_e, ['Fibrinogen','Spp1','KIM1','Dediff','Buse_STC','E2F'])
 
-    # --- Panel e: Continuous injury waves along COAST (pastel S1/S2/S3 matching b & d!) ---
-    heading(fig, 'e', 'Continuous injury waves', 1.5, head_y)
-    ax_e = axes_at(fig, 11.0, plot_top, 35.5, plot_h)
-    ax_e.axvspan(0.05, b_s12, color=S1_BG, alpha=0.9, zorder=0)
-    ax_e.axvspan(b_s12, b_s23, color=S2_BG, alpha=0.9, zorder=0)
-    ax_e.axvspan(b_s23, 0.95, color=S3_BG, alpha=0.9, zorder=0)
-    ax_e.axvline(b_s12, color='#B8C0C8', ls='--', lw=0.5)
-    ax_e.axvline(b_s23, color='#B8C0C8', ls='--', lw=0.5)
-    e_styles = [
-        ('Fibrinogen', '#2C6FAC', '-', 'Fibrinogen'),
-        ('Spp1', '#3B8EA5', '-', 'Spp1'),
-        ('KIM1', '#C0392B', '-', 'KIM-1'),
-        ('Dediff', '#922B21', '--', 'Dediff.'),
-        ('Buse_STC', '#D48623', '-', 'Buse STC'),
-        ('E2F', '#6F3785', '-', 'E2F'),
-    ]
-    for p, col, ls, lbl in e_styles:
-        aki_m = np.nanmean(e_curves[p]['aki'], axis=0)
-        aki_lo, aki_hi = np.nanmin(e_curves[p]['aki'], axis=0), np.nanmax(e_curves[p]['aki'], axis=0)
-        ctrl_m = np.nanmean(e_curves[p]['ctrl'], axis=0)
-        ax_e.fill_between(bin_c, aki_lo, aki_hi, color=col, alpha=0.13, lw=0)
-        ax_e.plot(bin_c, aki_m, color=col, ls=ls, lw=1.1, label=lbl)
-        if p in ('Fibrinogen', 'KIM1'):
-            ax_e.plot(bin_c, ctrl_m, color='#B0B0B0', ls='--', lw=0.6, zorder=1)
-    ax_e.axhline(0, color='#888888', lw=0.5, ls=':')
-    ax_e.text(0.20, 1.03, 'S1', ha='center', fontsize=5.0, color='#3B6998', weight='bold')
-    ax_e.text(0.5 * (b_s12 + b_s23), 1.03, 'S2', ha='center', fontsize=5.0, color='#3B7A4B', weight='bold')
-    ax_e.text(0.84, 1.03, 'S3', ha='center', fontsize=5.0, color='#A8652B', weight='bold')
-    ax_e.set(xlim=(0.05, 0.95), ylim=(-0.06, 1.28), xticks=[0.2, 0.5, 0.8], yticks=[0.0, 0.5, 1.0],
-             xlabel='PT position (injury-blind)', ylabel='AKI induction (frac. peak)')
-    ax_e.legend(loc='upper center', bbox_to_anchor=(0.50, 1.01), ncol=3,
-                columnspacing=0.4, handlelength=0.9, handletextpad=0.25, labelspacing=0.14, fontsize=4.4)
+    # f — same PC1 loadings; shapes encode anatomical segments, hue encodes sign.
+    heading(fig,'f','Shared injury response\nacross PT segments',51.0,head_y)
+    ax_f=axes_at(fig,65.5,plot_top,31.5,plot_h)
+    order=np.argsort(f_loads['PT-S2'].mean(0)); ypos=np.arange(len(order))
+    means=f_loads['PT-S2'].mean(0)[order]
+    bound=max(.56,max(float(np.abs(a).max()) for a in f_loads.values())+.025)
+    ax_f.axvspan(-bound,0,color=SECRETORY,alpha=.06,lw=0)
+    ax_f.axvspan(0,bound,color=CYCLING,alpha=.06,lw=0)
+    ax_f.axvline(0,color='#777777',lw=.55)
+    ax_f.barh(ypos,means,height=.56,color=[SECRETORY if v<0 else CYCLING for v in means],alpha=.20)
+    markers=['s','o','^']
+    for i,seg in enumerate(PT_SEGS):
+        for vals in f_loads[seg][:,order]:
+            ax_f.scatter(vals,ypos+(i-1)*.22,s=10,marker=markers[i],
+                         c=[SECRETORY if v<0 else CYCLING for v in vals],edgecolor='white',lw=.25,zorder=3)
+    pretty={'Fibrinogen':'Fibrinogen','Spp1':'Spp1','Acute_phase':'Acute phase','FAO':'FAO','Arrest':'Arrest',
+            'KIM1':'KIM-1','Proliferation':'Proliferation','E2F':'E2F targets','Dediff':'Dediff.'}
+    ax_f.set_yticks(ypos,[pretty[pnames[i]] for i in order],fontsize=5.4)
+    ax_f.set(xlim=(-bound,bound),ylim=(-.65,8.65),xticks=[-.4,0,.4],xlabel='Injury-axis loading (PC1)')
+    from matplotlib.lines import Line2D
+    ax_f.legend(handles=[Line2D([0],[0],marker=m,color='#555555',lw=0,ms=3,label=seg.replace('PT-',''))
+                         for m,seg in zip(markers,PT_SEGS)],loc='lower right',fontsize=5.2,
+                handletextpad=.28,labelspacing=.12,borderpad=.25)
+    injury_axis_labels(fig,65.5,31.5,plot_top-3.4)
 
-    # --- Panel f: Same trade-off at fixed position (PC1 across S1, S2, S3 in PT cells) ---
-    heading(fig, 'f', 'Same trade-off at fixed position', 52.0, head_y)
-    ax_f = axes_at(fig, 65.5, plot_top, 31.5, plot_h)
-    order = np.argsort(f_loads['PT-S2'].mean(0))
-    y_pos = np.arange(len(pnames))
-    seg_cols = {'PT-S1': '#2C6FAC', 'PT-S2': '#1D1D1D', 'PT-S3': '#C0392B'}
-    seg_off = {'PT-S1': -0.22, 'PT-S2': 0.0, 'PT-S3': 0.22}
-    seg_mk = {'PT-S1': 's', 'PT-S2': 'o', 'PT-S3': '^'}
-    ax_f.axvline(0, color='#666666', lw=0.55)
-    ax_f.axvspan(-0.56, 0, color='#EBF2FA', alpha=0.55, zorder=0)
-    ax_f.axvspan(0, 0.56, color='#FCEEEB', alpha=0.55, zorder=0)
-    s2_mean = f_loads['PT-S2'].mean(0)[order]
-    ax_f.barh(y_pos, s2_mean, height=0.56, color=['#2C6FAC' if v < 0 else '#C0392B' for v in s2_mean], alpha=0.22, zorder=1)
-    for seg in PT_SEGS:
-        vals = f_loads[seg][:, order]
-        ax_f.scatter(vals[0], y_pos + seg_off[seg], s=9, color=seg_cols[seg], marker=seg_mk[seg], edgecolor='white', lw=0.25, zorder=3, label=seg)
-        ax_f.scatter(vals[1], y_pos + seg_off[seg], s=9, color=seg_cols[seg], marker=seg_mk[seg], edgecolor='white', lw=0.25, zorder=3)
-    pretty_p = {'Fibrinogen': 'Fibrinogen', 'Spp1': 'Spp1', 'Acute_phase': 'Acute-phase', 'FAO': 'FAO',
-                'Arrest': 'Arrest', 'KIM1': 'KIM-1', 'Proliferation': 'Proliferation',
-                'E2F': 'E2F targets', 'Dediff': 'Dediff.'}
-    ax_f.set_yticks(y_pos)
-    ax_f.set_yticklabels([pretty_p[pnames[i]] for i in order], fontsize=5.1)
-    ax_f.set(xlim=(-0.56, 0.56), ylim=(-0.65, 9.05), xticks=[-0.4, 0.0, 0.4], xlabel='PC1 loading (PT cells)')
-    ax_f.text(-0.52, 8.5, '← Secretory', color='#2C6FAC', fontsize=4.7, weight='bold')
-    ax_f.text(0.52, 8.5, 'Dediff./cyc. →', color='#C0392B', fontsize=4.7, weight='bold', ha='right')
-    ax_f.legend(loc='lower right', handletextpad=0.2, labelspacing=0.18, fontsize=4.7)
+    # g — all six original distance bins, including the short-distance bin.
+    heading(fig,'g','Spatial extent of injury\nprogrammes within S2',101.5,head_y)
+    ax_g=axes_at(fig,110.0,plot_top,31.0,plot_h)
+    names=['Fibrinogen','Spp1','KIM1','Dediff','E2F']
+    ax_g.axhline(0,color='#999999',lw=.5,ls=':')
+    for p in names:
+        col,ls,label=PROG_STYLES[p]
+        sub=corr_df[(corr_df['sample'].isin(AKI))&corr_df.target.eq(p)].groupby('r_mid_um').r.agg(['mean','min','max'])
+        main=p in ('Fibrinogen','KIM1')
+        ax_g.fill_between(sub.index,sub['min'],sub['max'],color=col,alpha=.17 if main else .10,lw=0)
+        ax_g.plot(sub.index,sub['mean'],color=col,ls=ls,lw=1.55 if main else 1.0,marker='o',ms=1.9)
+    c=corr_df[(corr_df['sample'].isin(CTRL))&corr_df.target.eq('Fibrinogen')].groupby('r_mid_um').r.mean()
+    ax_g.plot(c.index,c,color=CTRL_STYLE[0],ls=CTRL_STYLE[1],lw=.85)
+    # Keep the entire measured range visible, including the first (0–60 µm) bin.
+    shown=corr_df[corr_df['sample'].isin(AKI)].r
+    ax_g.set(xlim=(0,560),ylim=(min(-.04,float(c.min())-.015,float(shown.min())-.01),max(.42,float(shown.max())+.025)),
+             xticks=[100,300,500],yticks=[0,.2,.4],xlabel='Tubule separation (µm)',ylabel='Residual spatial correlation')
+    programme_legend(ax_g,names,control_label="Ctrl. Fib.")
 
-    # --- Panel g: Multi-scale 2D spatial decay in PT-S2 ---
-    heading(fig, 'g', 'Multi-scale 2D decay', 101.5, head_y)
-    ax_g = axes_at(fig, 109.5, plot_top, 31.0, plot_h)
-    g_progs = [
-        ('Fibrinogen', '#2C6FAC', 'Fibrinogen'),
-        ('Spp1', '#3B8EA5', 'Spp1'),
-        ('Dediff', '#922B21', 'Dediff.'),
-        ('E2F', '#6F3785', 'E2F'),
-        ('KIM1', '#C0392B', 'KIM-1'),
-    ]
-    ax_g.axhline(0, color='#888888', lw=0.5, ls=':')
-    for p, col, lbl in g_progs:
-        sub_a = corr_df[(corr_df['sample'].isin(AKI)) & (corr_df['target'] == p)].groupby('r_mid_um')['r'].agg(['mean', 'min', 'max']).reset_index()
-        ax_g.fill_between(sub_a['r_mid_um'], sub_a['min'], sub_a['max'], color=col, alpha=0.14, lw=0)
-        ax_g.plot(sub_a['r_mid_um'], sub_a['mean'], color=col, lw=1.1, marker='o', ms=1.7, label=lbl)
-        if p == 'Fibrinogen':
-            sub_c = corr_df[(corr_df['sample'].isin(CTRL)) & (corr_df['target'] == p)].groupby('r_mid_um')['r'].mean().reset_index()
-            ax_g.plot(sub_c['r_mid_um'], sub_c['r'], color='#8C96A0', lw=0.8, ls='--', label='Ctrl (Fib)')
-    ax_g.set(xlim=(35, 555), ylim=(-0.04, 0.42), xticks=[100, 300, 500], yticks=[0.0, 0.2, 0.4],
-             xlabel='Distance in PT-S2 (µm)', ylabel='Spatial correlation (r)')
-    ax_g.legend(loc='upper right', handlelength=1.0, handletextpad=0.25, labelspacing=0.18, fontsize=4.6)
-
-    # --- Panel h: Genome-wide 2D patchiness across the PC1 continuum (Secretory <- 0 -> Dediff./cyc.) ---
-    heading(fig, 'h', '2D patchiness along the axis', 143.5, head_y)
-    ax_h = axes_at(fig, 151.5, plot_top, 29.0, plot_h)
-    ax_h.axvline(0.0, color='#666666', lw=0.55)
-    ax_h.axhline(0.10, color='#C0C5CE', ls=':', lw=0.5)
-    ax_h.axvspan(-0.78, 0.0, color='#EBF2FA', alpha=0.50, zorder=0)
-    ax_h.axvspan(0.0, 0.55, color='#FCEEEB', alpha=0.50, zorder=0)
-
-    # Color directly by side of the continuum (matching Panel f!)
-    h_plot = h_df.reindex(h_df['mi'].sort_values().index)
-    pt_cols = np.where(h_plot['rpc1'] <= -0.05, '#2C6FAC',
-              np.where(h_plot['rpc1'] >= 0.05, '#C0392B', '#A8B0B8'))
-    ax_h.scatter(h_plot['rpc1'], h_plot['mi'], c=pt_cols, s=7.0, alpha=0.78,
-                 edgecolors='white', linewidths=0.18, zorder=2)
-
-    ann_offsets = {
-        'Spp1': (0.11, -0.022), 'Fgg': (0.10, 0.014), 'Fga': (-0.09, 0.022),
-        'Clu': (-0.18, 0.020), 'Mt1': (-0.22, 0.010), 'Mt2': (-0.23, -0.016),
-        'Havcr1': (-0.06, 0.026), 'Krt20': (0.04, 0.020), 'Anxa3': (0.03, 0.018),
-        'Mki67': (0.01, -0.020), 'Cdkn1a': (-0.05, -0.022),
-    }
-    for g, (dx, dy) in ann_offsets.items():
-        r_g = h_df[h_df['gene'] == g]
-        if len(r_g) == 1:
-            gx, gy, gc = float(r_g['rpc1'].iloc[0]), float(r_g['mi'].iloc[0]), float(r_g['rpc1'].iloc[0])
-            tcol = '#124E78' if gc < -0.05 else ('#922B21' if gc > 0.05 else '#333333')
-            ax_h.annotate(g, (gx, gy), xytext=(gx + dx, gy + dy), fontsize=4.6, weight='bold', color=tcol,
-                          style='italic', zorder=5,
-                          arrowprops=dict(arrowstyle='-', color='#888888', lw=0.35, shrinkA=0, shrinkB=1.5))
-    ax_h.set(xlim=(-0.76, 0.50), ylim=(-0.02, 0.365),
-             xticks=[-0.6, -0.3, 0.0, 0.3], yticks=[0.0, 0.1, 0.2, 0.3],
-             xlabel='PT-S2 PC1 correlation (r)', ylabel="Residual 2D Moran's I")
-    ax_h.text(-0.72, 0.345, '← Secretory', color='#2C6FAC', fontsize=4.7, weight='bold', va='top')
-    ax_h.text(0.47, 0.345, 'Dediff./cyc. →', color='#C0392B', fontsize=4.7, weight='bold', va='top', ha='right')
+    # h — original gene-level PC1 association and residual Moran's I, no altered screen.
+    heading(fig,'h',f'Spatial clustering across\n{len(h_df):,} AKI-induced genes',143.5,head_y)
+    ax_h=axes_at(fig,152.0,plot_top,29.0,plot_h)
+    xlo=min(-.76,float(h_df.rpc1.min())-.04); xhi=max(.50,float(h_df.rpc1.max())+.04)
+    ylo=min(-.04,float(h_df.mi.min())-.012); yhi=max(.365,float(h_df.mi.max())+.025)
+    ax_h.axvspan(xlo,0,color=SECRETORY,alpha=.06,lw=0)
+    ax_h.axvspan(0,xhi,color=CYCLING,alpha=.06,lw=0)
+    ax_h.axvline(0,color='#777777',lw=.55)
+    h_plot=h_df.sort_values('mi')
+    cols=np.where(h_plot.rpc1<=-.05,SECRETORY,np.where(h_plot.rpc1>=.05,CYCLING,'#ACB4B6'))
+    ax_h.scatter(h_plot.rpc1,h_plot.mi,c=cols,s=6.5,alpha=.70,edgecolors='white',lw=.12,zorder=2,rasterized=True)
+    # Keep representative marker labels with the original programme colour mapping.
+    offsets={'Spp1':(5,2,'left'),'Fga':(-2,-11,'left'),'Fgg':(6,7,'left'),
+             'Clu':(-11,7,'left'),'Mt1':(-14,4,'left'),
+             'Havcr1':(12,7,'right'),'Krt20':(11,4,'right'),
+             'Mki67':(8,7,'right'),'Cdkn1a':(11,-7,'right')}
+    for gene,(dx,dy,ha) in offsets.items():
+        r=h_df[h_df.gene.eq(gene)]
+        if r.empty: continue
+        gx,gy=float(r.rpc1.iloc[0]),float(r.mi.iloc[0]); color=SECRETORY if gx<-.05 else (CYCLING if gx>.05 else '#444444')
+        ax_h.annotate(gene,(gx,gy),xytext=(dx,dy),ha=ha,textcoords='offset points',fontsize=5.2,weight='bold',
+                      color=color,fontstyle='italic',zorder=5,
+                      arrowprops=dict(arrowstyle='-',color='#9A9A9A',lw=.35,shrinkA=1,shrinkB=1))
+    ax_h.set(xlim=(xlo,xhi),ylim=(ylo,yhi),xticks=[-.6,-.3,0,.3],yticks=[0,.1,.2,.3],
+             xlabel='Injury-axis correlation (r)',ylabel="Residual clustering (Moran’s I)")
+    injury_axis_labels(fig,152.,29.,plot_top-3.4)
+    return ax_e,ax_f,ax_g,ax_h
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--draft-figures', default=str(REPO / 'pseudonephron_supplementary_draft2 2.pdf'))
     p.add_argument('--results-root', default=os.environ.get('PSEUDOSPACE_RESULTS_ROOT', str(REPO / 'results')))
+    p.add_argument('--axis-path', type=Path, help='Explicit coordinate file for the original manuscript comparison')
+    p.add_argument('--output-stem', default='fig4_visual_polish')
     args = p.parse_args()
 
     results_root = Path(args.results_root)
@@ -474,17 +491,25 @@ def main():
     print('[1] Extracting Draft 2 Fig. 4 panels a–d...')
     rgb = source_image_fig4(Path(args.draft_figures))
     print('[2] Computing audited e–h panels from current COAST v4fix + bin2cell PT_cell_only...')
-    data = compute_row_data(results_root)
+    data = compute_row_data(results_root, args.axis_path)
 
     fig = plt.figure(figsize=(WIDTH_MM / 25.4, HEIGHT_MM / 25.4), dpi=300, facecolor='white')
     row_top = plot_source_ad(fig, rgb)
     print(f'[3] Drawing e–h row at top={row_top:.1f} mm on {WIDTH_MM:.0f}x{HEIGHT_MM:.0f} mm page...')
-    draw_row_eh(fig, row_top + 1.5, data)
+    axes = draw_row_eh(fig, row_top + 1.5, data)
+    from audit_panel_alignment import require_matplotlib_panel_alignment
+    ids = dict(zip(axes, 'efgh'))
+    require_matplotlib_panel_alignment(
+        fig, axes=list(ids), panel_ids=ids, row_groups=[list('efgh')],
+        exemptions=[{'panels':list('efgh'),'checks':['panel-width','horizontal-gutter'],
+                     'reason':'Unequal plot widths and gutters accommodate programme labels and long axis labels.'}],
+        json_out=out_dir / f'{args.output_stem}.alignment.json', strict=True)
 
-    out_png = out_dir / 'fig4_draft2_complete.png'
-    out_pdf = out_dir / 'fig4_draft2_complete.pdf'
+    out_png = out_dir / f'{args.output_stem}.png'
+    out_pdf = out_dir / f'{args.output_stem}.pdf'
     fig.savefig(out_png, dpi=300, facecolor='white')
     fig.savefig(out_pdf, facecolor='white')
+    fig.savefig(out_dir / f'{args.output_stem}.svg', dpi=300, facecolor='white')
     plt.close(fig)
     print(f'Saved {out_png} and {out_pdf}')
 
