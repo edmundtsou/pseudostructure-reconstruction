@@ -7952,6 +7952,51 @@
           "target": "D-003"
         }
       ]
+    },
+    {
+      "id": "F-133",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "spatial_choreography",
+        "mantel",
+        "organic_ion",
+        "slc17a1",
+        "slc17a3",
+        "clinical_inversions"
+      ],
+      "title": "Within-pathway spatial choreography (Mantel r) separates locked nutrient reclamation (+0.98, equal to mouse-mouse) from re-wired metabolism (+0.13) and organic-ion/urate transport (+0.07), and 11 clinical PT inversions replicate in 8-10/10 Lake donors",
+      "summary": "Two major PT-only cross-species results verified on current COAST v4fix AND external Chen (3 mice) / Census (6 mice) / Lake (10 human cortical donors): (1) Within-pathway spatial choreography conservation (Mantel r between mouse and human pairwise gene co-localization matrices, strictly restricted to both_structured genes so flattening cannot break correlations; within-mouse and within-human matrix reproducibility 0.855-0.997): Reactome AA transport (n=10, 45 pairs) reaches COAST Mantel r=+0.986 (0% decoupled; external Chen-Lake +0.860, Census-Lake +0.964, matching mouse-mouse Chen-Census +0.913) and Nutrient transport (n=10) reaches +0.978 (0% decoupled; Chen-Lake +0.759, Census-Lake +0.871 vs mouse-mouse +0.851). By contrast, Reactome metabolism (n=104, 5,356 pairs) collapses from +0.656 (mouse-mouse) to +0.128 COAST (44.0% decoupled; Chen-Lake +0.063, Census-Lake +0.100), Lipid metabolism (n=49) from +0.505 to +0.060 (52.4% decoupled; Chen-Lake +0.047, Census-Lake +0.149), and Organic ion transport (n=10) from +0.833 (mouse-mouse) to +0.071 COAST (64.3% decoupled; Chen-Lake -0.036, Census-Lake +0.098)—driven by apical urate/organic-anion secretors SLC17A1 (NPT1, PT enrich +2.39/+3.95) and SLC17A3 (NPT4, +2.50/+4.01) flipping from late-mouse to early-human against conserved basolateral carriers. (2) External 10-donor Lake replication confirms 11 PT/clinical inversions with 8-10/10 Lake donor agreement vs 0/9 or 9/9 mouse donors (eliminating 1-donor artifact): MME/neprilysin (wh_r -0.97; Ch +2.76 [3/3], Ce +3.89 [6/6] vs Lk -1.43 [0/10]), HPGD (-0.87, cell -0.75; Ch +2.85, Ce +3.50 vs Lk -1.49 [0/10]), SLC16A9 (-0.91, cell -0.88; Lk 1/10), ATP6V1B2 (-0.85, cell -0.82; Lk 9/10), MOGAT2 (-0.79, cell -0.54; Lk 10/10), UGT3A1 (-0.63, cell -0.68; Lk 2/10), ACMSD (-0.75, cell -0.71; Lk 10/10), SORD (-0.62, cell -0.60; Lk 9/10), DCXR (-0.96, cell -0.93; Lk 9/10), PDK4 (-0.84; Lk 0/10), and ABCC4 (-0.47; Lk 8/10); DPP4 (5/10 Lake) and SLC16A12 (2/10 Lake) do not invert in Lake and are qualified. Descriptive one-human-donor COAST caveat retained.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-122"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-129"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-132"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        }
+      ]
     }
   ]
 }
