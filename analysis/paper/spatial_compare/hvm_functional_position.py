@@ -149,13 +149,19 @@ def main():
     p.add_argument("--joint", action="store_true", help="Evaluate the new joint-target-withheld fits")
     p.add_argument("--pt-cells", action="store_true", help="Use same-tissue PT-assigned cell counts")
     p.add_argument("--threads", type=int, default=8)
+    p.add_argument("--targets", nargs="+", help="Evaluate a specified list of individual genes")
+    p.add_argument("--output-dir", type=type(results), help="Separate output directory for custom target analyses")
     args = p.parse_args()
-    out = args.results_root / "paper_figures/fig5/functional_hypotheses"
+    if args.targets and args.output_dir is None:
+        p.error("--targets requires --output-dir to preserve the existing audit")
+    out = args.output_dir or (args.results_root / "paper_figures/fig5/functional_hypotheses")
     out.mkdir(parents=True, exist_ok=True)
     targets = {name: members for name, members in GROUPS.items()}
     targets.update({name: [name] for name in SINGLES})
     targets.update({g: [g] for members in GROUPS.values() for g in members})
     targets.update(CONTRASTS)
+    if args.targets:
+        targets = {gene: [gene] for gene in args.targets}
     target_genes = sorted({g for members in targets.values() for g in members})
     if args.fit:
         fit_joint(args, out, target_genes)

@@ -53,13 +53,15 @@ def programme_profiles(profiles, genes, eligible, comparisons):
     return curves, pd.DataFrame(rows)
 
 
-def draw_programmes(axes, curves, summary, grid, bounds, *, compact=False):
+def draw_programmes(axes, curves, summary, grid, bounds, *, compact=False, amino_only=False):
     rows = [
         ("Amino acid handling", "Transport", "Amino acid transport"),
         ("Amino acid handling", "Metabolism", "Amino acid metabolism"),
         ("All SLC vs. metabolism", "Transport", "SLC-mediated transport"),
         ("All SLC vs. metabolism", "Metabolism", "Nutrient metabolism"),
     ]
+    if amino_only:
+        rows = rows[:2]
     labels = ["Early in mouse", "Late in mouse"] if compact else ["Early-enriched in mouse", "Late-enriched in mouse"]
     scale = .72 if compact else 1.0
     indexed = summary.set_index(["pathway", "role", "direction"])
@@ -79,7 +81,7 @@ def draw_programmes(axes, curves, summary, grid, bounds, *, compact=False):
                                          max(1.12, profile.max()+.05)),
                    yticks=[0, 1], xticks=[.2, .5, .8])
             ax.tick_params(axis="both", labelsize=7*scale, length=2*scale, pad=2*scale)
-            if i < 3:
+            if i < len(rows)-1:
                 ax.tick_params(labelbottom=False)
             if i == 0:
                 ax.set_title(labels[j], fontweight="bold", fontsize=9.5*scale, pad=5 if compact else 8)

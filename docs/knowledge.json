@@ -7090,6 +7090,48 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-119",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "pathway_landscape",
+        "amino_acid",
+        "transport_metabolism",
+        "figure5"
+      ],
+      "title": "Amino acid member-gene zoom and global Reactome branch landscape enrich the Fig. 5 transport–metabolism story",
+      "summary": "Current COAST: 28 available Reactome direct-child branches with >=5 eligible genes (7 SLC, 21 metabolic) in tubules, using nearest cached descendants when 2022 gene set lacks newer hierarchy child. Per-pathway median withheld Pearson r has broad transport heterogeneity: hexose/neurotransmitter/AA/organic anions .74-.85 versus inorganic anions/vitamins/metal .02-.18. Equal-pathway median r .74 vs .20 at >=5 cutoff, .18 vs .19 at >=8 due loss of high-r small hexose/neurotransmitter branches; PT cell medians .67 vs .13 at >=5, .67 vs .14 at >=8. Do not claim uniform pathway-level effect; gene-level F-117 stronger. Coverage 55/63 SLC; 72/91 AA, 32/46 carb, 166/168 lipid, 38/41 oxidation eligible genes within parents. Four examples inside exact e AA groups: early SLC7A7 median withheld r=.815, late SLC3A1 r=.938; early OAT reversal r=-.877, late HPD attenuation r=.163. PT-cell r=.76,.94,-.56,.03. New targeted five individual-half-withheld spatial-block tests for four selected genes: mean section-median SLC7A7 gains mouse/human 2.56/7.09% tubule, 1.76/3.33% PT cells; all other genes <=1.2% per species/assay mean (OAT mouse 1.19%). New full prototype e retains amino acid programme averages plus global 28-branch dot plot; f zooms into these 4 marked genes, g shows matched prediction gains. Named branch plot deposited. Descriptive one-human cortical donor; examples selected illustratively; do not infer flux or unbiased pathway-level significance.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_aa_zoom_figure.py",
+        "docs/results/hvm-aa-zoom-pathway-landscape.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-118"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-117"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-109"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
