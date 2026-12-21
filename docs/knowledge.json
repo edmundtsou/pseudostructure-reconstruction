@@ -7054,6 +7054,42 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-118",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "pathway_profiles",
+        "transport_metabolism",
+        "figure5"
+      ],
+      "title": "Fig. 5d-style direction-separated pathway averages clarify transport versus metabolic gradient conservation",
+      "summary": "For the same 1768 eligible mouse-graded tubule genes as F-117, divide each exclusive Reactome class by median mouse late-minus-early log2 expression sign across genuine withheld axes; plot section-centered member means on reference COAST bins, scaled to the mouse mean range, and use slope of human on mouse profile for human size exactly as Draft 2 Fig. 5d Methods. AA transport early n=7 r=.915 size 61.9%, late n=6 r=.945 size 72.1%; AA metabolism early n=44 r=.683 size 13.6%, late n=48 r=.873 size 34.5%. SLC early n=36 r=.913 size 37.9%, late n=27 r=.970 size 46.5%; metabolism early n=148 r=.507 size 9.9%, late n=172 r=.698 size 20.0%. Restricting to consistent mouse end sign in every eligible withheld fit gives nearly identical conclusions. Unsplit averages partially cancel opposite directional profiles (all SLC size 35.7%, metabolism 37.7%), motivating direction separation based exclusively on mouse gradients. Average profiles are descriptive on reference axis; gene-level withheld correlations F-117 and adjusted retention F-111/F-116 retain independent evidence for relative conservation. Created provisional Fig. 5d-style standalone panel e (two columns early/late, four pathway rows, size and r), leaving other alternative proposals available. One healthy human donor, two cortical sections.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_pathway_profile_panel.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-117"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-111"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }

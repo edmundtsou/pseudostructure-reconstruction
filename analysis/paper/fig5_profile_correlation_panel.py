@@ -26,15 +26,17 @@ COLORS = ("#235F83", "#A0A0A0")
 
 def gene_correlations(folder):
     metrics = pd.read_csv(folder / "axis_metrics.csv.gz", usecols=[
-        "gene", "axis", "r_log", "structured_a", "detectable",
+        "gene", "axis", "r_log", "structured_a", "detectable", "end_mouse",
     ])
     eligible = metrics.loc[
         ~metrics.axis.isin(["reference", "nonmito"]) & metrics.structured_a & metrics.detectable
     ]
     # The retention table already requires at least four eligible fits.
     retained = pd.read_csv(folder / "withheld_retention_by_gene.csv").query("anchor == 'mouse'")
-    summary = eligible.groupby("gene").r_log.agg(["median", "size"]).rename(
-        columns={"median": "pearson_r", "size": "eligible_count"}
+    summary = eligible.groupby("gene").agg(
+        pearson_r=("r_log", "median"), eligible_count=("r_log", "size"),
+        end_mouse=("end_mouse", "median"), min_end_mouse=("end_mouse", "min"),
+        max_end_mouse=("end_mouse", "max"),
     )
     genes = retained.set_index("gene").join(summary)
     assert genes.eligible_count.eq(genes.n_eligible).all()
