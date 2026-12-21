@@ -107,12 +107,13 @@ def render(curves, summary, grid, bounds, out):
     fig, axes = plt.subplots(4, 2, figsize=(8.1, 4.8), sharex=True)
     draw_programmes(axes, curves, summary, grid, bounds)
     fig.text(.015, .97, "e", fontsize=13, fontweight="bold", va="top")
+    fig.text(.055, .97, "Conservation of pathway profiles", fontsize=10, fontweight="bold", va="top")
     fig.legend(handles=[
         Line2D([], [], color=COLORS[0], lw=1.4, label="Mouse"),
         Line2D([], [], color=COLORS[1], lw=1.4, label="Human"),
-    ], loc="upper center", bbox_to_anchor=(.60,.99), ncol=2, frameon=False)
+    ], loc="upper right", bbox_to_anchor=(.99,.99), ncol=2, frameon=False)
     fig.supxlabel("PT position", x=.59, y=.035, fontsize=9)
-    fig.text(.18, .94, "Scaled to mouse range", color="#555555", fontsize=8)
+    fig.text(.055, .89, "Scaled to mouse range", color="#555555", fontsize=8)
     fig.subplots_adjust(left=.26, right=.87, bottom=.13, top=.81, hspace=.49, wspace=.73)
     fig.savefig(out / "fig5e_pathway_profiles.png", dpi=400)
     fig.savefig(out / "fig5e_pathway_profiles.pdf")
@@ -139,11 +140,11 @@ def render_complete_row(curves, summary, grid, bounds, fig5, out):
     draw_programmes(e_axes, curves, summary, grid, bounds, compact=True)
 
     f_grid = fig.add_gridspec(2, 3, left=102/width, right=181/width,
-                             bottom=48/height, top=78/height, wspace=.49, hspace=1.0)
+                             bottom=50/height, top=80/height, wspace=.49, hspace=1.0)
     draw_gene_profiles(fig, f_grid, prof, reference, compact=True)
-    fig.text(102/width, 84.1/height, "Arginine handling", fontsize=6.4, fontweight="bold", va="bottom")
-    fig.text(102/width, 64.1/height, "Carbon / pyruvate handling", fontsize=6.4, fontweight="bold", va="bottom")
-    fig.text(93.5/width, 63.5/height, "Centered log₂(CPM+2)", fontsize=5.5, rotation=90, ha="center", va="center")
+    fig.text(102/width, 86.1/height, "Arginine handling", fontsize=6.4, fontweight="bold", va="bottom")
+    fig.text(102/width, 66.1/height, "Carbon / pyruvate handling", fontsize=6.4, fontweight="bold", va="bottom")
+    fig.text(93.5/width, 65.5/height, "Centered log₂(CPM+2)", fontsize=5.5, rotation=90, ha="center", va="center")
     g_grid = fig.add_gridspec(1, 2, left=110/width, right=181/width,
                              bottom=15/height, top=34.5/height, wspace=.65)
     gains = draw_position_tests(fig, g_grid, withheld, jt, jc, compact=True)
@@ -151,11 +152,14 @@ def render_complete_row(curves, summary, grid, bounds, fig5, out):
     fig.legend(handles, labels, loc="lower center", bbox_to_anchor=(.765,.018),
                ncol=3, frameon=False, fontsize=5.0, handlelength=1.2, columnspacing=.9)
 
-    fig.text(.008, .97, "e", fontsize=9, fontweight="bold", va="top")
-    fig.text(.51, .97, "f", fontsize=9, fontweight="bold", va="top")
-    fig.text(.51, .43, "g", fontsize=9, fontweight="bold", va="top")
-    fig.text(.14, .965, "Pathway profiles scaled to mouse range", fontsize=6.5,
-             color="#555555", va="top")
+    for letter, title, x, y in [
+        ("e", "Conservation of pathway profiles", .008, .97),
+        ("f", "Nutrient-handling genes", .51, .97),
+        ("g", "Continuous PT organization", .51, .445),
+    ]:
+        fig.text(x, y, letter, fontsize=9, fontweight="bold", va="top")
+        fig.text(x+.025, y, title, fontsize=8.4, fontweight="bold", va="top")
+    fig.text(.012, .895, "Scaled to\nmouse range", fontsize=5.8, color="#555555", va="top")
     fig.text(50/width, 2/height, "PT position", fontsize=6.5, ha="center", va="bottom")
     fig.legend(handles=[
         Line2D([], [], color=COLORS[0], lw=1.2, label="Mouse"),
