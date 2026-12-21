@@ -6856,6 +6856,79 @@
           "target": "D-013"
         }
       ]
+    },
+    {
+      "id": "L-028",
+      "kind": "literature_review",
+      "area": "cross_species",
+      "topic": [
+        "novelty",
+        "transport_vs_metabolism",
+        "pdk4",
+        "gatm",
+        "tubulopathy"
+      ],
+      "title": "Literature novelty check: prior human-mouse kidney studies did not establish PT transport-over-metabolism axial conservation or human cortical PDK4/PPARA/GATM remodeling",
+      "summary": "Cheval et al. 2012 (PLoS ONE) compared 7 whole-nephron microdissected segments by SAGE and reported widespread divergence (<10% conserved) across both transporters and metabolism without intra-PT continuous resolution or a transport-over-metabolism axial principle. Ransick et al. 2019 (Dev Cell) mapped mouse PT regional/sex diversity; Lake et al. 2023 (Nature) mapped human reference/injury states; Knol et al. 2024 (Nat Rev Nephrol) reviewed renal amino acid physiology and species/diet/sex dependence. Textbook rodent-extrapolated summaries still describe PDK4 as conserved S3-enriched and GATM/ASS1/ASL as sharply S1-restricted in both species, whereas COAST plus all 10-13 Lake cortical donors show human PDK4 inversion and strong attenuation of GATM/ASS1/ASL/PPARA/PPARGC1A gradients.",
+      "trust": "measured",
+      "under": {
+        "method": "coast"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-111"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-113"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-114",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "transcription_factors",
+        "tubulopathy",
+        "partner_coupling",
+        "sex_dimorphism"
+      ],
+      "title": "Mechanistic follow-ups: PPARA/PPARGC1A gradient loss, Mendelian transporter tubulopathy conservation (9/11), apical-basolateral locking vs transporter-enzyme decoupling, and sex-dimorphism invariance",
+      "summary": "Four mechanistic hypotheses tested on current COAST v4fix and external Chen/Census/Lake data: (1) Upstream TFs: epithelial identity TFs preserve PT gradients (Tfcp2l1 r=+0.95, Pax8 r=+0.89, Hnf1b r=+0.78; Hnf4a constitutively high 9.80/8.72), whereas master metabolic regulators PPARA (tubule range 1.63->0.40, PT-cell 1.86->0.35; external S3-S1 Chen -1.80, Census -1.97 vs Lake -0.09) and PPARGC1A (tubule 2.52->0.69, PT-cell 2.17->0.67; Chen -3.78, Census -2.43 vs Lake -0.36) flatten sharply in human cortex across both sexes of mouse (all 3F and 3M Census mice). (2) Mendelian proximal tubulopathy genes: 9/11 (82%, median r=+0.87, all 11/11 r>=+0.74) mouse-structured transporter tubulopathy genes retain stable axial conservation vs 1/5 (20%) metabolic Fanconi genes and 0/3 (0%) endocytic tubulopathy genes (LRP2/CUBN/CLCN5). (3) Functional coupling along COAST: apical-basolateral transporter pairs stay locked across species (SLC6A19-SLC7A8 r=+0.95/+0.96, SLC6A19-SLC7A7 +0.96/+0.99, SLC6A18-SLC7A8 -0.95/-0.95, SLC5A2-SLC2A2 +0.93/+0.77), whereas transporter-enzyme pairs decouple or invert (SLC6A19-ASL +0.98->-0.41, SLC7A7-ASL +0.97->-0.45, SLC5A2-PCK1 +0.57->-0.89, SLC5A2-PDK4 -0.89->+0.88). (4) Sex-dimorphism control: both mouse and human COAST donors are male (Ddx3y/Uty/Kdm5d high); excluding all Census 3F-vs-3M sex-biased PT genes (|delta|>=1 log2) preserves Reactome SLC vs metabolism retention (15/50 [30.0%] vs 21/252 [8.3%]) and AA transport vs AA metabolism (6/9 [66.7%] vs 8/75 [10.7%]); within sex-biased genes, 6/13 SLCs still conserve shape vs 3/68 metabolic enzymes. Descriptive one-human-donor cortical caveat retained.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-111"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-113"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        }
+      ]
     }
   ]
 }
