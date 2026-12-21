@@ -7132,6 +7132,48 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-120",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "matched_substrates",
+        "transport_metabolism",
+        "amino_acid",
+        "figure5"
+      ],
+      "title": "Latest Figure 5 prototype uses matched substrate mean correlation differences and linked pathway-to-gene zooms",
+      "summary": "User requested average transport minus corresponding metabolism pathway differences as bars, followed by pathway profiles and individual members, with segmentation-style zoom connectors. Current COAST F-117 mouse-structured eligible genes, mean of gene-level median withheld Pearson r. Five plotted corresponding substrate comparisons: Reactome AA 13 vs 92 genes mean r .663/.228 (+.436 tubule, +.466 PT cell); Reactome hexoses/glucose 5 vs 13 .579/.184 (+.395,+.497); symmetric GO fatty acids 6 vs 63 .495/.121 (+.374,+.649); GO dicarboxylic acids 17 vs 34 .312/.184 (+.128,+.193); GO monocarboxylic acids 16 vs 87 .149/.118 (+.032,+.140). GO analogues AA +.096/+ .187 and hexoses +.509/+ .430. GO descendant annotations queried for mouse and human, intersected with original transport/catalytic consensus and excluded cross-role processes; Reactome used for available direct pairs including the exact AA zoom. Categories overlap, sample sets vary and small transport sets constrain inference; descriptive one human donor/two cortical sections. Latest full candidate e displays five bar differences and highlights AA; f shows F-118 early/late Reactome amino acid member average profiles (62/72% transport vs 14/35% metabolism); g shows F-119 SLC7A7/SLC3A1 vs OAT/HPD gene examples. Dashed zoom boxes connect e→f→g. Earlier gene-level adjusted analyses, named 28-pathway landscape, and spatial held-out prediction contrasts remain supporting analyses. Current local full figure results/paper_figures/fig5/transport_metabolism_story/fig5_matched_substrate_complete.png and .pdf; new panel map and exact table in docs/paper/results_fig5_matched_substrate_proposal.md. Layout is a review proposal, not a finalized manuscript freeze.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_matched_substrate_figure.py",
+        "docs/paper/results_fig5_matched_substrate_proposal.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-119"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-118"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-117"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
