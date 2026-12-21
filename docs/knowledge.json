@@ -7018,6 +7018,42 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-117",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "transport_metabolism",
+        "pearson_correlation",
+        "figure5"
+      ],
+      "title": "Conventional Pearson profile correlations preserve main transport versus metabolism finding and simplify proposed Fig. 5e",
+      "summary": "Same eligible mouse-structured genes as F-111/F-116 (at least 4 genuine gene-withheld axes), one median Pearson mouse-human profile correlation per gene. Tubule medians: Reactome amino acid transport 0.815 (n=13) vs metabolism 0.266 (n=92); all SLC 0.589 (n=63) vs metabolism 0.187 (n=320); respective Reactome non-AA 0.472 (n=51) vs 0.117 (n=229). PT-assigned-cell medians 0.809 vs 0.250, 0.499 vs 0.152, 0.352 vs 0.078. Full covariate-adjusted mean differences in r: Reactome AA +0.531 [0.147,0.916] tubule / +0.451 [0.134,0.768] PT cell; SLC +0.218 [0.068,0.368] / +0.182 [0.040,0.323]; non-AA +0.188 [0.023,0.353] / +0.144 [-0.014,0.301]. GO AA and membrane-location contrasts have wider adjusted intervals. Continuous r reflects shape and is insensitive to absolute gradient magnitude; retain stable-retention and amplitude controls as supporting analyses. Created standalone alternative panel e using paired horizontal boxplots of Pearson profile correlations for three Reactome contrasts in both assays, with other contrasts saved in summary. Figure is provisional, original main-row prototype remains available. One-human-donor cortical caveat applies.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_profile_correlation_panel.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-111"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-116"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
