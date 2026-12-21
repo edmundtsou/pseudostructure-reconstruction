@@ -7185,7 +7185,7 @@
         "transport_metabolism"
       ],
       "title": "Fig. 5 matched-substrate assembly: e-g headline conflicts with a-d and shows the weakest evidence",
-      "summary": "Review of fig5_matched_substrate_complete (2026-12-21). (1) Panel c shows transport switches MOVING (SGLT2->SGLT1 0.39->0.67, B0AT 0.41->0.65) while e-g claim transport is conserved; needs one reconciling headline (transport keeps order and shape but individual switches are retimed; metabolic gradients flatten). (2) d says solute and AA transport keeps 34% of mouse size, f says AA transport keeps 62-72%: different gene sets under near-identical names. (3) d shows glyoxylate/glycine degradation (metabolism) at r 0.98, against the e-g message. (4) e is the weakest available evidence: mean-r differences, mixed Reactome/GO sources, n=5-6 transporters for hexose and fatty acid, no spread, monocarboxylic +0.03; the doc itself calls F-111/F-117 gene-level covariate-adjusted results stronger. (5) CORRECTED by prototype: per-gene amplitude does NOT separate the classes (median log2 human/mouse gradient size SLC -1.17 vs metabolism -0.85; AA transport -1.10 vs AA metabolism -0.86, 1768-gene eligible universe, median over gene-withheld axes). Only shape r separates (0.59 vs 0.19; AA 0.82 vs 0.27). The low pathway 'size' in f (14-35%) comes from member genes disagreeing in shape, so their mean flattens; it is not gene-level attenuation, and f's % should not be read as amplitude loss. (6) The method point is weak: the contrast replicates with segment-level Lake/Chen/Census data (30/30, 60/60), so e-g does not show what COAST adds beyond labels; the old row (inositol within S2) did, but X-025 weakened it. COAST-specific evidence in the figure is c and the SLC7A7 +0.31 retiming. Proposal: e = gene-level points (shape r vs human/mouse size) for transport vs metabolism, f = AA pathways, g = SLC7A7 retimed with its arginine partners ASS1/ASL. Awaiting user decision. Prototype: scratchpad fig5_proto/proto_efg.py (e = gene scatter r x size with marginals, f = AA pathways, g = SLC3A1/SLC7A7/ASS1/ASL). Novelty status (2026-12-21): the only recorded novelty check, L-028, has no source file and does not state full-text reading; it covers kidney atlases only, not the comparative expression-evolution literature on whether metabolic genes diverge faster than transporters. Untested alternative: human metabolic gradients may differ through physiological state (diet, fasting, age, medication, surgical ischaemia of one donor; see L-023), not species; one donor cannot separate the two. Needs a full-text literature search before any novelty claim.",
+      "summary": "Review of fig5_matched_substrate_complete (2026-12-21). (1) Panel c shows transport switches MOVING (SGLT2->SGLT1 0.39->0.67, B0AT 0.41->0.65) while e-g claim transport is conserved; needs one reconciling headline (transport keeps order and shape but individual switches are retimed; metabolic gradients flatten). (2) d says solute and AA transport keeps 34% of mouse size, f says AA transport keeps 62-72%: different gene sets under near-identical names. (3) d shows glyoxylate/glycine degradation (metabolism) at r 0.98, against the e-g message. (4) e is the weakest available evidence: mean-r differences, mixed Reactome/GO sources, n=5-6 transporters for hexose and fatty acid, no spread, monocarboxylic +0.03; the doc itself calls F-111/F-117 gene-level covariate-adjusted results stronger. (5) CORRECTED by prototype: per-gene amplitude does NOT separate the classes (median log2 human/mouse gradient size SLC -1.17 vs metabolism -0.85; AA transport -1.10 vs AA metabolism -0.86, 1768-gene eligible universe, median over gene-withheld axes). Only shape r separates (0.59 vs 0.19; AA 0.82 vs 0.27). The low pathway 'size' in f (14-35%) comes from member genes disagreeing in shape, so their mean flattens; it is not gene-level attenuation, and f's % should not be read as amplitude loss. (6) The method point is weak: the contrast replicates with segment-level Lake/Chen/Census data (30/30, 60/60), so e-g does not show what COAST adds beyond labels; the old row (inositol within S2) did, but X-025 weakened it. COAST-specific evidence in the figure is c and the SLC7A7 +0.31 retiming. Proposal: e = gene-level points (shape r vs human/mouse size) for transport vs metabolism, f = AA pathways, g = SLC7A7 retimed with its arginine partners ASS1/ASL. Awaiting user decision. Prototype: scratchpad fig5_proto/proto_efg.py (e = gene scatter r x size with marginals, f = AA pathways, g = SLC3A1/SLC7A7/ASS1/ASL). Novelty status (2026-12-21): the only recorded novelty check, L-028, has no source file and does not state full-text reading; it covers kidney atlases only, not the comparative expression-evolution literature on whether metabolic genes diverge faster than transporters. Untested alternative: human metabolic gradients may differ through physiological state (diet, fasting, age, medication, surgical ischaemia of one donor; see L-023), not species; one donor cannot separate the two. Needs a full-text literature search before any novelty claim. Proposed framing (agent_claim, awaiting user, 2026-12-21): 'keep, retime, rewire'. KEEP: transport layout is the most shape-conserved class (F-117, F-124), robust to expression/PT-enrichment strata (F-125), sex and LOEUF (F-114, F-115), replicated across Lake donors with a near-zero mouse-mouse null (F-127); HNF1A/B targets conserved (F-115). RETIME: individual switches move on the continuous axis (SGLT2->SGLT1 0.39->0.67, SLC7A7 +0.31; L-020 protein support); shape r tolerates these shifts, and segment means cannot see them, so this is the COAST-specific layer. REWIRE: metabolic shape rewired among both-structured genes (F-121), lipid metabolism lowest (F-126), PPARA/PPARGC1A attenuated with Lake support (F-114). Arginine circuit shows all three (SLC3A1 keep, SLC7A7 retime, ASL/OAT rewire). Avoid: 'metabolism flattens/diverges' (F-124, F-128), 'expression conserved' (L-034), evolutionary claims, 0/75 bell-peak.",
       "trust": "agent_claim",
       "under": {
         "segmentation": "v4fix",
@@ -7558,6 +7558,274 @@
         {
           "rel": "depends_on",
           "target": "D-003"
+        }
+      ]
+    },
+    {
+      "id": "F-124",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "transport_metabolism",
+        "story"
+      ],
+      "title": "Reframe: solute transporters are the outlier at the TOP of PT shape conservation; metabolic enzymes are typical, not unusually divergent; oxidoreductases are mid-ranked",
+      "summary": "Follow-up of Chen 2019 (L-029). Same F-117 universe (1768 mouse-graded genes, median gene-withheld mouse-human profile r; universe median 0.143). QuickGO oxidoreductase activity GO:0016491 with descendants, annotated in both species: 166 genes, median r 0.19, adjusted difference vs all other genes -0.019 [-0.094,+0.055], vs other metabolism +0.013 [-0.079,+0.104]; ranks 24/53 among GO MF terms with >=20 genes. So Chen's kidney 'oxidoreductase high evolutionary variance' is NOT reproduced for PT positional shape. Least conserved MF terms are cytoskeletal/signalling (mRNA binding -0.10, actin binding -0.04, microtubule binding -0.02, kinase binding 0.00); most conserved are transporter terms (L-amino acid transmembrane transporter 0.70, n=20; carboxylic acid transmembrane transporter 0.54, n=22). Reactome metabolism median 0.19 sits ABOVE the universe median. Wording consequence for Fig. 5: say 'transport layout is exceptionally conserved', not 'metabolism diverges'; metabolism is ordinary. Script: scratchpad fig5_proto/followups.py (T1).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-029"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-117"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
+        }
+      ]
+    },
+    {
+      "id": "F-125",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "transport_metabolism",
+        "confounders"
+      ],
+      "title": "Transport-over-metabolism shape advantage holds inside every tertile of expression level, PT enrichment and mouse gradient size (Liao & Zhang confound)",
+      "summary": "Reactome SLC (63) vs metabolism (320), median gene-withheld profile r by tertile. Mean expression: low 0.21 vs 0.10 (diff 0.12; 20 vs 108 genes), mid 0.58 vs 0.24 (0.34), high 0.77 vs 0.24 (0.52). PT enrichment: 0.41/0.10, 0.29/0.16, 0.81/0.31. Mouse gradient size: 0.29/0.12 (only 5 transporters), 0.34/0.14, 0.76/0.23. Spearman r with expression 0.20, with PT enrichment 0.21. The advantage is positive in all nine strata but grows with expression, enrichment and gradient size, so part of the headline gap is the Liao & Zhang expression/specificity effect; the linear-adjusted F-117 estimates (+0.22 SLC, +0.53 AA) are the numbers to quote. Script: scratchpad fig5_proto/followups.py (T2).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-031"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-117"
+        }
+      ]
+    },
+    {
+      "id": "F-126",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "lipid",
+        "ppara",
+        "transport_metabolism"
+      ],
+      "title": "Lipid metabolism is the least shape-conserved Reactome metabolism branch in PT, in our sections and across external donor pairs, paralleling primate liver lipid down-regulation",
+      "summary": "Exclusive of SLC transport, median gene-withheld r: lipid metabolism 0.09 (152 genes exclusive of other branches) vs other metabolism 0.27, adjusted -0.137 [-0.247,-0.027], p=0.015; amino acid metabolism +0.118 [-0.007,+0.242] vs other metabolism; carbohydrate +0.049 and biological oxidations +0.009, both spanning zero. External segment-level donor pairs (existing theme_audit/external_donor_pair_summary.csv): SLC minus lipid metabolism positive in 60/60 Census-Lake and 30/30 Chen-Lake pairs, Census-Lake median 0.58, the largest of the metabolism branches (AA metabolism 0.35, carbohydrate 0.43). Mouse-mouse Chen-Census control median 0.08 (18/18 positive), so a small part is not species-specific. Consistent with Chen 2019 primate liver lipid/FA/peroxisome/PPARA down-regulation (L-029, cross-tissue analogy only) and our PPARA/PPARGC1A attenuation (F-116). Single human donor in our data; external data are segment means.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-029"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-116"
+        }
+      ]
+    },
+    {
+      "id": "X-028",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "ppara"
+      ],
+      "title": "Hepatocyte PPARalpha target conservation (Rakhshandehroo 2009) does not predict PT positional shape conservation",
+      "summary": "Shared human/mouse hepatocyte Wy14643 targets eligible in our universe: 10/14, median r 0.11 (Hmgcs2 0.10, Cpt1a 0.12, Cpt2 0.14, Ech1 0.85, Acox1 -0.02, Pex11a 0.15, Acaa1a -0.84, Acsl1 0.53, Slc27a2 -0.10, Pdk4 -0.82). Mouse-specific targets 5/9, median r 0.08 (Pxmp4, Ucp2, Cd36, Ehhadh 0.75, Eci2 0.60). No separation; liver agonist response is a different quantity from basal PT axial layout. Not worth pursuing.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "L-030"
+        }
+      ],
+      "reopen_if": "A PT-specific human vs mouse PPARalpha target set (e.g. agonist-treated PT cells or kidney ChIP) becomes available"
+    },
+    {
+      "id": "F-127",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "transport_metabolism",
+        "donor_state"
+      ],
+      "title": "Donor-state alternative for the transport-over-metabolism contrast is answered by existing external donor pairs; mouse-mouse control near zero",
+      "summary": "Existing theme_audit/external_donor_pair_summary.csv (segment-level S1/S2/S3 profiles, correlation contrast): Reactome SLC minus metabolism positive in 60/60 Census-Lake and 30/30 Chen-Lake human-mouse donor pairings (Census-Lake median 0.50); Reactome AA transport minus AA metabolism 60/60 Census-Lake (median 0.52) and 29/30 Chen-Lake (earlier docs say 30/30; that may refer to the retention version). Mouse-vs-mouse Chen-Census control: SLC minus metabolism median about 0.03-0.08 (16/18 positive), AA 0.007 (11/18). Because the contrast holds across 10-13 independent Lake cortical donors with heterogeneous states and is near zero between two mouse references, a single-donor physiological-state explanation is unlikely. Caveats: segment means, not COAST positions, so this replication is NOT a demonstration of COAST resolution; Lake donors share nephrectomy/biopsy procurement biases. SISKA Supp Table 4 (20 healthy humans) could not be downloaded (PMC and Europe PMC block automated fetch); request from user if needed. Belongs in Extended Data (D-010).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-111"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-032"
+        }
+      ]
+    },
+    {
+      "id": "F-128",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "audit",
+        "transport_metabolism"
+      ],
+      "title": "Audit of F-121/F-122/F-123/L-035: metabolic 'flattening' is partly starting-amplitude; 0/75 bell-peak overlap is uninformative; several human-side headline genes are not PT-enriched; L-035 is unsourced and conflicts with recorded liver literature",
+      "summary": "Checks on reference axis_metrics (mouse-structured, detectable). (1) F-121 flattening: human loses structure in 71.4% of 364 metabolism vs 46.5% of 71 SLC genes, but metabolism starts with smaller mouse gradients (median range 1.43 vs 2.30). Within mouse-range tertiles: low 0.78 vs 0.89 (SLC loses MORE), mid 0.76 vs 0.55, high 0.57 vs 0.32. So part of 'metabolism flattens' is the threshold applied to weaker starting gradients, consistent with F-124 (relative size does not separate classes). F-121's rewiring-among-both-structured result (SLC 74% vs metabolism 42% conserved) is a shape result and stands. F-121 cites L-030 for HNF1A/B > PPARA regulons; L-030 is a hepatocyte PPARalpha-target paper and does not address this. (2) F-123 interior bell-peak genes: 0 shared of 66 mouse and 9 human among 2,925 genes; expected overlap under independence 66*9/2925 = 0.2, so '0/75 zero conservation' carries no evidence. The informative part is 66 vs 9 (few human S2 specialists), matching attenuated human S2. Of the four named human bell genes, Ptger3 (PT enrichment -4.08 mouse/-4.17 human), Spink1 (human -4.16) and Hspa1b (-1.76/-1.33, stress/procurement) are not PT-enriched, and Esm1 (0.15/0.32) is an endothelial marker; treat them as neighbour/procurement signal. (3) F-121/F-123 human-gained genes: MPC1 human PT enrichment -1.58 and Krt8/Vim/Vcam1 low or injury-type; MPC1 still has Lake 10/10 segment-level support, so keep it but flag. F-122 headline inversions (ATP6V1B2 1.73, HPGD 1.18, NPR3 1.75, DPP4 3.10, MME 3.97, SLC16A9 4.00 human PT enrichment) are PT-enriched; SLCO2A1 (-0.28) and EZR (0.31) are borderline. (4) L-035 has no sources and no read-in-full statement; its claim that human-mouse liver zonation conserves metabolic division of labour conflicts with the 2026 live-donor liver study already recorded in docs/research/hvm-literature-synthesis.md (human PCK2, urea-cycle and SLC2A2 zonation differ from mouse). Do not cite L-035 until its sources are read in full.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-121"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-122"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-123"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-035"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-124"
+        }
+      ]
+    },
+    {
+      "id": "D-015",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "figure_design"
+      ],
+      "title": "User (2026-12-21): Fig. 5 lower row is a zoom chain with connectors, uses medians, and drops the position-test panel",
+      "summary": "User statements on 2026-12-21 while reviewing Fig. 5 candidates: preferred the pathway-profile version (fig5_pathway_profiles_complete) over the matched-substrate bars; asked for 'a bar graph next to e which shows average pearsons correlation between metabolism and transport'; said 'also think g not necessary' (the continuous-organization panel: transporter half-position shifts and prediction gain beyond S1/S2/S3); asked to keep 'the zoom in type thing to connect the figures' and to make the transport-vs-metabolism idea as clear as possible; said 'median might help'. Implemented as e class bars (median gene r) -> f amino acid pathways -> g arginine genes, with dashed zoom boxes and connectors. Final story framing (Q-016 'keep, retime, rewire') still awaits the user's explicit approval.",
+      "trust": "human_confirmed",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-013"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
+        }
+      ]
+    },
+    {
+      "id": "F-129",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "transport_metabolism",
+        "figure_design"
+      ],
+      "title": "Fig. 5e-g 'keep, retime, rewire' review assembly and Results text; all quoted numbers recomputed 2026-12-21",
+      "summary": "Script analysis/paper/fig5_zoom_figure.py (new, uncommitted; outputs results/paper_figures/fig5/transport_metabolism_story/fig5_zoom_{row,complete}.{png,pdf} and fig5_zoom_overview.csv); text docs/paper/results_fig5_keep_retime_rewire.md (uncommitted). e: median gene-withheld mouse-human profile r per Reactome class (transport/metabolism overlap removed; branches exclusive of SLC): all SLC 0.59 (n=63, IQR -0.00-0.83), biological oxidation 0.32 (43), carbohydrate 0.20 (49), lipid 0.11 (170), amino acid transport 0.82 (13, IQR 0.69-0.92), amino acid metabolism 0.27 (92); all metabolism 0.19 (320); all 1768 genes 0.14. Adjusted SLC vs metabolism +0.22 [0.07,0.37] p=0.004; AA +0.53 [0.15,0.92] p=0.007. Amino acid pair boxed at the right of e next to f. f: AA transport/metabolism mean profiles by mouse direction, titles median gene r: transport early 0.87, late 0.57 (n=6); metabolism early 0.08, late 0.45; % size removed (pathway size reflects shape disagreement, F-124). g: SLC3A1 0.94 (keep), SLC7A7 0.82 with reference half-range 0.361 mouse -> 0.701 human (retime), ASL -0.23 and OAT -0.88 (rewire). Both-structured reference genes: SLC 28/38 conserved (74%), 5/38 r<0; metabolism 44/104 (42%), 32/104 r<0; lipid 18/49 (37%), 16/49 r<0. Note F-121's 17.3% 'inverted' uses a different definition from r<0 (31%). External donor pairs (Extended Data only): SLC vs metabolism 60/60 Census-Lake (median 0.50), 30/30 Chen-Lake (0.48); AA 60/60 and 29/30; mouse-mouse Chen-Census 0.08 (16/18) and 0.007 (11/18). Open: SLC7A7 shift must be quoted consistently (reference 0.36->0.70 vs withheld +0.29-0.32, F-109); Chen-Lake AA 29/30 vs earlier 30/30. Superseded intermediate: fig5_pathway_profile_panel.py lower row with mean-r bars beside e and g removed (uncommitted edit; mean r AA 0.66/0.23, SLC 0.38/0.14), and scratchpad gene scatter prototype that showed relative gradient size does not separate classes (F-124).",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-015"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-124"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-126"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-127"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-016"
         }
       ]
     }
