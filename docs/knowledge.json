@@ -6305,6 +6305,45 @@
       ]
     },
     {
+      "id": "F-103",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "stcompare"
+      ],
+      "title": "Round 21 COAST -> CRAWDAD and COAST -> STcompare formalizations: multi-scale Z-scores formalize S2_early/S2_late 2D anatomy and AKI secretory-vs-cycling separation (150-1000um); 1D STcompare formalizes 345 pure-spatial-rewiring AKI genes and 47 human-vs-mouse reversals (0 swap nulls)",
+      "summary": "Implemented exact JEFworks CRAWDAD (multi-scale tile-permutation Z-scores across S in 150-1500um, N_PERM=60/scale) and STcompare (1D COAST K=30 matched bins, Pearson r_pat with exact circular-shift/mirror autocorrelation null + location-by-location fold-change similarity S_FC) on current v4fix COAST + fig6/placement/injury_blind + bin2cell PT_cell_only: (1) COAST -> CRAWDAD A1 (2D kidney anatomy at 500um scale, r_nb=150um, all 4 mice): splitting PT-S2 by COAST tertiles exposes sharp opposite 2D niche associations invisible to discrete PT-S2 — S2_early separates from cTAL (Z=-9.3/-4.4 Ctrl, -9.8/-9.8 AKI) and PT-S3 (-14.9/-9.3 Ctrl, -9.0/-8.8 AKI), whereas S2_late separates from DCT (-12.7/-9.2 Ctrl, -8.6/-14.7 AKI) and PT-S1 (-14.0/-11.3 Ctrl, -7.8/-10.2 AKI) and colocalizes with medullary-ray CD (+3.1/+2.3 Ctrl, +2.0/+6.0 AKI); S2_late <-> PT-S3 flips from separation in Ctrl (-8.0/-6.4) to strong colocalization in AKI (+5.0/+14.0). (2) COAST -> CRAWDAD A2 (PT_cell_only PC1 tertiles in PT-S2): PT_Secretory and PT_DediffCyc significantly separate across every scale from 150um (Z=-3.3/-3.8) to 500um (-5.0/-5.1) and 1000um (-6.9/-8.8) in both AKI mice (Ctrl1A2 -0.7..-0.8; Ctrl1A4 -1.5..-3.3); vs peritubular cells at 500um, PT_DediffCyc avoids Myofib_2p (-10.7/-16.8) and VascSMC (-9.1/-9.6) more strongly than PT_Secretory (-8.9/-8.9 and -4.4/-6.9, formalizing F-085), while colocalizing slightly more with Plvap_EC (+8.4/+8.9 vs +5.5/+6.7). (3) COAST -> STcompare 1D (Mouse AKI vs Control, 2,244 spatially structured PT genes): Q1 conserved pattern+level = 601, Q2 conserved pattern+level shift = 374, Q3 pure spatial rewiring with conserved bulk level (|bulk_lfc|<0.35, r_pat<=0.2, s_fc05>=0.8) = 345 vs 28 mixed-swap nulls (top: Stard4 r=-0.81 bulk +0.06 p_shift=0.017, Cd164 -0.79, Psap -0.77, Slc11a2 -0.60), Q4 remodeled pattern+level = 233 vs 0 swap nulls. (4) COAST -> STcompare 1D (Human vs Mouse, 249 genes graded in both species): 130 conserved, 72 shifted/divergent, 47 reversed (r_pat<=-0.5, 0 mixed-swap nulls, p_shift=0.017; top: Ddit4 -0.93, Mme -0.93, Dcxr -0.92, Slc16a9 -0.90, Hpgd -0.87, Ugt3a1 -0.80). Descriptive 2v2 mouse and 1 human donor.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5_aki/parallel_explore/round21_crawdad_stcompare/r21_part1_coast_crawdad.py",
+        "results/paper_figures/fig5_aki/parallel_explore/round21_crawdad_stcompare/r21_part2_coast_stcompare.py"
+      ],
+      "date": "2026-12-20",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-075"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-084"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-085"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-004"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-011"
+        }
+      ]
+    },
+    {
       "id": "F-104",
       "kind": "finding",
       "area": "residual_niche",
@@ -6756,6 +6795,65 @@
         {
           "rel": "supports",
           "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-113",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "transport_vs_metabolism",
+        "continuous_resolution",
+        "arginine",
+        "carbon_metabolism"
+      ],
+      "title": "Transport-over-metabolism retention extends outside amino acids and pairs with gene-selective COAST shifts and beyond-label gains for a proposed Fig. 5e-g row",
+      "summary": "Follow-up audit on F-109 to F-112 data: excluding all amino acid transporters and AA metabolic enzymes still leaves higher stable retention for non-AA Reactome SLC transport vs non-AA metabolism (mouse-anchored tubules 12/51 [23.5%] vs 15/229 [6.6%], HC3 covariate-adjusted +11.4 pp [95% CI +0.5 to +22.3]; PT cells 8/46 [17.4%] vs 8/172 [4.7%], adjusted +7.0 pp [-3.9 to +17.9]). Human-anchored tubule retention is 21/26 (80.8%) vs 24/70 (34.3%) for SLC vs metabolism, 9/10 (90.0%) vs 9/25 (36.0%) for Reactome AA, and 12/16 (75.0%) vs 15/45 (33.3%) for non-AA SLC vs non-AA metabolism. Across 10 gene-half-withheld axes, conserved monotone SLC half-position shifts are gene-selective: SLC7A7 (+0.319, range +0.285 to +0.383, 6/6 all-pairs), SLC6A18 (+0.254, 4/4), and SLC5A2 (+0.220, 4/4) shift distally whereas SLC22A8 (+0.028) and SLC4A4 (+0.022) stay anchored. Across 5 independent joint-target-withheld fits, continuous COAST position adds held-out spatial-tile prediction gain beyond discrete S1/S2/S3 labels and covariates in human tubules/PT cells for PDK4 (+10.6%/+7.0% vs 0.0% mouse), SLC22A8 (+9.5%/+5.8%), SLC7A7 (+7.9%/+4.4%), and PCK1 (+3.4%/+2.5%), while ASS1 drops from +8.1% in mouse to +0.8%/+0.2% in human. External S3-S1 profiles confirm mouse-specific GATM decline (Chen -4558, Census -856 vs Lake +35 CPM). Assembled D-010/D-013-compliant prototype Fig. 5e-g row and draft Results text; descriptive one-human-donor cortex caveat retained and awaiting user selection.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_transport_metabolism_row.py",
+        "docs/paper/results_fig5_transport_metabolism_proposal.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-109"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-110"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-111"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-112"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-010"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-013"
         }
       ]
     }
