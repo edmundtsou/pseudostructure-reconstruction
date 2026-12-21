@@ -11,16 +11,18 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import statsmodels.api as sm
 from matplotlib.lines import Line2D
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent / "spatial_compare"))
+from hvm_transport_compartments import adjust
 
 
 def _resolve_results_root(cli_root: str | None) -> Path:
@@ -50,7 +52,6 @@ def _compute_non_aa_row(theme_dir: Path, assay: str) -> dict[str, float]:
     ].copy()
     sub["is_slc"] = sub["gene"].isin(non_aa_slc).astype(float)
     covs = [
-        "is_slc",
         "mean_log_m",
         "mean_log_h",
         "detect_m",
@@ -58,11 +59,12 @@ def _compute_non_aa_row(theme_dir: Path, assay: str) -> dict[str, float]:
         "anchor_log_range",
         "anchor_rep_r",
         "anchor_direction",
+        "pt_enrich_m",
+        "pt_enrich_h",
+        "log_probe_m",
+        "log_probe_h",
     ]
-    sub_fit = sub.dropna(subset=covs + ["stable"])
-    X = sm.add_constant(sub_fit[covs])
-    fit = sm.OLS(sub_fit["stable"].astype(float), X).fit(cov_type="HC3")
-    ci = fit.conf_int().loc["is_slc"]
+    estimate, lo, hi, _, _ = adjust(sub["stable"], sub["is_slc"], sub[covs])
     s1 = sub[sub["is_slc"] == 1.0]
     s2 = sub[sub["is_slc"] == 0.0]
     return {
@@ -70,9 +72,9 @@ def _compute_non_aa_row(theme_dir: Path, assay: str) -> dict[str, float]:
         "fraction_b": float(s2["stable"].mean()),
         "n_a": int(len(s1)),
         "n_b": int(len(s2)),
-        "adjusted": float(fit.params["is_slc"]),
-        "lo": float(ci[0]),
-        "hi": float(ci[1]),
+        "adjusted": float(estimate),
+        "lo": float(lo),
+        "hi": float(hi),
     }
 
 
@@ -97,7 +99,7 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
 
     # Load withheld half-shifts for Panel g (top)
     ax_metrics = pd.read_csv(theme_dir / "axis_metrics.csv.gz")
-    wh_metrics = ax_metrics[ax_metrics["axis"] != "reference"]
+    wh_metrics = ax_metrics[~ax_metrics["axis"].isin(["reference", "nonmito"])]
     ref_metrics = ax_metrics[ax_metrics["axis"] == "reference"].set_index("gene")
 
     # Load joint-withheld held-out prediction gains for Panel g (bottom)
@@ -328,7 +330,8 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
         ("Slc4a4", "SLC4A4 (NBCe1)", False),
     ]
     for idx, (g, lbl, is_shifted) in enumerate(shift_genes):
-        sub = wh_metrics[(wh_metrics["gene"] == g) & wh_metrics["half_shift"].notna()]
+        withheld = wh_metrics[wh_metrics["gene"] == g]
+        sub = withheld[withheld["half_shift"].notna()]
         vals = sub["half_shift"].to_numpy()
         med = float(np.median(vals))
         lo, hi = float(np.min(vals)), float(np.max(vals))
@@ -336,13 +339,13 @@ def build_figure(results_root: Path, out_dir: Path) -> None:
         ax_g1.plot([lo, hi], [idx, idx], color=col, lw=1.6, alpha=0.55, zorder=2)
         ax_g1.scatter(vals, np.full_like(vals, idx), color=col, s=14, alpha=0.55, zorder=2)
         ax_g1.scatter(med, idx, color=col, s=44, edgecolor="white", lw=0.6, zorder=3)
-        ax_g1.text(hi + 0.015, idx, f"{med:+.2f}", va="center", ha="left", fontsize=7.4, color=col, fontweight="bold")
+        ax_g1.text(hi + 0.015, idx, f"{med:+.2f} ({len(sub)}/{len(withheld)})", va="center", ha="left", fontsize=7.4, color=col, fontweight="bold")
 
     ax_g1.axvline(0, color="#666666", lw=0.8, ls="--", zorder=1)
     ax_g1.set_yticks(range(len(shift_genes)))
     ax_g1.set_yticklabels([s[1] for s in shift_genes], fontsize=7.5)
     ax_g1.set_ylim(len(shift_genes) - 0.5, -0.5)
-    ax_g1.set_xlim(-0.05, 0.46)
+    ax_g1.set_xlim(-0.05, 0.54)
     ax_g1.set_xticks([0.0, 0.1, 0.2, 0.3, 0.4])
     ax_g1.set_xlabel("Human − mouse half-position (Δp)", fontsize=7.8)
     ax_g1.set_title("Selective transporter shifts (withheld axes)", fontsize=8.4, fontweight="bold", pad=6)

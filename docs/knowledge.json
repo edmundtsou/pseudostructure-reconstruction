@@ -6970,6 +6970,54 @@
           "target": "D-003"
         }
       ]
+    },
+    {
+      "id": "F-116",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "transport_metabolism",
+        "regulons",
+        "ppara",
+        "aki_bridge",
+        "figure_audit"
+      ],
+      "title": "Post-F-111 independent audit strengthens metabolic-regulator interpretation, limits broad injury bridge, and corrects F-113 figure",
+      "summary": "Current COAST v4fix, 1768 mouse-structured eligible tubule genes, 387 function-selected PT-cell genes. F-113 broad non-AA full-covariate contrasts +10.0 pp [-0.8,20.8] and +5.5 [-5.4,16.4]; stricter exclusion of Reactome+QuickGO AA union +11.6 [0.8,22.4] and +9.3 [-1.7,20.2]. Nonmito control was wrongly counted as withheld: true SLC7A7 shift +0.308 (5/5 evaluable, all pairs); SLC6A18 +0.249 and SLC5A2 +0.222 each 3/5 evaluable. Corrected provisional figure and draft. PPARA and PPARGC1A attenuate in human on 5/5 true withheld fits in both assays and in all six male/female Census mice versus 10 Lake cortical donors. CollecTRI 1:1 mapping: HNF1A 11/33 vs 112/1768 background, rank 1 of 58 TFs with >=25 targets (gene-level BH q=0.00014); HNF1B 8/17 below rank threshold. Exclusive HNF1A/B vs PPARA 12/33 vs 7/76 tubules, 8/15 vs 2/37 PT cells, full adjusted +19.5 [3.4,35.6] and +26.8 [4.4,49.2] pp. Excluding all SLC and protected markers widens both intervals across zero. Target membership is distinct from TF activity and HNF1B directly regulates PPARGC1A in prior literature. Stronger sex filter preserves AA difference; gnomAD coding intolerance adjustment preserves main SLC/AA contrasts. AKI-down vs stable raw 53/453 vs 35/849 replicates but full adjustment reduces difference to +1.9 [-1.4,5.1] tubule and -0.5 [-6.3,5.3] PT cell. PDK4 remains a focused bridge (IRI +2.583, HVM r=-0.92). Selected partner correlations reproduce, but ASL-human sign varies by section; exact F-114 Mendelian classification unrecorded. Literature novelty limited to bounded continuous functional-class comparison, universal textbook PDK4 assertion unsupported. Favor original transport-metabolism story plus metabolic-regulator/target evidence, maintain one-human-donor cortex caveat.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/hvm-recent-story-audit.md",
+        "analysis/paper/spatial_compare/hvm_recent_story_audit.py",
+        "analysis/paper/fig5_transport_metabolism_row.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-113"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-114"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-115"
+        },
+        {
+          "rel": "reviews",
+          "target": "L-028"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
