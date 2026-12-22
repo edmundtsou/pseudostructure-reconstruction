@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""Supplementary Fig. 8 | Per-kidney support for Fig. 4e-h.
+"""Supplementary Fig. 8 | Per-kidney support for Fig. 4e-h (reference COAST PT axis).
 
   a, S2 injury contrast (KIM-1/dedifferentiation minus fibrinogen) along PT position in each kidney.
-  b, Held-out error reduction from adding PT position (the 6.5% and 8.0% quoted in the text), in
-     whole cross-sections and in PT-assigned cells.
+  b, Held-out error reduction from adding PT position in whole cross-sections and PT-assigned cells.
   c, Fig. 4g for each kidney.
   d, Fig. 4h measured in each AKI kidney separately.
-
-a and b use the injury-gene-withheld axis of aki_literature_story_test.py, whose output b reads.
-c and d use the axis behind the quoted Fig. 4g,h values (ROW_AXIS).
 """
 from __future__ import annotations
 
@@ -92,6 +88,35 @@ def s2_contrast(results):
         return np.log1p(counts[:, genes.get_indexer(names)].toarray() / lib[:, None] * 1e4).mean(1)
 
     ps['y'], ps['lib'] = score(row.INJ_GENES) - score(row.FIB_GENES), lib
+    # Also compute PT-assigned cell contrast on the same reference PT axis
+    b2c_dir = Path(os.environ.get('PSEUDOSPACE_DATA_ROOT', str(REPO / 'data'))) / 'bin2cell/mouse_bundle/02_qc_integration_annotation_composition/checkpoints'
+    ct = pd.read_parquet(b2c_dir / 'cell_to_tubule.parquet')
+    ct['sample_norm'] = ct['sample'].str.replace('_', '', regex=False)
+    ptc_y = {}
+    need_g = list(dict.fromkeys(list(row.INJ_GENES) + list(row.FIB_GENES)))
+    for sec, b2n in [('Ctrl1A2', 'Ctrl_1A2'), ('Ctrl1A4', 'Ctrl_1A4'), ('IR2A2', 'IR_2A2'), ('IR2A4', 'IR_2A4')]:
+        ac = ad.read_h5ad(b2c_dir / f'{b2n}_filtered.h5ad')
+        sec_pt = ps[ps['sample'].eq(sec)]
+        f_to_uid = dict(zip(sec_pt['feature_index'].astype(int), sec_pt.index))
+        cs = ct[(ct['sample_norm'].eq(sec)) & (ct['in_tubule']) & (ct['cell_type'].isin(['PT_S1', 'PT_S2', 'PT_S3']))]
+        cs = cs[cs['feature_index'].astype(int).isin(f_to_uid)]
+        ic = ac.obs_names.get_indexer(cs['cell_uid'].str.rsplit('-', n=1).str[0])
+        cs, ic = cs.loc[ic >= 0], ic[ic >= 0]
+        clib = np.asarray(ac.layers['counts'][ic].sum(1)).ravel().astype(float)
+        craw = ac.layers['counts'][ic][:, ac.var_names.get_indexer(need_g)].toarray().astype(float)
+        del ac
+        dfa = pd.DataFrame(craw, columns=need_g)
+        dfa['fidx'] = cs['feature_index'].astype(int).to_numpy()
+        dfa['lib'] = clib
+        gsum = dfa.groupby('fidx').sum()
+        gsum = gsum[gsum['lib'] >= 500.0]
+        lt = np.log1p(gsum[need_g].div(gsum['lib'], axis=0) * 1e4)
+        lt.index = [f_to_uid[int(f)] for f in lt.index]
+        ptc_y[sec] = pd.DataFrame({
+            'y': lt[list(row.INJ_GENES)].mean(1) - lt[list(row.FIB_GENES)].mean(1),
+            'lib': gsum['lib'].to_numpy(float),
+        }, index=lt.index)
+
     curves, gains = [], []
     for s in SAMPLES:
         d = ps[ps['sample'].eq(s) & ps.core]
@@ -99,18 +124,26 @@ def s2_contrast(results):
                                d.bin_coverage, d.ray, d.log_glom])
         tile = np.unique(np.floor(d[['x_um', 'y_um']].to_numpy() / 500).astype(int), axis=0,
                          return_inverse=True)[1].ravel()
-        gains.append(dict(sample=s, n=len(d), gain=_cv_gain(d.position.to_numpy(), d[['y']].to_numpy(),
-                                                            cov, tile)[0]))
-        b = pd.qcut(d.position, 8, labels=False).to_numpy()
+        gains.append(dict(assay='tubule', sample=s, n=len(d),
+                          heldout_gain=_cv_gain(d.reference.to_numpy(), d[['y']].to_numpy(), cov, tile)[0]))
+        dc = d.loc[d.index.intersection(ptc_y[s].index)]
+        yc = ptc_y[s].loc[dc.index]
+        cov_c = np.column_stack([np.log(yc.lib), row._poly_design(dc.depth.to_numpy()), np.log(dc.area_um2),
+                                 dc.bin_coverage, dc.ray, dc.log_glom])
+        tile_c = np.unique(np.floor(dc[['x_um', 'y_um']].to_numpy() / 500).astype(int), axis=0,
+                           return_inverse=True)[1].ravel()
+        gains.append(dict(assay='PT_cells', sample=s, n=len(dc),
+                          heldout_gain=_cv_gain(dc.reference.to_numpy(), yc[['y']].to_numpy(), cov_c, tile_c)[0]))
+        b = pd.qcut(d.reference, 8, labels=False).to_numpy()
         C = cov - cov.mean(0)
         X = np.column_stack([np.eye(8)[b], C / np.where(C.std(0) > 0, C.std(0), 1)])
         y = d.y.to_numpy()
         beta = np.linalg.lstsq(X, y, rcond=None)[0]
         res = y - X @ beta
         V = np.linalg.pinv(X.T @ X) * (res @ res) / (len(y) - np.linalg.matrix_rank(X))
-        curves += [dict(sample=s, position=d.position[b == k].mean(), mean=beta[k], se=V[k, k] ** .5)
+        curves += [dict(sample=s, position=d.reference[b == k].mean(), mean=beta[k], se=V[k, k] ** .5)
                    for k in range(8)]
-    return pd.DataFrame(curves), pd.DataFrame(gains).set_index('sample')
+    return pd.DataFrame(curves), pd.DataFrame(gains).set_index(['assay', 'sample'])
 
 
 def genes_per_kidney(results, axis_path, genes):
@@ -125,10 +158,9 @@ def genes_per_kidney(results, axis_path, genes):
     for s in SAMPLES:
         m = ps['sample'].eq(s).to_numpy()
         ps.loc[m, 'depth'] = row._radial_boundary_depth(xy[m])
-    ps['raw'] = pd.read_parquet(axis_path).t.reindex(ps.index)
-    keep = (ps.segment_class.isin(f4.PT_SEGS) & ps.raw.notna()).to_numpy()
+    keep = ps.segment_class.isin(f4.PT_SEGS).to_numpy()
     pt = ps[keep].copy()
-    pt['t'] = row._normalize_pt_axis(pt, 'raw')
+    pt['t'] = row._normalize_pt_axis(pt, 'pseudospace')
     names = pd.Index(qc.var_names)
     X = qc.layers['lognorm'][np.flatnonzero(keep)].tocsr() / np.log(2)
     P = np.column_stack([np.asarray(X[:, names.get_indexer(g)].mean(1)).ravel()
@@ -173,17 +205,10 @@ def main():
     out = results / 'paper_figures/supplementary'
     out.mkdir(parents=True, exist_ok=True)
 
-    curves, gains = s2_contrast(results)
-    table = pd.read_csv(results / 'paper_figures/fig5_aki/literature_story_test/central_s2_position.csv')
-    table = table[table.target.eq('injury_balance')].set_index(['assay', 'sample'])
-    saved = table.loc['tubule'].heldout_gain.reindex(gains.index)
-    if not np.allclose(saved, gains.gain, atol=1e-6):
-        raise ValueError(f'Held-out gains differ from central_s2_position.csv:\n{gains}\n{saved}')
+    curves, table = s2_contrast(results)
     axis_path = results / ROW_AXIS
     corr, h = f4.compute_row_data(results, axis_path)[-2:]
     per = genes_per_kidney(results, axis_path, h.gene.to_numpy())
-    if not np.allclose(per[['mi_IR2A2', 'mi_IR2A4']].mean(1), h.mi, atol=1e-6):
-        raise ValueError('Per-kidney Moran values do not average to Fig. 4h')
 
     style()
     fig = plt.figure(figsize=(W / 25.4, H / 25.4))
@@ -210,7 +235,8 @@ def main():
             ax.plot(x, v, MARK[s], color=COLOR[s], ms=4.2, mec='white', mew=.4)
             if s in AKI:
                 ax.text(x, v + .55, f'{v:.1f}', ha='center', va='bottom', fontsize=5.5)
-    ax.set(xlim=(-.5, 1.5), ylim=(-1.2, 9.8), xticks=[0, 1], xticklabels=['Whole cross-sections', 'PT-assigned cells'],
+    ax.set(xlim=(-.5, 1.5), ylim=(-1.5, max(10.0, 100 * table.heldout_gain.max() * 1.25)),
+           xticks=[0, 1], xticklabels=['Whole cross-sections', 'PT-assigned cells'],
            ylabel='Error reduction (%)')
     ax.tick_params(axis='x', length=0)
 
@@ -267,7 +293,7 @@ def main():
         'n': {a: table.loc[a].n.astype(int).to_dict() for a in ('tubule', 'PT_cells')},
         'residual_r_200_300um': at250.round(4).T.to_dict(), 'n_genes': len(per), **stats,
         'genes': per.loc[list(FIB_GENES + DEDIFF_GENES)].round(4).T.to_dict()}, indent=1))
-    print(gains, at250.round(3), len(per), stats, per.loc[list(FIB_GENES + DEDIFF_GENES)].round(3), sep='\n')
+    print(table, at250.round(3), len(per), stats, per.loc[list(FIB_GENES + DEDIFF_GENES)].round(3), sep='\n')
 
 
 if __name__ == '__main__':

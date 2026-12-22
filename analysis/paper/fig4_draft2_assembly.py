@@ -174,12 +174,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
         m = ps_all['sample'].eq(s).to_numpy()
         ps_all.loc[m, 'depth'] = row._radial_boundary_depth(xy[m])
 
-    fb = pd.read_parquet(axis_path or results_root / 'paper_figures/fig5_aki/last_row/validation/injury_blind_current.parquet')
-    tc = 'pseudospace' if 'pseudospace' in fb.columns else 't'
-    ps_all = ps_all.join(fb[[tc]].rename(columns={tc: 'raw_b6'}), how='left')
-    pt_m = ps_all['segment_class'].isin(PT_SEGS) & ps_all['raw_b6'].notna()
-    ps_all['t_blind6'] = np.nan
-    ps_all.loc[pt_m, 't_blind6'] = row._normalize_pt_axis(ps_all.loc[pt_m], 'raw_b6')
+    pt_m = ps_all['segment_class'].isin(PT_SEGS)
     ps_all['t_ref'] = np.nan
     ps_all.loc[pt_m, 't_ref'] = row._normalize_pt_axis(ps_all.loc[pt_m], 'pseudospace')
 
@@ -271,7 +266,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
             ty = np.floor(sub['y_um'].to_numpy(float) / 500.0).astype(int)
             tdum = pd.get_dummies(pd.Series([f'{a}_{b}' for a, b in zip(tx, ty)]), drop_first=True).to_numpy(float)
             cov = np.column_stack([pf['ptc_log_lib'].to_numpy(float), bs_design(sub['depth'].to_numpy(float), 5),
-                                   row._poly_design(sub['t_blind6'].to_numpy(float), 5), tdum])
+                                   row._poly_design(sub['t_ref'].to_numpy(float), 5), tdum])
             _, _, vt = np.linalg.svd(zscore(resid(cov, pf[pnames].to_numpy(float))), full_matrices=False)
             v = vt[0].copy()
             if v[pnames.index('Dediff')] < 0:
@@ -288,7 +283,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
         sub2 = pt_df.iloc[m2]
         xy2 = sub2[['x_um', 'y_um']].to_numpy(float)
         cov2 = np.column_stack([sub2['log_lib'].to_numpy(float), bs_design(sub2['depth'].to_numpy(float), 5),
-                                row._poly_design(sub2['t_blind6'].to_numpy(float), 5)])
+                                row._poly_design(sub2['t_ref'].to_numpy(float), 5)])
         R2 = resid(cov2, prog_df.iloc[m2][g_targets].to_numpy(float))
         R2 = (R2 - R2.mean(0)) / np.maximum(R2.std(0, ddof=1), 1e-8)
         tr2 = cKDTree(xy2)
@@ -327,7 +322,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
         m = (pt_df['sample'].eq(sec) & pt_df['segment_class'].eq('PT-S2')).to_numpy()
         sub = pt_df.iloc[m]
         cov = np.column_stack([sub['log_lib'].to_numpy(float), bs_design(sub['depth'].to_numpy(float), 5),
-                               row._poly_design(sub['t_blind6'].to_numpy(float), 5)])
+                               row._poly_design(sub['t_ref'].to_numpy(float), 5)])
         _, _, vt = np.linalg.svd(zscore(resid(cov, prog_df.iloc[m][pnames].to_numpy(float))), full_matrices=False)
         v = vt[0].copy()
         if v[pnames.index('Dediff')] < 0:
@@ -341,7 +336,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
         seg_d = pd.get_dummies(sub['segment_class'], drop_first=True).to_numpy(float)
         cov_no = np.column_stack([sub['log_lib'].to_numpy(float), sub['log_area'].to_numpy(float),
                                   bs_design(sub['depth'].to_numpy(float), 5), seg_d])
-        cov_fu = np.column_stack([cov_no, bs_design(sub['t_blind6'].to_numpy(float), 6)])
+        cov_fu = np.column_stack([cov_no, bs_design(sub['t_ref'].to_numpy(float), 6)])
         Yh = X_pt_log[m][:, h_idx].toarray() / np.log(2.0)
         R_no, R_fu = resid(cov_no, Yh), resid(cov_fu, Yh)
         pr2_aki.append(1.0 - np.sum(R_fu ** 2, axis=0) / np.maximum(np.sum(R_no ** 2, axis=0), 1e-12))
@@ -353,7 +348,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
         ty = np.floor(sub2['y_um'].to_numpy(float) / 500.0).astype(int)
         tdum = pd.get_dummies(pd.Series([f'{a}_{b}' for a, b in zip(tx, ty)]), drop_first=True).to_numpy(float)
         cov2 = np.column_stack([sub2['log_lib'].to_numpy(float), bs_design(sub2['depth'].to_numpy(float), 5),
-                                row._poly_design(sub2['t_blind6'].to_numpy(float), 5), tdum])
+                                row._poly_design(sub2['t_ref'].to_numpy(float), 5), tdum])
         v_u = v1_tub['IR2A4'] if sec == 'IR2A2' else v1_tub['IR2A2']
         pc1 = zscore(resid(cov2, prog_df.iloc[m2][pnames].to_numpy(float))) @ v_u
         R2 = resid(cov2, X_pt_log[m2][:, h_idx].toarray() / np.log(2.0))

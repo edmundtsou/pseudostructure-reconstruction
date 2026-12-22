@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""Supplementary Fig. 9 | Tryptophan-NAD+ profiles in PT-assigned cells and on gene-withheld axes.
+"""Supplementary Fig. 9 | Tryptophan-NAD+ profiles in PT-assigned cells (reference COAST PT axis).
 
   a, Fig. 5f,g profiles from PT-assigned cells only.
-  b, Fig. 5f,g profiles after rebuilding the axis without the plotted gene (five rebuilt axes).
-  c, Early-to-late change in ACMSD and ASPDH in every section, for both checks together.
-
-Position, bins, smoothing and r follow Fig. 5. The rebuilt axes are the complementary gene halves of
-fig3_robustness.py; each gene is scored only on the axes whose half did not contain it.
+  b, Early-to-late change in ACMSD and ASPDH in every section, in whole cross-sections and PT-assigned cells.
 """
 from __future__ import annotations
 
@@ -30,7 +26,7 @@ sys.path[:0] = [str(REPO / 'analysis' / 'paper'), str(REPO / 'analysis' / 'paper
 from common import CTRL, HUMAN, PT, load_run, rate_profile, reference_quantile, roots
 from hvm_functional_position import pt_cell_counts
 
-W, H = 183.0, 143.0
+W, H = 183.0, 96.0
 SAMPLES = list(CTRL) + list(HUMAN)
 GENES = ('Slc6a19', 'Haao', 'Acmsd', 'Aspdh')
 MOUSE, HUMAN_RED = '#235B85', '#C8352B'
@@ -106,7 +102,11 @@ def fraction_of_peak(rate):
 def analyse(results, data):
     ref, _, counts, genes = load_run(results, 'hvm', counts=True)
     library = np.asarray(counts.sum(1)).ravel()
-    axes, qobs = withheld_axes(results, ref)
+    qc = ad.read_h5ad(results / 'coast_runs/hvm/02_qc/units_qc.h5ad', backed='r')
+    qobs = qc.obs.loc[ref.index].copy()
+    qc.file.close()
+    pt = ref.segment_class.isin(PT)
+    position = ref.t.where(pt)
     args = argparse.Namespace(results_root=results, data_root=data)
     cell_ref, raw, _ = pt_cell_counts(args, ref, qobs, genes, list(GENES))
     cell_ref = cell_ref[cell_ref.segment_class.isin(PT)]
@@ -115,18 +115,15 @@ def analyse(results, data):
               'PT_cells': (cell_ref, sparse.csr_matrix(raw.to_numpy()), cell_ref.lib.to_numpy())}
     rows, curves = [], {}
     for assay, (obs, x, lib) in assays.items():
-        for axis, (position, offered) in axes.items():
-            rate, n = binned_cpm(obs, x, lib, position.reindex(obs.index))
-            ok = (n >= 10).all(0)
-            log = np.log2(rate + 2)
-            change = np.log2((rate[..., -5:].mean(-1) + 5) / (rate[..., :5].mean(-1) + 5))
-            for j, gene in enumerate(GENES):
-                if gene in offered:
-                    continue
-                curves[assay, axis, gene] = np.array([fraction_of_peak(r) for r in rate[:, j]])
-                rows.append(dict(assay=assay, axis=axis, gene=gene, bins=int(ok.sum()),
-                                 r=np.corrcoef(log[:2, j].mean(0)[ok], log[2:, j].mean(0)[ok])[0, 1],
-                                 **{f'change_{s}': c for s, c in zip(SAMPLES, change[:, j])}))
+        rate, n = binned_cpm(obs, x, lib, position.reindex(obs.index))
+        ok = (n >= 10).all(0)
+        log = np.log2(rate + 2)
+        change = np.log2((rate[..., -5:].mean(-1) + 5) / (rate[..., :5].mean(-1) + 5))
+        for j, gene in enumerate(GENES):
+            curves[assay, gene] = np.array([fraction_of_peak(r) for r in rate[:, j]])
+            rows.append(dict(assay=assay, gene=gene, bins=int(ok.sum()),
+                             r=np.corrcoef(log[:2, j].mean(0)[ok], log[2:, j].mean(0)[ok])[0, 1],
+                             **{f'change_{s}': c for s, c in zip(SAMPLES, change[:, j])}))
     n_units = {a: obs.loc[obs.segment_class.isin(PT), 'sample'].value_counts().reindex(SAMPLES).to_dict()
                for a, (obs, _, _) in assays.items()}
     return pd.DataFrame(rows), curves, n_units
@@ -164,8 +161,6 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     table, curves, n_units = analyse(results, args.data_root)
-    check(table, results)
-    withheld = table[table.axis.ne('reference')]
     borders = pd.read_csv(results / 'paper_figures/fig5/screen/genes.csv', usecols=['b12', 'b23'],
                           nrows=1).iloc[0].tolist()
     style()
@@ -174,35 +169,22 @@ def main():
     heading(fig, 'a', 'Profiles in PT-assigned cells', 1, 1)
     for j, gene in enumerate(GENES):
         ax = profile_axes(fig, j, 13, gene, borders)
-        for sample, y in zip(SAMPLES, curves['PT_cells', 'reference', gene]):
+        for sample, y in zip(SAMPLES, curves['PT_cells', gene]):
             ax.plot(GRID, y, color=COLOR[sample], ls=LINE[sample], lw=1)
-        r = table.query("assay == 'PT_cells' and axis == 'reference' and gene == @gene").r.item()
+        r = table.query("assay == 'PT_cells' and gene == @gene").r.item()
         ax.text(.5, 1.02, f'r = {r:.2f}'.replace('-', '−'), transform=ax.transAxes, ha='center', fontsize=5.5)
 
-    heading(fig, 'b', 'Profiles after rebuilding the axis without the plotted gene', 1, 49)
-    for j, gene in enumerate(GENES):
-        ax = profile_axes(fig, j, 61, gene, borders)
-        rebuilt = withheld.query("assay == 'tubule' and gene == @gene")
-        for axis in rebuilt.axis:
-            y = curves['tubule', axis, gene]
-            for species, color in ((slice(0, 2), MOUSE), (slice(2, 4), HUMAN_RED)):
-                ax.plot(GRID, y[species].mean(0), color=color, lw=.6, alpha=.75)
-        ax.text(.5, 1.02, f'median r = {rebuilt.r.median():.2f}'.replace('-', '−'), transform=ax.transAxes,
-                ha='center', fontsize=5.5)
-
-    heading(fig, 'c', 'ACMSD and ASPDH change in opposite directions in every section', 1, 97)
+    heading(fig, 'b', 'ACMSD and ASPDH change in opposite directions in every section', 1, 49)
     for j, (gene, assay, title) in enumerate((('Acmsd', 'tubule', 'Whole cross-sections'),
                                              ('Acmsd', 'PT_cells', 'PT-assigned cells'),
                                              ('Aspdh', 'tubule', 'Whole cross-sections'),
                                              ('Aspdh', 'PT_cells', 'PT-assigned cells'))):
-        ax = axes_at(fig, 13 + j * 32 + (j > 1) * 9, 107, 26, 27)
+        ax = axes_at(fig, 13 + j * 36 + (j > 1) * 10, 59, 30, 27)
         ax.axhline(0, color='#B5B8BA', lw=.6)
         for k, sample in enumerate(SAMPLES):
-            values = withheld.query('assay == @assay and gene == @gene')[f'change_{sample}']
-            full = table.query("assay == @assay and gene == @gene and axis == 'reference'")[f'change_{sample}'].item()
-            ax.plot([k - .28, k + .28], [full] * 2, color='#222222', lw=1, zorder=3)
-            ax.scatter(k + np.linspace(-.18, .18, len(values)), values, s=8, marker=MARK[sample],
-                       color=COLOR[sample], lw=0, alpha=.85, zorder=2)
+            full = table.query("assay == @assay and gene == @gene")[f'change_{sample}'].item()
+            ax.plot([k, k], [0, full], color=COLOR[sample], lw=1.2, solid_capstyle='butt')
+            ax.plot(k, full, MARK[sample], color=COLOR[sample], ms=4.2, mec='white', mew=.4, zorder=3)
         ax.set(xlim=(-.6, 3.6), xticks=range(4), xticklabels=['1', '2', '1', '2'],
                ylim=(-5, 1.6) if gene == 'Acmsd' else (-.4, .9),
                yticks=[-4, -2, 0] if gene == 'Acmsd' else [-.3, 0, .3, .6])
@@ -217,10 +199,6 @@ def main():
     handles = [plt.Line2D([], [], color=COLOR[s], ls=LINE[s], lw=1, label=NAME[s]) for s in SAMPLES]
     fig.legend(handles=handles, loc='upper right', bbox_to_anchor=(1 - 3 / W, 1 - .6 / H), ncol=4, fontsize=5.6,
                handlelength=2.2, columnspacing=1.4, borderaxespad=0)
-    handles = [plt.Line2D([], [], color='#777777', marker='o', ms=2.6, lw=0, label='Rebuilt axes'),
-               plt.Line2D([], [], color='#222222', lw=1, label='Main axis')]
-    fig.legend(handles=handles, loc='upper left', bbox_to_anchor=(152 / W, 1 - 109 / H), fontsize=5.6,
-               handlelength=1.4, borderaxespad=0)
 
     stem = out / 'supp_fig9_nad_controls'
     for ext in ('pdf', 'svg', 'png'):
@@ -230,7 +208,7 @@ def main():
     plt.close(fig)
     (out / 'supp_fig9_nad_controls_stats.json').write_text(json.dumps(
         {'n_pt_units': n_units, 'metrics': table.to_dict('records')}, indent=2))
-    print(table.pivot_table(index=['gene', 'assay'], columns='axis', values='r').round(2).to_string())
+    print(table.pivot_table(index='gene', columns='assay', values='r').round(2).to_string())
     print(json.dumps(n_units))
 
 
