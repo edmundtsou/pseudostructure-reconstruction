@@ -9637,6 +9637,71 @@
           "target": "F-061"
         }
       ]
+    },
+    {
+      "id": "D-022",
+      "kind": "decision",
+      "area": "reconstruction",
+      "topic": [
+        "draft2",
+        "manuscript",
+        "reference_axis",
+        "generality"
+      ],
+      "title": "Draft 2 uses the two original joint COAST coordinates and omits testis",
+      "summary": "User explicitly directed that this paper omit the testis result and remove mentions of alternate reconstructed coordinates, including injury-gene-withheld and gene-half fits. Use the original joint control+AKI and control+human COAST runs with their standard feature selection. Remove alternative-axis-dependent biological analyses and their provenance from publication text, figures, and legends by recomputing on the original coordinates and original unit/label sets. Historical exploratory evidence remains in the research record.",
+      "trust": "human_confirmed",
+      "under": {
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [
+        "docs/paper/draft2_figure_map.md"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-002"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-021"
+        }
+      ]
+    },
+    {
+      "id": "F-165",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "fig4",
+        "reference_axis",
+        "spatial_cv",
+        "peak_order"
+      ],
+      "title": "Original COAST coordinate and label set support Fig. 4e-h without alternate reconstruction filters",
+      "summary": "Read-only audit on current v4fix COAST AKI: Fig.4 compute_row_data uses original reconstructed PT and labels throughout; direct call yielded 753 genes in h, program peaks (position-matched AKI minus control, 18 bins) fibrinogen .375, Spp1 .325, E2F .825, KIM-1 .875, dediff and STC .925; cross-segment loading r .9725-.9920; mean residual r at 200-300 um fibrinogen .1314, Spp1 .1074, dediff .0421, E2F .0206, KIM-1 .0068. Gene-level mean Moran I: Spp1 .316, Fga .189, Fgg .198, Havcr1 .094, Krt20 .065, Mki67 .032. S8a-b old load_tubules implicitly joined and selected matching withheld-axis S2 labels. In-memory rerun of existing s2_contrast with that loader stripped of withheld provenance, inner join, coordinate and label filter; core original S2 within control S2 10th-90th percentiles, same covariates, gene score, CV folds. Whole tubules n=698/793 control and 754/1289 AKI, errors reduced .08/.14 and 18.71/15.84 percent respectively; PT cells n=667/774 control and 728/1253 AKI, gains -.01/-.12 and 15.70/13.87 percent. Conditional prediction on existing expression-derived coordinate, descriptive. Need regenerate S8a-b and Fig4 with saved stats and update manuscript; audit did not edit plotting code or figure files.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "analysis/paper/fig4_draft2_assembly.py",
+        "analysis/paper/supp_fig8_aki_controls.py",
+        "analysis/paper/aki_literature_story_test.py"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-022"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-162"
+        }
+      ]
     }
   ]
 }
