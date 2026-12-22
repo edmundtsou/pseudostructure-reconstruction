@@ -9441,6 +9441,169 @@
           "target": "D-020"
         }
       ]
+    },
+    {
+      "id": "F-160",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "s1_block",
+        "split",
+        "axis_free"
+      ],
+      "title": "The human split of the mouse S1 block also appears without any axis, but on few human tubules",
+      "summary": "Test without COAST position: tubules thinned to 3,000 counts and called late by at least 5 late-gene counts. Fraction of the early level remaining (Ctrl1A2/Ctrl1A4 vs COR1/MED1): SLC5A12 .10/.06 vs .96/.94, GATM .31/.23 vs 1.0/1.0, SLC6A19 .11/.09 vs .81/.73, DPEP1 .18/.15 vs .93/.75, SGLT2 .18/.12 vs .03/.03; n = 1,384/1,499 mouse and only 55/38 human late tubules. Taking the top 5% by ten late genes instead (n 116/126 vs 119/115) leaves early genes at .18/.16 vs .88/.91 and steep genes at .06/.06 vs .64/.64. This removes dependence on the axis, not the concern that human cortex sections reach only shallow S3.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/s1_block_split/coexp.py",
+        "results/paper_figures/fig5/audit_2026-12-21/s1_block_split/coexp2.py"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "supports",
+          "target": "F-154"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-151"
+        }
+      ]
+    },
+    {
+      "id": "X-034",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "s1_block",
+        "sampling_depth"
+      ],
+      "title": "Do not quote 'human late tubules keep 88% of the early programme vs 22% in mouse'",
+      "summary": "The contrast is inflated by human sections ending before the deepest S3. Ending the mouse axis at t = .68, the best control match to the human end, reproduces 64% of the kept genes. Of 39 early genes below .35 in mouse at that point, 20 stay at or above .5 in both human sections and 13 are off in both. Matching on SGLT2 instead (t = .52) leaves 17 genes, 8 kept and 7 off. A gene-selective split remains after matching; a wholesale retained early programme does not.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/s1_block_split/trunc.py"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "contradicts",
+          "target": "F-150"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-018"
+        }
+      ],
+      "reopen_if": "human sections that include the outer stripe, so late S3 is sampled in both species"
+    },
+    {
+      "id": "F-161",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "s1_block",
+        "baseline"
+      ],
+      "title": "Baseline for the S1-block split: a block picked in one control mouse holds in the other and splits in human",
+      "summary": "Main list, 24 genes: 9 off, 12 kept, 3 between in human, sections agree r = .97. Picked in Ctrl1A2 (28 genes), the other mouse keeps 3 and human keeps 16; picked in Ctrl1A4 (33 genes), 6 and 18. Reverse direction: of 20 early genes off late in both human sections, 16 are off in both mice and 3 are kept (Dpp4, Lpar6, Ugt3a1). So the shift is mostly one-way. F-154 lists 8 kept genes that fail other checks. The user chose HAAO-ACMSD for Fig. 5e-g instead (D-018), so this stays unused.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/s1_block_split/NOTES.md"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-154"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-018"
+        }
+      ]
+    },
+    {
+      "id": "F-162",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "fig4",
+        "injury_withheld_axis",
+        "peak_order",
+        "reproducibility"
+      ],
+      "title": "Fig. 4e-h mixes two injury-gene-withheld axes; spatial results hold on both, the late-peak order does not",
+      "summary": "Quoted 4e-h values come from the 2026-11-12 axis (3,635 genes withheld) and the 6.5%/8.0% held-out gains from the 2026-12-18 axis (3,629 withheld); Spearman between them over PT is .968. Old vs current: 4h genes 743 vs 642 (Mki67 lost); residual r at 200-300 um fibrinogen .129 vs .132, Spp1 .101 vs .100; held-out gain 5.9/6.3% vs 6.5/8.0% with controls near 0 on both. Peaks: KIM-1 .78 vs .93, E2F .78 vs .73, dedifferentiation .83 vs .93, STC .88 vs .93, fibrinogen .38 on both, Spp1 .18 on both. The .78-.83-.88 sequence is therefore not robust, and it also differs between kidneys. Safe claim: fibrinogen peaks near S1-S2 while KIM-1, dedifferentiation and STC peak in late S2 to S3. Per-kidney support is in Supplementary Fig. 8.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse"
+      },
+      "sources": [
+        "analysis/paper/supp_fig8_aki_controls.py",
+        "analysis/paper/fig4_draft2_assembly.py"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-094"
+        }
+      ]
+    },
+    {
+      "id": "F-163",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "nad",
+        "acmsd",
+        "aspdh",
+        "pt_cells"
+      ],
+      "title": "ACMSD and ASPDH keep opposite directions in PT cells and on gene-withheld axes; ASPDH is the weak one",
+      "summary": "Supplementary Fig. 9. Both genes fall in mouse and rise in human in every section, on the reference and all five rebuilt axes, in whole cross-sections and PT-assigned cells. ACMSD late-early log2: mouse below -2.7, human above +.27 everywhere; PT-cell r -.82 reference, -.71 withheld median. ASPDH change is small (mouse -.09 to -.29, human +.03 to +.77) and PT-cell r on rebuilt axes runs -.45 to +.26, so quote its direction and not its PT-cell correlation. Rebuilt axes must keep reference PT tubules and only reorder them; also dropping tubules the refit calls non-PT changes r by up to .29 (ASPDH, axis 2B) and does not match the Fig. 5 values.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/supp_fig9_nad_controls.py"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-159"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-021"
+        }
+      ]
     }
   ]
 }
