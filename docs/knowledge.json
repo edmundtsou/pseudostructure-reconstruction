@@ -9702,6 +9702,39 @@
           "target": "F-162"
         }
       ]
+    },
+    {
+      "id": "D-023",
+      "kind": "decision",
+      "area": "aki_injury",
+      "topic": [
+        "fig4",
+        "panel_d",
+        "bcaa",
+        "e2f",
+        "manuscript"
+      ],
+      "title": "Fig. 4d shows only the six healthy PT programs; BCAA and E2F rows removed",
+      "summary": "User asked to delete the E2F and BCAA category from panel d because E2F targets are already in panel e and d already shows other programs. fig4_draft2_assembly.py now removes the whole AKI-specific block and its legend entry from the source raster, moves the x-axis labels under the sixth row, and draws the stacked-track panel e. Panel h title now follows the screen (753 genes on the original coordinate, D-022; the earlier review title said 743). Manuscript text still to change: Results BCAA/E2F sentences and next paragraph lead-in, Fig. 4d legend, Methods functional programs, Discussion BCAA mention.",
+      "trust": "human_confirmed",
+      "under": {
+        "segmentation": "v4fix",
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [
+        "analysis/paper/fig4_draft2_assembly.py"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-022"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-165"
+        }
+      ]
     }
   ]
 }
