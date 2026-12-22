@@ -9343,6 +9343,43 @@
           "target": "L-038"
         }
       ]
+    },
+    {
+      "id": "L-039",
+      "kind": "literature_review",
+      "area": "cross_species",
+      "topic": [
+        "figure_design",
+        "nephron",
+        "zonation",
+        "NAD"
+      ],
+      "title": "Figure design precedent for pairing a nephron drawing, pathway and axial RNA curves",
+      "summary": "Focused figure-design review: Halpern Nature 2017 Fig4b places spatial RNA curves beneath bile-acid pathway enzymes; Polesel Nat Commun 2022 Fig3 uses separate segment TPM plots and a schematic of sequential protein handling; Chen JASN 2021 Fig1 and McEvoy Nat Commun 2022 Fig1 use anatomical nephron schematics with transcriptomic evidence; Wang CKJ 2023 Fig1 and Poyan Mehr Nat Med 2018 Fig1 combine NAD pathways and measurements. The alternate Fig5e adds paired schematic nephrons colored by mean section-normalized ACMSD RNA on the same drawn PT path, retaining the pathway and all six ordinary expression curves. Source CSV identical to F-159 candidate; alignment, collision and text-size audits pass. Anatomy is schematic and expression is relative; figure candidate pending user choice.",
+      "trust": "agent_claim",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "docs/paper/results_fig5_nad_acmsd_expanded.md",
+        "analysis/paper/fig5_nad_acmsd_story.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-159"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-016"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-019"
+        }
+      ]
     }
   ]
 }

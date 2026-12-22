@@ -43,3 +43,18 @@ The previously audited ACMSD endpoint direction has a 2012 microdissection prece
 ## Reproduction and figure
 
 The expanded candidate uses `analysis/paper/fig5_nad_acmsd_story.py --expanded --audit-layout --draft-figures <figure-pdf>` and is written to `results/paper_figures/fig5/nad_acmsd_expansion/`, including `fig5_nad_complete.pdf`, the vector row and `profiles.csv`. The original four-gene selected variant is also available through the same script's default invocation. The targeted tubule and PT-cell checks are reproduced with `analysis/paper/fig5_nad_branch_audit.py`. The broader exploratory gene screen, gene-withheld cell profiles, endpoint data and AKI segment pseudobulks are in the local expansion output directory. For the AKI check, `common.load_run(results, "aki", counts=True)` reads the injury-blind coordinate and aggregate counts. Within each sample and PT segment, divide the gene's summed counts by the summed total library and multiply by one million.
+
+## Figure-design follow-up
+
+The focused review of published figures covered kidney gene-expression, proximal tubular metabolism, NAD and spatial metabolic zonation studies. The closest precedent for showing the expression of sequential pathway components is Halpern et al. (2017), whose Fig. 4b places individual RNA profiles beneath the enzymes of the bile-acid synthesis pathway. Polesel et al. (2022) Fig. 3 uses separate TPM profiles for genes involved in protein processing in the PT, complemented by a proposed spatial organization of the process. Chen et al. (2021) Fig. 1 and McEvoy et al. (2022) Fig. 1c establish the utility of a compact nephron drawing for orienting transcriptomic measurements. Wang et al. (2023) Fig. 1 and Poyan Mehr et al. (2018) Fig. 1a pair NAD pathway schematics with experimental evidence. An anatomical rendering of the main reversal provides a visual bridge between these conventions and the COAST profiles.
+
+- [Halpern et al., Nature 2017, Fig. 4](https://doi.org/10.1038/nature21065)
+- [Polesel et al., Nature Communications 2022, Fig. 3](https://doi.org/10.1038/s41467-022-33469-5)
+- [Chen et al., JASN 2021, Fig. 1](https://doi.org/10.1681/ASN.2020101406)
+- [McEvoy et al., Nature Communications 2022, Fig. 1](https://doi.org/10.1038/s41467-022-35297-z)
+- [Wang et al., Clinical Kidney Journal 2023, Fig. 1](https://doi.org/10.1093/ckj/sfac262)
+- [Poyan Mehr et al., Nature Medicine 2018, Fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC6129212/)
+
+The alternate Fig. 5e adds paired nephron cartoons showing the average of the two section-normalized ACMSD profiles per species along a schematic PT arc. The same geometry and 0–1 fraction-of-peak color scale are used for both species. The drawing conveys relative RNA geography on reconstructed pseudospace, with schematic length and anatomy. The pathway diagram and six individual-section profiles retain their previous roles. In the legend for e, add: “Nephron schematics show mean section-normalized ACMSD RNA in the PT, mapped along the drawn PT arc.” Tissue-level validation, such as a representative ACMSD RNA map or the existing PT-assigned cell sensitivity, is suited to supplementary material. The new layout is an alternative for review.
+
+Add `--nephron` to the expanded figure command to generate the complete alternate in `results/paper_figures/fig5/nad_acmsd_nephron/`. Alignment, rendered PDF collision and 5-pt text checks passed. The six-profile source CSV is identical to the expanded candidate.

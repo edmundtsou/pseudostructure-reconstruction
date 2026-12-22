@@ -15,8 +15,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.collections import LineCollection
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch
+from scipy.interpolate import CubicSpline
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "analysis/paper"))
@@ -27,6 +30,7 @@ from fig5_transport_metabolism_row import _resolve_results_root, assemble_figure
 
 MOUSE, HUMAN = "#235B85", "#C0302B"
 HAAO_COL, ACMSD_COL = "#1B7F79", "#C0302B"
+ACMSD_MAP = LinearSegmentedColormap.from_list("acmsd_rna", ["#F9F2EF", ACMSD_COL])
 SA = ["Ctrl1A2", "Ctrl1A4", "HUK1_COR1", "HUK1_MED1"]
 
 
@@ -78,7 +82,7 @@ def _draw_schematic(ax: plt.Axes, *, expanded: bool = False) -> None:
 
     arrow(40, 76, 22, 64)
     arrow(60, 76, 78, 64, ACMSD_COL)
-    ax.text(22, 73, "Spontaneous", ha="center", va="center", fontsize=5.0)
+    ax.text(19, 75, "Spontaneous", ha="center", va="center", fontsize=5.0)
     ax.text(79, 73, "ACMSD", ha="center", va="center", fontsize=5.5, color=ACMSD_COL, fontweight="bold")
     box(3, 55, 38, 9, "Quinolinate", "#E8F8F5", "#31776E")
     box(59, 55, 38, 9, "AMS", "#FDEDEC", ACMSD_COL)
@@ -108,7 +112,57 @@ def _draw_schematic(ax: plt.Axes, *, expanded: bool = False) -> None:
     arrow(46, 7, 58, 7)
 
 
-def render(results: Path, out: Path, *, audit_layout: bool = False, expanded: bool = False) -> None:
+def _draw_nephron_maps(ax: plt.Axes, grid: np.ndarray, profiles: np.ndarray) -> None:
+    """Map mean section-normalized ACMSD RNA onto a schematic PT path."""
+    ax.set(xlim=(0, 120), ylim=(0, 60), aspect="equal")
+    ax.axis("off")
+    ax.set_title("ACMSD along the proximal tubule", fontsize=6.4, fontweight="bold", pad=2)
+
+    # The same schematic geometry is used for both species. Pseudospace is
+    # interpolated along the drawn PT arc, independently of physical length.
+    pt = np.array([(20, 47), (15, 50), (9, 47), (9, 41), (16, 39),
+                   (18, 34), (13, 31), (8, 32), (7, 27), (13, 24),
+                   (17, 20), (15, 15), (15, 10)])
+    loop = np.array([(15, 10), (15, 5), (19, 3), (24, 6), (25, 18),
+                     (27, 36), (32, 45), (36, 49), (39, 45), (41, 49), (46, 47)])
+
+    def curve(points, n):
+        u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+        dense = CubicSpline(u, points)(np.linspace(0, u[-1], 600))
+        length = np.r_[0, np.cumsum(np.linalg.norm(np.diff(dense, axis=0), axis=1))]
+        q = np.linspace(0, length[-1], n)
+        return np.column_stack([np.interp(q, length, c) for c in dense.T])
+
+    normalized = profiles / np.maximum(profiles.max(axis=1, keepdims=True), 1e-6)
+    center = curve(pt, 150)
+    rest = curve(loop, 150)
+    for idx, (name, color) in enumerate((("Mouse", MOUSE), ("Human", HUMAN))):
+        dx = 4 + 60 * idx
+        ax.text(dx + 25, 57, name, ha="center", va="center", fontsize=5.5,
+                color=color, fontweight="bold")
+        ax.plot(rest[:, 0] + dx, rest[:, 1] + 2, color="#B7B7B7", lw=2.1,
+                solid_capstyle="round", zorder=1)
+        ax.plot([46 + dx] * 2, [4, 54], color="#B7B7B7", lw=3.1,
+                solid_capstyle="round", zorder=1)
+        ax.add_patch(Circle((24 + dx, 49), 4.8, facecolor="#F0EBE8",
+                            edgecolor="#99918E", lw=0.6, zorder=3))
+        for angle in np.linspace(0, 2 * np.pi, 5, endpoint=False):
+            xy = (24 + dx + 2 * np.cos(angle), 49 + 2 * np.sin(angle))
+            ax.add_patch(Circle(xy, 1.6, facecolor="#D1B5AE", edgecolor="#99918E",
+                                lw=0.35, zorder=4))
+        path = center + [dx, 2]
+        ax.plot(*path.T, color="#9B8C87", lw=4.0, solid_capstyle="round", zorder=2)
+        segments = np.stack((path[:-1], path[1:]), axis=1)
+        p = normalized[2 * idx:2 * idx + 2].mean(axis=0)
+        values = np.interp(np.linspace(0.1, 0.9, len(segments)), grid, p)
+        lines = LineCollection(segments, cmap=ACMSD_MAP, norm=plt.Normalize(0, 1),
+                               linewidths=3.0, capstyle="round", zorder=2.5)
+        lines.set_array(values)
+        ax.add_collection(lines)
+
+
+def render(results: Path, out: Path, *, audit_layout: bool = False, expanded: bool = False,
+           nephron: bool = False) -> None:
     t_grid, V, gg = _compute_profiles(results)
 
     plt.rcParams.update({
@@ -128,8 +182,18 @@ def render(results: Path, out: Path, *, audit_layout: bool = False, expanded: bo
     # =========================================================================
     # PANEL e: Biochemical-spatial schematic
     # =========================================================================
-    ax_e = mm(fig, 5, 9, 54 if expanded else 57, 75)
+    ax_e = mm(fig, 5, 1.5 if nephron else 9, 54 if expanded else 57, 48.5 if nephron else 75)
     _draw_schematic(ax_e, expanded=expanded)
+    if nephron:
+        ax_map = mm(fig, 4, 57, 55, 81)
+        _draw_nephron_maps(ax_map, t_grid, V[:, gg.get_loc("Acmsd")])
+        scale = mm(fig, 32, 54.2, 46, 55.8)
+        scale.imshow(np.linspace(0, 1, 128)[None], cmap=ACMSD_MAP, aspect="auto",
+                     extent=(0, 1, 0, 1), vmin=0, vmax=1)
+        scale.set_axis_off()
+        fig.text(28.5 / W, 55 / H, "Fraction of peak", ha="right", va="center", fontsize=5.0)
+        for x, label in ((30.8, "0"), (47.2, "1")):
+            fig.text(x / W, 55 / H, label, ha="center", va="center", fontsize=5.0)
 
     # =========================================================================
     # PANELS f and g: Standard normalized gene-expression profiles
@@ -251,11 +315,15 @@ def main() -> None:
     parser.add_argument("--draft-figures", type=Path, default=None, help="Assemble full Fig. 5 with Draft 2 a-d")
     parser.add_argument("--audit-layout", action="store_true", help="Run Nature figure alignment audit")
     parser.add_argument("--expanded", action="store_true", help="Include the downstream catabolic branch candidate")
+    parser.add_argument("--nephron", action="store_true", help="Add paired ACMSD nephron maps to the expanded candidate")
     args = parser.parse_args()
+    if args.nephron and not args.expanded:
+        parser.error("--nephron requires --expanded")
     results = _resolve_results_root(args.results_root)
-    out = results / "paper_figures/fig5" / ("nad_acmsd_expansion" if args.expanded else "nad_acmsd_story")
+    variant = "nad_acmsd_nephron" if args.nephron else "nad_acmsd_expansion" if args.expanded else "nad_acmsd_story"
+    out = results / "paper_figures/fig5" / variant
     out.mkdir(parents=True, exist_ok=True)
-    render(results, out, audit_layout=args.audit_layout, expanded=args.expanded)
+    render(results, out, audit_layout=args.audit_layout, expanded=args.expanded, nephron=args.nephron)
     if args.draft_figures is not None:
         assemble_figure(args.draft_figures, out, row_stem="fig5_nad_row", full_stem="fig5_nad_complete")
         print(f"Saved {out / 'fig5_nad_complete.png'}")
