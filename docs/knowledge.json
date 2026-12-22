@@ -8654,6 +8654,34 @@
           "target": "D-003"
         }
       ]
+    },
+    {
+      "id": "D-017",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "no_external_data",
+        "story_scope"
+      ],
+      "title": "Do not mention external atlases in the human-mouse (Fig. 5) story",
+      "summary": "User confirmed on 2026-12-21: 'no i don't want to mention external atlases'. Extends D-010 (no external data in main Fig. 5 panels) to the human-mouse manuscript narrative itself: build and evaluate the Fig. 5 story strictly on our own COAST data (2 control mice, 2 AKI mice, 2 human cortical sections from 1 donor) without citing external reference atlases (Chen, Census, Lake) in the text.",
+      "trust": "human_confirmed",
+      "under": {
+        "method": "coast"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-010"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
     }
   ]
 }
