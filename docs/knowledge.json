@@ -7997,6 +7997,663 @@
           "target": "D-003"
         }
       ]
+    },
+    {
+      "id": "F-134",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "retiming",
+        "audit"
+      ],
+      "title": "F-130 robustness: transporters share a coordinated delay in human (holds), but 'the human PT is re-proportioned' is not testable on an expression-defined axis, the knot is unstable, and HNF1 targets do not follow the delay",
+      "summary": "Scratchpad fig5_proto/warp_checks.py. (0) Position is a quantile of the raw COAST coordinate against CONTROL MOUSE only, applied to both species (common.reference_quantile), so human over-sampling of early PT cannot create the stretch by rank normalisation. (1) Common support (bins <=0.76; human late bins hold 14-64 units): SLC warp knot 0.33->0.55; SLC 0.48->0.75, metabolism 0.25->0.34 (+0.09, larger than the +0.04 on all bins), lipid 0.20->0.19. (2) Each human section fitted separately: knots 0.17->0.44 (COR1) and 0.20->0.44 (MED1) vs pooled 0.36->0.61; the direction (early stretch) and the SLC gain (+0.11, +0.21) replicate but the knot location does not, so do NOT quote '60% vs 35% of the PT'. Metabolism gains +0.03/+0.02, lipid +0.04/+0.05. (3) CollecTRI regulators, SLC removed, gain under SLC warp: HNF1A/B-only targets n=28 baseline r 0.41, gain -0.003; PPARA-only n=74 baseline 0.23, gain +0.009; HNF4A n=49 +0.034; all non-SLC median -0.006. Prediction 'HNF1 targets follow the delay, PPARA targets do not' FAILS: HNF1 targets are conserved without any shift. Interpretation correction: COAST position is defined by the whole transcriptome, so a uniform stretch of the entire PT programme would be absorbed into the coordinate and is invisible; what the warp detects is that solute transporters are delayed AS A BLOCK relative to the rest of the PT transcriptome (out-of-sample: AA-transporter warp improves non-AA SLC +0.09, F-130), while non-transport genes, including HNF1 targets and metabolism, are not delayed. Defensible claim: coordinated, transporter-specific retiming in human PT; metabolic differences are not explained by it. Not defensible: re-proportioned PT, separate HNF1/PPARA positioning systems.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-130"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-115"
+        }
+      ]
+    },
+    {
+      "id": "F-135",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "audit"
+      ],
+      "title": "Audit notes on F-131/F-132/F-133 (not re-run)",
+      "summary": "Read-only review 2026-12-21. F-131: whole-nephron 'transport at the top' mixes between-segment identity (baseline r 0.47) with within-PT layout, a different question from Fig. 5; human PT area tapering (4106->2024 um2) vs flat mouse needs a segmentation/sectioning-geometry check before use; the 9 strict PT-enriched cell-confirmed inversions agree with F-128's independent list (DCXR, SLC16A9, MIOX region). F-132: cites Katsyuba 2018 Nature and Poyan Mehr 2018 Nat Med for NAD+ biology with no literature_review entry or read-in-full record; per the read-full-papers rule these must be read before the NAD+ framing is used. External Lake 10-donor directions for ACMSD/SORD/PCK1 are the strong part; NHE3 is TAL-confounded in mouse (enrichment -1.20, flagged by the author). F-133: Mantel r on 10-gene pathways (45 pairs) of both-structured genes largely re-expresses per-gene direction agreement (F-117/F-121) rather than adding independent evidence; the 11 Lake-replicated inversions are the stronger result (MME 0/10, HPGD 0/10, ACMSD 10/10, DCXR 9/10, etc.), while DPP4 (5/10) and SLC16A12 (2/10) fail and should be dropped from F-122's story.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-131"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-132"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-133"
+        }
+      ]
+    },
+    {
+      "id": "X-029",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "external",
+        "retiming"
+      ],
+      "title": "Census nuclei multi-donor replication of transport/metabolism and transporter delay abandoned: mouse-learned axis does not transfer to human nuclei; user restricted work to our own data",
+      "summary": "Scratchpad fig5_proto/donor_replication.py. PC1 of 400 non-tested segment-graded genes in 16 adult Census mice (AUC S3 vs S1 1.00), projected onto 7 Census human donors: human S3 vs PCT AUC 0.815 but all human nuclei collapsed to mouse quantiles 0.54-0.65, so no human donor had >=7 usable bins and no human result was produced. Mouse leave-one-out baselines (16 mice): median shape r all 0.63, SLC 0.88, metabolism 0.75, SLC-met 0.11; SLC-warp delay median -0.05 (range -0.10 to +0.05). User then instructed (2026-12-21): 'do not look at other data, just our own'.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "reopen_if": "User allows external data again AND a shared cross-species coordinate (e.g. COAST joint fit) is used instead of projecting mouse loadings"
+    },
+    {
+      "id": "F-136",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "hypothesis",
+        "gluconeogenesis",
+        "retiming"
+      ],
+      "title": "Hypothesis supported by our data: mouse PT co-locates glucose uptake with the entry of gluconeogenesis; human PT separates them (SGLT2 early, PCX/SLC25A10/PCK1 late), while the transport module stays together",
+      "summary": "Own data only (reference 20-bin profiles hvm_whole_profiles.npz; gene-withheld r from F-117 table; PT enrichment from axis_metrics). Correlation with Slc5a2 profile, mouse -> human, and expression-weighted centre shift: Pcx +0.80 -> -0.90 (centre 0.41 -> 0.62), Slc25a10 (malate export for PEPCK) +0.79 -> -0.67 (0.41 -> 0.57), Pck1 +0.57 -> -0.89 (0.43 -> 0.66), Pklr +0.85 -> -0.57 (0.36 -> 0.58), Slc37a4 (G6P transporter) detaches -0.63; polyol/alt-sugar Sord +0.89 -> -0.51, Dcxr +0.95 -> -0.93, Miox +0.90 -> -0.71; NAD Acmsd +0.85 -> -0.86; Ppara detaches -0.53. Glucose transporters stay with SGLT2: Slc2a2 +0.93 -> +0.77 (0.39 -> 0.41); downstream Fbp1 +0.82 -> +0.52, Aldob +0.89 -> +0.70 stay early. Genome-wide, among 171 PT-enriched genes co-localised with SGLT2 in mouse (r>0.5, min enrichment >0.5): SLC transporters n=20 keep median r 0.77 with SGLT2 in human (25% detach, r<0), metabolism n=50 median 0.45 (42% detach), other genes n=101 0.36 (38%). So the special behaviour is that transporters move together as a module (F-134); among metabolic genes, the gluconeogenic entry route (PCX -> SLC25A10 -> PCK1), polyol enzymes and ACMSD are the clearest detachers. Hypothesis for Discussion/Extended Data: mouse PT synthesises glucose where it reabsorbs it; human PT separates uptake (early) from the gluconeogenic entry step (late). Caveats: one human donor; Pck1/Fbp1 ranges small (0.6-1.7 log2); reference axis; no flux measured; Pcx did not fall in the Reactome metabolism class in this table.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-134"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-129"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-114"
+        }
+      ]
+    },
+    {
+      "id": "L-036",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "gluconeogenesis",
+        "sglt2",
+        "fig5"
+      ],
+      "title": "Vallon & Nakagawa 2021 and Dalga 2023 (read in full): gluconeogenesis along the whole PT, coordinated with SGLT2 uptake in the same early cells; no human localization or species comparison",
+      "summary": "Vallon V, Nakagawa T 2021 Compr Physiol 12:2995 (PMC9832976; first ~30% read verbatim incl. the full physiology sections, rest machine-summarised): 'Like glucose reabsorption, renal gluconeogenesis occurs along the entire proximal tubule'; PEPCK 'restricted to proximal tubules'; starvation enhances gluconeogenesis uniformly, acidosis 'primarily in the early proximal tubule S1 and S2'; 'cellular uptake of glucose via SGLT2 and gluconeogenesis should be coordinated'; 'apical glucose uptake through SGLT2 or SGLT1 can inhibit gluconeogenic genes'; PT cells do not use glucose as fuel, 'possibly to prevent a futile cycle'. Human: kidneys generate 15-55 g glucose/day; human SGLT1 strongest in S3. No human vs rodent comparison of gluconeogenic localization. Dalga, Verissimo, de Seigneux 2023 Clin Kidney J 16:1249 (PMC10387387): gluconeogenesis in PT, four rate-limiting enzymes PC, PEPCK, FBP1, G6Pase; no segment split; no species comparison. Relevance: field model is co-localised, coordinated uptake and synthesis; our human sections show the entry steps (PCX, SLC25A10, PCK1) downstream of SGLT2 (F-136), which is new relative to these sources.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-136"
+        }
+      ]
+    },
+    {
+      "id": "Q-017",
+      "kind": "open_question",
+      "area": "literature",
+      "topic": [
+        "gluconeogenesis",
+        "novelty",
+        "fig5"
+      ],
+      "title": "Must read rat PEPCK localization primaries before claiming the human late-PT gluconeogenesis pattern is new",
+      "summary": "Drewnowska KD et al. 2002 J Physiol Pharmacol (PMID 11939717) abstract only (Europe PMC): in control rats 'the number of tubules expressing PEPCK mRNA was greatest in the S3 segment, moderate in the S2 segment, and least in the S1 segment'; in situ only in medullary rays. Full text not open access; not read, so nothing may be claimed from it. Also unread: Burch et al. rat distribution of gluconeogenic enzymes (Vallon ref 41), Guder & Ross (ref 124), AJP Renal PCK1 mouse papers (10.1152/ajprenal.00038.2023; 10.1152/ajprenal.00200.2026; publisher 403). If rat is late-biased like human, the defensible claim is a human-mouse difference, with mouse possibly the derived state.",
+      "trust": "agent_claim",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-136"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-036"
+        }
+      ]
+    },
+    {
+      "id": "F-137",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "figure_design",
+        "gluconeogenesis"
+      ],
+      "title": "Fig. 5e-g own-data glucose story assembly (fig5_glucose_story.py) and text; centre-of-mass and heatmap panels rejected",
+      "summary": "New script analysis/paper/fig5_glucose_story.py (uncommitted) writes fig5_glucose_{row,complete}, fig5_class_bars.csv, fig5_sglt2_partners.csv; text docs/paper/results_fig5_glucose.md (uncommitted). e class bars (horizontal, all-gene dashed baseline 0.14); f each PT-enriched gene's r with SLC5A2 in mouse vs human (171 genes co-localised in mouse: SLC 20 keep median 0.77, 5 reversed; metabolism 50 median 0.45, 21 reversed); g scaled profiles of SLC5A2, SLC2A2, FBP1 (black) and PCX, SLC25A10, PCK1 (orange) in mouse and human. Rejected: (1) per-species row-scaled transporter heatmaps (human rows too noisy to show the delay); (2) centre-of-mass mouse vs human scatter: flatter human profiles pull centres toward mid-PT, compressing the axis (SLC Spearman 0.62, metabolism 0.18, median shift 0.02), which hides the delay and would mislead. No external data in the figure (user, 2026-12-21). UPDATE: user found the all-gene f scatter unreadable ('just random points'); f is now a strip plot of only the 171 genes that follow SGLT2 in mouse (r>0.5), y = r with SGLT2 in human, by class with medians: transport 20 (median 0.77, 5 reversed), metabolism 50 (0.45, 21), other 101 (0.36, 38); PCX/SLC25A10/PCK1 circled. e's dashed line labelled 'all genes (0.14)' on request. UPDATE 2: why the all-gene median is 0.14: only 434/1768 (25%) mouse-graded genes have a reproducible human gradient (reference structured_b); flat-in-human genes median r 0.09, graded-in-both median 0.45 (41% r>=0.6, 29% r<0); overall 18% r>=0.6, 39% r<0. e now also shows a dotted line 'graded in both (0.45)'. UPDATE 3 (user approved 'let's go with this', 2026-12-21): story framed as gluconeogenic entry paired with SGLT2 in mouse and SGLT1 in human (F-139); g adds SLC5A1 (grey); text adds coordinate-free PCK1 result and the opposite injury direction (F-138) and a hedged implication paragraph. Legend and title updated in docs/paper/results_fig5_glucose.md. UPDATE 4 (user: 'hard to see immediately'): design gallery tried (scratchpad fig5_proto/gallery.py): pairing matrix (readable, redundant), three-curve profiles (clearest), mouse->human arrows in r-with-SGLT2 x r-with-SGLT1 space (most striking, shows specificity), tubule-level tissue maps SGLT2 vs PCK1 (unreadable, dropped). Final row: e class bars; f arrows for PCX/SLC25A10/PCK1 (orange) vs SLC2A2/SLC34A1/SLC6A19/FBP1/ALDOB (black); g SGLT2, SGLT1 and mean entry score (orange, shaded) for mouse and human. Strip plot and six-curve route panel retired. Outputs fig5_pairing_arrows.csv.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-136"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-015"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-017"
+        }
+      ]
+    },
+    {
+      "id": "F-138",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "gluconeogenesis",
+        "aki",
+        "coordinate_free"
+      ],
+      "title": "Coordinate-free check: across tubule cross-sections PCK1 anti-co-varies with SGLT2 in both human sections (rho -0.34/-0.36) but not in the 2 control mice (each seen in two COAST runs); ischaemic injury does the opposite, tying PCK1 to SGLT2-high tubules (+0.60/+0.56)",
+      "summary": "Scratchpad fig5_proto/coexpr_units.py; COAST unit count matrices (load_run counts=True), PT units with library >=500, no position used. Spearman rho with Slc5a2 CPM across units, mouse controls (hvm run Ctrl1A2/Ctrl1A4; aki run Ctrl1A2/Ctrl1A4) vs human HUK1_COR1/HUK1_MED1 vs IR2A2/IR2A4: Pck1 +0.09/+0.03 (+0.18/+0.14) vs -0.34/-0.36 vs +0.60/+0.56; Pcx +0.28/+0.34 (+0.32/+0.40) vs +0.05/+0.09 vs +0.25/+0.12; Slc25a10 +0.16/+0.16 vs +0.05/+0.08 vs +0.39/+0.28; Fbp1 +0.20/+0.29 vs +0.08/+0.11 vs +0.51/+0.43; Slc5a1 (SGLT1) -0.37/-0.50 vs -0.22/-0.24. Transporter controls also weaken in human (Slc6a19 0.75/0.80 -> 0.22/0.32; Slc34a1 0.67/0.74 -> 0.12/0.18; Slc2a2 0.50/0.62 -> 0.27/0.25), so human unit-level coupling is generally lower; PCK1 is the gene that turns NEGATIVE, behaving like SGLT1 in human. Share of each gene's counts in the SGLT2-high third of PT units: Pck1 mouse 0.32-0.35, human 0.24-0.26, IR 0.49-0.54. Interpretation: coordinate-free support for PCK1 separation from SGLT2 in human; PCX and SLC25A10 only lose their coupling (not reversed) without the coordinate, so the 'whole entry route' claim is COAST-axis-dependent for those two. Injury (IR, one timepoint) concentrates PCK1/FBP1/SLC25A10 into SGLT2-high tubules, the opposite of the human pattern, so ischaemia during human surgical procurement is unlikely to explain the human separation. Tubule cross-sections, not single cells; one human donor.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-136"
+        },
+        {
+          "rel": "builds_on",
+          "target": "Q-017"
+        }
+      ]
+    },
+    {
+      "id": "F-139",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "gluconeogenesis",
+        "sglt1"
+      ],
+      "title": "In human sections the gluconeogenic entry genes co-locate with SGLT1 (late PT); in mouse they do not",
+      "summary": "Reference profiles (hvm_whole_profiles.npz), profile r with Slc5a1 (SGLT1), mouse vs human: Pck1 -0.28 vs +0.90; Pcx -0.59 vs +0.88; Slc25a10 -0.55 vs +0.54; Fbp1 -0.60 vs -0.64 (stays early). Coordinate-free across PT tubule cross-sections, Spearman Pck1 vs Slc5a1: mouse -0.08/-0.02, human +0.22/+0.25. So in mouse the entry steps of gluconeogenesis sit with SGLT2 (high-capacity early uptake); in human they sit with SGLT1 (low-capacity late uptake). Hypothesis consequence: the two species pair glucose synthesis with different glucose transporters, so any process that changes how much glucose reaches the late PT would act on gluconeogenic cells in human but not in mouse. RNA, one donor.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-136"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-138"
+        }
+      ]
+    },
+    {
+      "id": "F-140",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "figure_design",
+        "gluconeogenesis"
+      ],
+      "title": "Fig. 5e-h redrawn on a nephron (fig5_glucose_nephron.py): data-coloured mouse and human PT with S1/S3 cell zooms, plus the coordinate-free check as panel g",
+      "summary": "Replaces the arrow panel of F-137. Layout follows published PT summary figures (reference seen: Nat Commun 2026, s41467-026-70306-5, final figure; only the figure was viewed, the paper was not read). Drawing is original; wall colour = mean scaled PCX/SLC25A10/PCK1, lumen = SGLT2/SGLT1, zoom symbol strength = mean scaled expression in S1 (<b12) or S3 (>=b23), all from hvm_whole_profiles. Mean scaled entry score S1 -> S3: mouse 0.79 -> 0.17, human 0.15 -> 0.76. Scaling is within species and hides absolute level and gradient size. Panel g: rho with SGLT2 across PT cross-sections, PCK1 +0.09/+0.03 mouse vs -0.34/-0.36 human; PCX and SLC25A10 weaken but do not reverse. In mouse the entry score peaks at the S1/S2 border and stays high through S2, where SGLT1 is already rising.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_glucose_nephron.py",
+        "docs/paper/results_fig5_glucose.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-137"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-138"
+        }
+      ]
+    },
+    {
+      "id": "D-016",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "figure_design",
+        "gluconeogenesis"
+      ],
+      "title": "Fig. 5e-h: user chose the nephron-drawing version (fig5_glucose_nephron.py)",
+      "summary": "User, 2026-12-21, after seeing the figure and a stated confidence assessment: 'lets just go with this'. The confirmation covers the figure choice, not the biology, which stays a hypothesis (one human donor, RNA only, genes chosen post hoc, donor fasting/acid-base state uncontrolled). User declined the gene-withheld repeat of panels f and h, so those profiles still come from the reference axis.",
+      "trust": "human_confirmed",
+      "under": {
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_glucose_nephron.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-140"
+        }
+      ]
+    },
+    {
+      "id": "F-141",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "figure_design",
+        "gluconeogenesis"
+      ],
+      "title": "Fig. 5g now shows glucose-pathway steps: PCX, SLC25A10, PCK1 shift late in human; ALDOB, FBP1, SLC2A2 do not",
+      "summary": "Replaces the SGLT2-rho panel of F-140, which moves to Extended Data (ed_fig5_sglt2_rho). Per-section centred log2 strips from hvm_whole_profiles. Between-section r in human: PCK1 0.98, ALDOB 0.93, SLC2A2 0.88, FBP1 0.74, PCX 0.54, SLC37A4 0.54, SLC25A10 0.38. SLC37A4 is nearly flat in human (range about 0.5 log2). Omitted: MDH1/MDH2 (human section r 0.16/-0.07), PCK2 (human about 900 CPM, range about 0.5 log2; mouse 18 CPM), G6PC1 (not in shared panel). PCK2 matters to interpretation: human has an abundant, nearly flat mitochondrial PEPCK, so late PCK1 does not by itself localise gluconeogenesis.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_glucose_nephron.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-140"
+        }
+      ]
+    },
+    {
+      "id": "F-142",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "lactate",
+        "smct2",
+        "neprilysin",
+        "evidence_ranking"
+      ],
+      "title": "SMCT2 (SLC5A12) is the best-supported single-gene mouse-human PT difference: steep in mouse, flat-high in human; MME is the strongest reversal; PCX and SLC25A10 are weaker",
+      "summary": "Own data only; exploratory ranking of all shared genes, then stress tests on 22 chosen candidates. SLC5A12 CPM PT-S1 to PT-S3: mouse 976 to 10 and 1249 to 5; human 1685 to 1654 and 1465 to 1114 (log2 end change on COAST -6.1/-7.2 vs -0.1/-0.4). COAST-free check: S1-like and S3-like thirds of PT units ranked by 14 other transporters give -6.4/-7.6 vs +0.13/-0.11; excluding mito counts or restricting to low-distal-marker units changes little. Human distal-segment CPM is 57-153, so spillover cannot make the late PT signal. SLC5A2 still falls 16-31-fold in the same human sections, so a blurred human axis does not explain flatness. Human SLC5A8 (SMCT1) is low but rises late (max 272 CPM); mouse SMCT1 rises late, so mouse S3 keeps a lactate transporter. MME: +2.7/+3.3 mouse vs -0.8/-1.0 human COAST-free, withheld-axis r -0.97, but mouse MME is barely PT-enriched (F-129). PCK1 passes (-0.5/-0.5 vs +1.0/+1.2). PCX passes with small human effects (+0.5/+0.5); SLC25A10 human interval includes zero in COR1. Eighteen genes pass the reversal rule. Limits: one human donor, RNA not protein; memory note on Gopal 2007 reports mouse SMCT2 protein staining along the whole PT, which must be re-read and cited.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/evidence_ranking/strength.csv"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-141"
+        }
+      ]
+    },
+    {
+      "id": "F-143",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "transporters",
+        "relay",
+        "story"
+      ],
+      "title": "Fig. 5 story candidate: mouse PT hands uptake from early to late transporters near S1-S2; human early transporters persist and the handover sits near S2-S3",
+      "summary": "Own data, exploratory. Rule: >=2-fold early-to-late fall in both mice, PT-enriched in both species, human >50 CPM gives 19 SLCs; both human sections are shallower than both mice for 19/19, on COAST and on a COAST-free score from 21 non-transporter genes. Median late/early fraction 0.11/0.07 mouse vs 0.64/0.48 human; COAST-free thirds 0.17/0.13 vs 0.72/0.65. SGLT2 retains 0.07-0.08 in human, bounding axis blur. None of 19 reverses vs 16% of 50 other genes. Smoothed max-scaled crossovers (mouse; human): SMCT2/SMCT1 0.36/0.36; 0.80/0.80. B0AT1/B0AT3 0.40/0.40; 0.76/0.76. SGLT2/SGLT1 0.36/0.36; 0.72/0.72. These differ from Draft 2 Fig. 5c values because scaling differs; reconcile before use. Selection check: choosing genes that fall in HUMAN, mouse is still steeper for 9/12 SLCs but only 26% of 38 other genes. Negative results: gradient loss is NOT transporter-specific when selected in mouse (42% SLC vs 46% other flat; matched P=0.28); later onset of late transporters is not general (7/11 SLC, mostly by one bin, vs 8/16 other). SMCT1, B0AT3 and SGLT1 are low in human (38, 82, 36 CPM). Position is expression-defined, so do not claim a physically longer S1 (F-134). RNA only, one human donor.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/evidence_ranking/story_retained.csv",
+        "results/paper_figures/fig5/evidence_ranking/story_no_coast.csv"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-142"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-134"
+        }
+      ]
+    },
+    {
+      "id": "X-030",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "aki",
+        "human_vs_mouse"
+      ],
+      "title": "Healthy human PT layout does not resemble injured mouse PT layout once mouse gradient is matched",
+      "summary": "5,270 shared genes with >20 CPM in all groups. Human-minus-control vs IR-minus-control early-to-late slope changes, using a different control mouse on each side: naive rho +0.18 to +0.45, but after adjusting for mouse baseline gradient and expression -0.08 to +0.06, mostly inside the gene-permutation null and no larger than the human vs control-mouse noise comparison. The naive signal is shared flattening of steep genes. Individual overlaps (MME, SLC16A9, SLC17A3, DEFB1) are not evidence of a programme.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/evidence_ranking/inj_human.py"
+      ],
+      "date": "2026-12-21",
+      "reopen_if": "human AKI sections on the same panel, or an injury programme fixed in advance"
+    },
+    {
+      "id": "F-144",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "fig4",
+        "transporters",
+        "relay",
+        "aki"
+      ],
+      "title": "Mouse transporter handovers stay in place in AKI but sit much later in human: species, not injury, moves the relay",
+      "summary": "Same max-scaled, smoothed crossover on 20 bins (step 0.04). AKI run (injury-blind axis) controls: lactate 0.36/0.36, neutral AA 0.44/0.44, glucose 0.40/0.40; IR 0.36/0.36, 0.44/0.44, 0.36/0.40. Human 0.80/0.80, 0.76/0.76, 0.72/0.72. Median late/early fraction of the 19 mouse-early transporters: AKI-run controls 0.15/0.11, IR 0.15/0.25, human 0.64/0.48; human minimum exceeds IR maximum for 14 of 19. Exceptions: SLC22A8, SLC7A8, SLC7A7, SLC16A1 and SLC22A6 persist as much or more in one or both IR mice. Makes tissue stress a less likely explanation for the human shift but does not exclude donor-specific causes. The handover result itself is a firmer version of Fig. 5c and F-130, not a new idea.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/evidence_ranking/injury_relay.csv",
+        "results/paper_figures/fig5/evidence_ranking/injury_relay.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-143"
+        }
+      ]
+    },
+    {
+      "id": "F-145",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "gene_order",
+        "story"
+      ],
+      "title": "PT genes that fall (or rise) in both species do so in a different order in human; order reversals are absent when species are mixed",
+      "summary": "Half-change position per gene, two independent implementations. Coordinator check: PT-enriched, >20 CPM, same direction in all 4 samples. Falling >=2-fold, 22 genes: 28 of 231 pairs reverse order by >0.05 in all samples vs 0 and 0 when each side mixes one mouse and one human; rank rho mouse-mouse .98, human-human .82, mouse-human .45. Rising >=2-fold, 23 genes: 32 of 253 vs 0 and 0; rho .98/.65/.02. Holds at 1.5- and 2.8-fold thresholds and margins .02-.08 (rising 1.5-fold: 241 of 2016 vs 17 and 0). Agent version: 143 of 1225 vs 3 and 0; on a COAST-free order with anchor genes removed 143 of 780 vs 0 and 0. Any monotone stretch of the axis preserves gene order, so this is not the F-134 axis-proportion problem. Late-extended fallers: Nox4, Cotl1, Slc22a23, Slc34a3, Slc7a7, Slc7a8, Slc5a2; unmoved: Gpt2, Pah, Alb, Lgmn. Later risers: Mogat1, Ldhd, Slc5a8, Slc7a13; unmoved: Slc22a7, Fasn, Slc23a1, Acy1. Not transporter-specific. One human donor, so species and individual cannot be separated; gene-withheld COAST fits, PT-cell counts and published novelty not checked.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/hypothesis_sweep_2026-12-21/mycheck_order.py",
+        "results/paper_figures/fig5/hypothesis_sweep_2026-12-21/relay/REPORT.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-133"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-143"
+        }
+      ]
+    },
+    {
+      "id": "X-031",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "relay",
+        "transporters"
+      ],
+      "title": "The general transporter relay story (F-143) does not hold: only some handovers move, and the shift is not transporter-specific",
+      "summary": "61 early/late transporter pairs: 36 later in human, 14 same, 10 earlier, 1 undefined. Robust moves: SGLT2/SGLT1, y+LAT1/SLC7A13, LAT2/B0AT3. SMCT2/SMCT1 and B0AT1/B0AT3 are mostly early-partner flattening. Other genes at the same mouse position shift +.23 vs +.29 for transporters. X-018 stands. F-144 holds for the lead pairs but 19 of 61 pairs move by >.1 in AKI; planted-shift sensitivity not tested. PT sweep of 37 hypotheses: no excess for vitamin D, PTH-phosphate, ammonia, acid-base, FAO, gluconeogenesis set, Mendelian genes, TF-target coupling, producer/consumer swaps (9 of 43, 14.6 expected). Full table in the report.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/hypothesis_sweep_2026-12-21/relay/REPORT.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "X-018"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-143"
+        }
+      ],
+      "reopen_if": "more human donors, or a transporter-specific shift beyond position-matched genes"
+    },
+    {
+      "id": "F-146",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "gene_order",
+        "labels"
+      ],
+      "title": "Gene-order lead F-145: bootstrap and label check; segment labels miss it by direction or peak but the S2 level partly shows it",
+      "summary": "Unit bootstrap (100): reversed pairs by >.05, falling 26 [16,40], rising 24 [11,40]; mixed-species groupings median 0, upper bound 1. Median rho mouse-mouse .86/.96, human-human .66/.48 [.40-.90 / .13-.77], mouse-human .31/.05 (upper .50/.20): human order of rising genes is noisy. All 45 genes keep S1-to-S3 direction by label and 42 of 45 peak in the same label in all samples, so usual summaries call them conserved. But S2 level relative to the S1-S3 span also shows low cross-species rank agreement (.39/-.04 vs mouse-mouse .99/.99, human-human .75/.83): do NOT claim labels cannot detect it; COAST gives the position of each switch. Best example SMCT1 vs SVCT1 (.49/.48 vs .69/.69 mouse; .75/.72 vs .69/.65 human); y+LAT1 vs GLUT2 is a weak swap in human (.54/.54 vs .47/.48). Per-gene amplitude removes 87% of the repeatable human-minus-mouse PT shape difference (nephron H19), so reordering is a smaller part of the total.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/hypothesis_sweep_2026-12-21/check2.py",
+        "results/paper_figures/fig5/hypothesis_sweep_2026-12-21/fig_order.png"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-145"
+        }
+      ]
+    },
+    {
+      "id": "F-147",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "distal",
+        "intercalated",
+        "whole_nephron"
+      ],
+      "title": "Human cortical connecting tubule is AE1-dominated and shifts to pendrin in the collecting duct; mouse cortical CNT is pendrin-dominated",
+      "summary": "Coordinator check, CNT-labelled units log2 AE1/pendrin: mouse -1.09/-1.61, human +2.81/+3.31. Agent, cortex-only intercalated cells, early-to-late third change: +0.10/+0.75 mouse, -4.72/-5.24 human; Dmrt2 and Hmx2 agree; robust to 10 gene-half axes and a gene-withheld axis. Only 33/28 cortical mouse CCD units, so the secure contrast is the CNT. Absolute ratio depends on probes; the within-human change does not. Segment labels show much of it. Previously flagged inverted but untrustworthy in the archived question bank. Novelty unresolved: Royaux 2001 not read in full. Confound for F-055/F-060/F-131: mouse CCD and many CNT units are medullary, human all cortical.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/hypothesis_sweep_2026-12-21/check_ic.py",
+        "results/paper_figures/fig5/hypothesis_sweep_2026-12-21/nephron/REPORT.md"
+      ],
+      "date": "2026-12-21"
+    },
+    {
+      "id": "X-032",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "whole_nephron",
+        "fig5"
+      ],
+      "title": "Whole-nephron sweep: border sharpness, tubule variability, mixed IC identity, distal compensation and sharper TAL/DCT border give no lead",
+      "summary": "26 hypotheses. PT-distal species-change correlation about 0; border sharpness differences small; TAL/DCT Umod contrast is largely spillover; distal programme persisting into human CCD is mostly medullary mouse units; IC co-positivity at or below expectation; variability not above noise. Macula densa position and absolute distal load untestable. Human PT narrowing holds after thinning counts (first-to-last fifth minor axis 58 to 43 and 56 to 48 um; mouse 33 to 31) but fixation or segmentation differences remain possible. Not covered in the sweep: S1/S3 mixed identity, neighbours; the literature and injury-species arms were blocked and never ran.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/hypothesis_sweep_2026-12-21/nephron/REPORT.md"
+      ],
+      "date": "2026-12-21",
+      "reopen_if": "human medulla sections or matched-depth mouse distal units"
+    },
+    {
+      "id": "F-148",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "gene_order",
+        "audit",
+        "scale_sensitivity",
+        "external_lake",
+        "fig5"
+      ],
+      "title": "Forensic audit of F-145 gene-order swaps: linear scale inflated falling swaps (28->10 on log2) while rising swaps strengthen on log2 (32->39), and COAST log2 shifts predict external 10-donor Lake vs Census S2-fraction shifts at rho +0.68/+0.71",
+      "summary": "Five stress tests on F-145 (45 genes >=2-fold in all 4 samples, >20 CPM, mouse PT-enriched): (1) Scale sensitivity: F-145 computed half-change position on raw linear CPM, where flattening shifts half-max later. Switching to log2(CPM+2) drops falling swaps (>0.05) from 28/231 to 10/231 (mixed-species still 0,0; rho mm 0.98, hh 0.65, mh 0.38; amplitude-change corr +0.11) and INCREASES rising swaps from 32/253 to 39/253 (mixed 0,0; rho mm 0.96, hh 0.62, mh 0.13; amplitude-change corr +0.48). (2) Both-species PT enrichment: 22/22 falling genes pass pt_enrich_h>0, but only 17/23 rising genes pass (Slc39a8, Hmgcr, Mpv17l, Oplah, Bdh1, Fasn fail human PT enrichment). (3) Cortical support censoring (t<=0.72, log2): swaps persist (33/231 falling, 57/253 rising; mixed 0,0). (4) External 10-donor Lake vs 6-mouse Census S2-fraction replication (log2 [S2-S1]/[S3-S1] for 18 falling and 18 rising genes in external_profiles.npz): COAST log2 half-point shift on our 1 human donor predicts independent Lake-minus-Census S2-fraction shift at Spearman rho=+0.68 (falling; +0.31 vs Chen-Lake) and rho=+0.71 (rising; +0.41 vs Chen-Lake). (5) Cleanest swaps surviving log2 + both-species PT enrichment + PT cells + Lake: Falling—SLC5A2 (0.48->0.68, cell 0.50->0.73, Lake d_ext +0.46) and SLC7A7 (0.37->0.68, cell 0.36->0.74) crossing SLC2A2 (0.66->0.56, cell 0.69->0.50, Lake d_ext -1.61) and C2 (0.68->0.59, -1.36); Rising—SLC6A18 (0.37->0.61, cell 0.35->0.62, Lake +0.45), SLC7A13 (0.38->0.66, cell 0.38->0.68, +0.17), and SLC5A8 (0.33->0.64, +0.40) crossing SLC22A7/OAT2 (0.60->0.42, -0.57), SLC6A6 (0.73->0.50, -0.69), and SLC23A1/SVCT1 (0.67->0.59, -0.48). One-donor COAST caveat retained.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-145"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-146"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        },
+        {
+          "rel": "depends_on",
+          "target": "D-003"
+        }
+      ]
     }
   ]
 }
