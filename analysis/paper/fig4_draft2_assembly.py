@@ -22,17 +22,21 @@ import numpy as np
 import pandas as pd
 import pymupdf
 from PIL import Image
+from scipy.interpolate import BSpline
 from scipy.spatial import cKDTree
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / 'analysis' / 'paper'))
-sys.path.insert(0, str(REPO / 'results' / 'paper_figures' / 'fig5_aki' / 'parallel_explore' / 'round9_aki_microenv'))
 
 import fig5_aki_last_row as row
-import run_round9_microenv as r9
 
 WIDTH_MM, HEIGHT_MM = 183.0, 237.0
-CTRL, AKI, ALL_SEC, PT_SEGS = r9.CTRL, r9.AKI, r9.ALL_SEC, r9.PT_SEGS
+CTRL = ('Ctrl1A2', 'Ctrl1A4')
+AKI = ('IR2A2', 'IR2A4')
+ALL_SEC = CTRL + AKI
+PT_SEGS = ('PT-S1', 'PT-S2', 'PT-S3')
+DATA_ROOT = Path(os.environ.get('PSEUDOSPACE_DATA_ROOT', str(REPO / 'data')))
+B2C_DIR = DATA_ROOT / 'bin2cell' / 'mouse_bundle' / '02_qc_integration_annotation_composition' / 'checkpoints'
 S1_BG, S2_BG, S3_BG = '#EBF2FA', '#EEF6EE', '#FBF1E7'
 
 PROG_DEFS = {
@@ -84,6 +88,16 @@ def style():
         'svg.fonttype': 'none',
         'mathtext.default': 'regular',
     })
+
+
+def bs_design(x: np.ndarray, df: int = 5) -> np.ndarray:
+    """Cubic B-spline basis with quantile knots (intercept dropped)."""
+    x = np.asarray(x, dtype=float)
+    n_int = max(1, df - 3)
+    knots_int = np.quantile(x, np.linspace(0, 1, n_int + 2)[1:-1])
+    lo, hi = float(x.min()), float(x.max())
+    knots = np.r_[np.repeat(lo, 4), knots_int, np.repeat(hi, 4)]
+    return BSpline.design_matrix(x, knots, 3).toarray()[:, 1:]
 
 
 def resid(X: np.ndarray, Y: np.ndarray) -> np.ndarray:
@@ -160,12 +174,14 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
         m = ps_all['sample'].eq(s).to_numpy()
         ps_all.loc[m, 'depth'] = row._radial_boundary_depth(xy[m])
 
-    fb = pd.read_parquet(axis_path or results_root / 'paper_figures/fig6/placement/injury_blind.parquet')
+    fb = pd.read_parquet(axis_path or results_root / 'paper_figures/fig5_aki/last_row/validation/injury_blind_current.parquet')
     tc = 'pseudospace' if 'pseudospace' in fb.columns else 't'
     ps_all = ps_all.join(fb[[tc]].rename(columns={tc: 'raw_b6'}), how='left')
     pt_m = ps_all['segment_class'].isin(PT_SEGS) & ps_all['raw_b6'].notna()
     ps_all['t_blind6'] = np.nan
     ps_all.loc[pt_m, 't_blind6'] = row._normalize_pt_axis(ps_all.loc[pt_m], 'raw_b6')
+    ps_all['t_ref'] = np.nan
+    ps_all.loc[pt_m, 't_ref'] = row._normalize_pt_axis(ps_all.loc[pt_m], 'pseudospace')
 
     pt_idx = np.where(pt_m.to_numpy())[0]
     pt_df = ps_all.iloc[pt_idx].copy()
@@ -175,41 +191,55 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
     del qc
 
     pnames = list(PROG_DEFS.keys())
-    all_pg = sorted({g for gs in PROG_DEFS.values() for g in gs} | set(BUSE_STC))
+    # Match Fig. 4d's MSigDB Hallmark E2F Targets gene set for Panel e
+    import json
+    _hm = json.loads((DATA_ROOT / 'mouse_vs_human/pathway_gene_sets/MSigDB_Hallmark_2020.json').read_text())
+    _e2f_key = next(k for k in _hm if 'E2F' in k.upper())
+    _orth = pd.read_csv(results_root / 'package_pseudospace/runs/hvm/00_ortholog_space/shared_orthologs.csv')
+    hallmark_e2f = sorted(set(_orth.loc[_orth['human_symbol'].isin(_hm[_e2f_key]), 'mouse_symbol']) & set(var_names))
+
+    all_pg = sorted({g for gs in PROG_DEFS.values() for g in gs} | set(BUSE_STC) | set(hallmark_e2f))
     pg_idx = [np.where(var_names == g)[0][0] for g in all_pg]
     expr_pg = pd.DataFrame(X_pt_log[:, pg_idx].toarray() / np.log(2.0), index=pt_df.index, columns=all_pg)
     prog_df = pd.DataFrame({k: expr_pg[gs].mean(1) for k, gs in PROG_DEFS.items()}, index=pt_df.index)
     prog_df['Buse_STC'] = expr_pg[BUSE_STC].mean(1)
+    prog_df['E2F_hallmark'] = expr_pg[hallmark_e2f].mean(1)
 
-    # Panel e curves
-    b_s12 = float(0.5 * (pt_df.loc[pt_df['segment_class'].eq('PT-S1'), 't_blind6'].quantile(0.90) +
-                         pt_df.loc[pt_df['segment_class'].eq('PT-S2'), 't_blind6'].quantile(0.10)))
-    b_s23 = float(0.5 * (pt_df.loc[pt_df['segment_class'].eq('PT-S2'), 't_blind6'].quantile(0.90) +
-                         pt_df.loc[pt_df['segment_class'].eq('PT-S3'), 't_blind6'].quantile(0.10)))
+    # Panel e curves: reference COAST PT axis + position-matched AKI - Control (matching Fig. 4a-d), scaled 0-1 to peak
+    b_s12 = float(0.5 * (pt_df.loc[pt_df['segment_class'].eq('PT-S1'), 't_ref'].quantile(0.90) +
+                         pt_df.loc[pt_df['segment_class'].eq('PT-S2'), 't_ref'].quantile(0.10)))
+    b_s23 = float(0.5 * (pt_df.loc[pt_df['segment_class'].eq('PT-S2'), 't_ref'].quantile(0.90) +
+                         pt_df.loc[pt_df['segment_class'].eq('PT-S3'), 't_ref'].quantile(0.10)))
     bins = np.linspace(0.05, 0.95, 19)
     bin_c = 0.5 * (bins[:-1] + bins[1:])
     e_progs = ['Fibrinogen', 'Spp1', 'KIM1', 'Dediff', 'Buse_STC', 'E2F']
     e_curves = {p: {} for p in e_progs}
     for p in e_progs:
-        ctrl_mu = float(prog_df.loc[pt_df['sample'].isin(CTRL), p].mean())
+        col_p = 'E2F_hallmark' if p == 'E2F' else p
         raw_aki, raw_ctrl = [], []
         for secs, lst in [(AKI, raw_aki), (CTRL, raw_ctrl)]:
             for sec in secs:
                 ms = pt_df['sample'].eq(sec).to_numpy()
-                ts = pt_df.loc[ms, 't_blind6'].to_numpy(float)
-                vs = prog_df[p].iloc[ms].to_numpy(float) - ctrl_mu
+                ts = pt_df.loc[ms, 't_ref'].to_numpy(float)
+                vs = prog_df[col_p].iloc[ms].to_numpy(float)
                 lst.append([np.nanmean(vs[(ts >= bins[i]) & (ts < bins[i + 1])]) for i in range(len(bin_c))])
-        aki_arr, ctrl_arr = np.array(raw_aki), np.array(raw_ctrl)
-        peak = max(float(np.nanmax(np.nanmean(aki_arr, axis=0))), 1e-6)
-        e_curves[p]['aki'] = aki_arr / peak
-        e_curves[p]['ctrl'] = ctrl_arr / peak
+        ctrl_arr = np.array(raw_ctrl)
+        ctrl_bin_mean = np.nanmean(ctrl_arr, axis=0)
+        aki_diff = np.array(raw_aki) - ctrl_bin_mean[None, :]
+        ctrl_diff = ctrl_arr - ctrl_bin_mean[None, :]
+        peak = max(float(np.nanmax(np.nanmean(aki_diff, axis=0))), 1e-6)
+        e_curves[p]['aki'] = aki_diff / peak
+        e_curves[p]['ctrl'] = ctrl_diff / peak
+        if p == 'E2F':
+            pk_pos = float(bin_c[int(np.nanargmax(np.nanmean(aki_diff, axis=0)))])
+            print(f'[Fig 4e] Hallmark E2F ({len(hallmark_e2f)} genes) ref-axis AKI-Ctrl peak at t={pk_pos:.2f}')
 
     # Panel f pan-PT PC1 loadings in strict PT_cell_only
-    ct = pd.read_parquet(r9.B2C_DIR / 'cell_to_tubule.parquet')
+    ct = pd.read_parquet(B2C_DIR / 'cell_to_tubule.parquet')
     ct['sample_norm'] = ct['sample'].str.replace('_', '', regex=False)
     ptc_prog = {}
     for sec, b2n in [('IR2A2', 'IR_2A2'), ('IR2A4', 'IR_2A4')]:
-        ac = ad.read_h5ad(r9.B2C_DIR / f'{b2n}_filtered.h5ad')
+        ac = ad.read_h5ad(B2C_DIR / f'{b2n}_filtered.h5ad')
         avail = [g for g in all_pg if g in ac.var_names]
         sec_pt = pt_df[pt_df['sample'].eq(sec)]
         f_to_uid = dict(zip(sec_pt['feature_index'].astype(int), sec_pt.index))
@@ -240,7 +270,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
             tx = np.floor(sub['x_um'].to_numpy(float) / 500.0).astype(int)
             ty = np.floor(sub['y_um'].to_numpy(float) / 500.0).astype(int)
             tdum = pd.get_dummies(pd.Series([f'{a}_{b}' for a, b in zip(tx, ty)]), drop_first=True).to_numpy(float)
-            cov = np.column_stack([pf['ptc_log_lib'].to_numpy(float), r9.bs_design(sub['depth'].to_numpy(float), 5),
+            cov = np.column_stack([pf['ptc_log_lib'].to_numpy(float), bs_design(sub['depth'].to_numpy(float), 5),
                                    row._poly_design(sub['t_blind6'].to_numpy(float), 5), tdum])
             _, _, vt = np.linalg.svd(zscore(resid(cov, pf[pnames].to_numpy(float))), full_matrices=False)
             v = vt[0].copy()
@@ -257,7 +287,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
         m2 = (pt_df['sample'].eq(sec) & pt_df['segment_class'].eq('PT-S2')).to_numpy()
         sub2 = pt_df.iloc[m2]
         xy2 = sub2[['x_um', 'y_um']].to_numpy(float)
-        cov2 = np.column_stack([sub2['log_lib'].to_numpy(float), r9.bs_design(sub2['depth'].to_numpy(float), 5),
+        cov2 = np.column_stack([sub2['log_lib'].to_numpy(float), bs_design(sub2['depth'].to_numpy(float), 5),
                                 row._poly_design(sub2['t_blind6'].to_numpy(float), 5)])
         R2 = resid(cov2, prog_df.iloc[m2][g_targets].to_numpy(float))
         R2 = (R2 - R2.mean(0)) / np.maximum(R2.std(0, ddof=1), 1e-8)
@@ -296,7 +326,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
     for sec in AKI:
         m = (pt_df['sample'].eq(sec) & pt_df['segment_class'].eq('PT-S2')).to_numpy()
         sub = pt_df.iloc[m]
-        cov = np.column_stack([sub['log_lib'].to_numpy(float), r9.bs_design(sub['depth'].to_numpy(float), 5),
+        cov = np.column_stack([sub['log_lib'].to_numpy(float), bs_design(sub['depth'].to_numpy(float), 5),
                                row._poly_design(sub['t_blind6'].to_numpy(float), 5)])
         _, _, vt = np.linalg.svd(zscore(resid(cov, prog_df.iloc[m][pnames].to_numpy(float))), full_matrices=False)
         v = vt[0].copy()
@@ -310,8 +340,8 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
         sub = pt_df.iloc[m]
         seg_d = pd.get_dummies(sub['segment_class'], drop_first=True).to_numpy(float)
         cov_no = np.column_stack([sub['log_lib'].to_numpy(float), sub['log_area'].to_numpy(float),
-                                  r9.bs_design(sub['depth'].to_numpy(float), 5), seg_d])
-        cov_fu = np.column_stack([cov_no, r9.bs_design(sub['t_blind6'].to_numpy(float), 6)])
+                                  bs_design(sub['depth'].to_numpy(float), 5), seg_d])
+        cov_fu = np.column_stack([cov_no, bs_design(sub['t_blind6'].to_numpy(float), 6)])
         Yh = X_pt_log[m][:, h_idx].toarray() / np.log(2.0)
         R_no, R_fu = resid(cov_no, Yh), resid(cov_fu, Yh)
         pr2_aki.append(1.0 - np.sum(R_fu ** 2, axis=0) / np.maximum(np.sum(R_no ** 2, axis=0), 1e-12))
@@ -322,7 +352,7 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
         tx = np.floor(sub2['x_um'].to_numpy(float) / 500.0).astype(int)
         ty = np.floor(sub2['y_um'].to_numpy(float) / 500.0).astype(int)
         tdum = pd.get_dummies(pd.Series([f'{a}_{b}' for a, b in zip(tx, ty)]), drop_first=True).to_numpy(float)
-        cov2 = np.column_stack([sub2['log_lib'].to_numpy(float), r9.bs_design(sub2['depth'].to_numpy(float), 5),
+        cov2 = np.column_stack([sub2['log_lib'].to_numpy(float), bs_design(sub2['depth'].to_numpy(float), 5),
                                 row._poly_design(sub2['t_blind6'].to_numpy(float), 5), tdum])
         v_u = v1_tub['IR2A4'] if sec == 'IR2A2' else v1_tub['IR2A2']
         pc1 = zscore(resid(cov2, prog_df.iloc[m2][pnames].to_numpy(float))) @ v_u
@@ -399,7 +429,7 @@ def draw_row_eh(fig, row_top: float, data):
     for q,lab in (((.05+b_s12)/2,'S1'),((b_s12+b_s23)/2,'S2'),((b_s23+.95)/2,'S3')):
         ax_e.text(q,high-.025,lab,ha='center',va='top',fontsize=5.5,weight='bold',color='#4A5756')
     ax_e.set(xlim=(.05,.95),ylim=(low,high),xticks=[.2,.5,.8],yticks=[0,.5,1],
-             xlabel='PT position (injury-blind)',ylabel='AKI induction (fraction of peak)')
+             xlabel='PT position',ylabel='AKI − control (fraction of peak)')
     programme_legend(ax_e, ['Fibrinogen','Spp1','KIM1','Dediff','Buse_STC','E2F'])
 
     # f — same PC1 loadings; shapes encode anatomical segments, hue encodes sign.
