@@ -9186,6 +9186,88 @@
           "target": "L-038"
         }
       ]
+    },
+    {
+      "id": "D-018",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "haao",
+        "acmsd"
+      ],
+      "title": "User selected HAAO–ACMSD relative NAD pathway RNA geography for the final Fig. 5e–g row",
+      "summary": "The user approved the HAAO–ACMSD result after the 21 Dec 2026 novelty audit (L-038, F-157): 'okay lets just go with this'. Use the continuous relative RNA deployment result, cite the Cheval 2012 endpoint precedent in Discussion, and retain the descriptive one-human-donor context and conditional/marginal detection qualification. Main panels are from own COAST data (D-017). The current Results/legend and assembly source supersede alternative lower-row candidates.",
+      "trust": "human_confirmed",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/paper/results_fig5_nad_acmsd.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-013"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-017"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-038"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-157"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-158",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "haao",
+        "acmsd",
+        "withheld_axis"
+      ],
+      "title": "Final Fig. 5 HAAO–ACMSD row uses actual withheld-axis medians and displays marginal detection baseline",
+      "summary": "Regenerated complete Draft 2 Fig.5 with biochemical fork, continuous COAST profiles and ACMSD/HAAO relative RNA ratio. Corrected earlier F-155 non-reference median that accidentally included the nonmitochondrial reference sensitivity: strict five gene-withheld median Slc6a19 +0.870, Haao +0.587, Acmsd -0.735; PT-cell Acmsd -0.707 vs reference -0.825. Final-five-bin ratio normalized to first five bins 0.0577/0.0254 mouse, 0.7572/0.9124 human. Fig.5g bars use conditional detection and circles show marginal detection from the same 100 expected-3000 count thinning draws. Figure row alignment PASS, PDF collision PASS 0 warnings and 5-pt text floor PASS. Full assembly rendered collision and new vector text floor PASS. No external evidence in figure. Current Results text and legend documented.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/paper/results_fig5_nad_acmsd.md",
+        "analysis/paper/fig5_nad_acmsd_story.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-155"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-157"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-018"
+        }
+      ]
     }
   ]
 }
