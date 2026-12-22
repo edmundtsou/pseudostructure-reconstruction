@@ -8682,6 +8682,372 @@
           "target": "G-002"
         }
       ]
+    },
+    {
+      "id": "F-149",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "transfer",
+        "position",
+        "zonation"
+      ],
+      "title": "About one in four mouse-graded PT genes keeps its place in human; the rest move, flatten or reverse",
+      "summary": "1,003 PT-enriched orthologs (both species, >20 CPM in every section, no mt). Gene is graded if S1-end vs S3-end changes >2-fold; place = area position on the COAST axis, same place = within .1. Mouse to other mouse: 99% same place, 0 reversed (n 227). Human section to section: 87/11/2/0 same/moved/flat/reversed (n 110). Mouse to human: 26/25/33/17. Human to mouse: 33/35/14/18. 208 genes graded in both mice split 57/47/69/35. Among the 104 that keep direction, place correlates .97 between mice, .55 between human sections, .11 between species; median shift .095 vs .015 and .039; of 25 moved fallers 21 persist later in human. S3-S1 change over all 1,003 genes: Spearman .97 mouse-mouse, .74 human-human, .28 mouse-human. The flat share depends on the cutoff (16/33/51% at .15/.3/.5 log2) and only 17 of 35 reversals exceed .5 log2 in both human sections (5 exceed 1). S1/S2/S3 labels show the same pattern, so do not claim a continuous axis is required. RNA; one human donor, so species and individual are not separable.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/order/transfer.py",
+        "results/paper_figures/fig5/audit_2026-12-21/order/threats.csv",
+        "results/paper_figures/fig5/audit_2026-12-21/order/fig_transfer.png"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-145"
+        },
+        {
+          "rel": "supports",
+          "target": "G-002"
+        }
+      ]
+    },
+    {
+      "id": "F-150",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "transfer",
+        "audit",
+        "truncation"
+      ],
+      "title": "Transfer result F-149 survives 14 reruns; a shallower human S3 could mimic low same-place and high flat shares, and up to 10% reversed against 17% seen",
+      "summary": "Same-place share mouse to human 23-33% (mouse-mouse 97-99% in most, 80% in tubules with S1 neighbours) when mt counts are dropped, the axis window is changed, only the cleanest half of units is used, only genes 2x above every other segment or with <25% worst-case spill-over are kept, the axis is refitted without transport or metabolism genes, and each species keeps its own axis. Stacked worst case: a mouse kidney cut at t .7, blurred .15, given 30% average-PT background and gradients x.55 reads 29/18/52/2, so same-place and flat shares alone are not proof; cuts at .7 or later never exceed 5% reversed. Harsher truncation alone (mouse cut and stretched) reads 37/30/26/7 at t .5 and 28/32/29/10 at t .4, so a very short human axis is the one threat that comes close; observed reversals are 17%. Human sections do contain S3-like tubules: SLC22A7, AGT, SATB2 and SLC23A3 rise 1.6-3.2 log2 in both. Late mouse genes (n 102) are 40% flat in human vs 26% of early ones, so shallow S3 sampling may inflate flat. Allowing the best mouse window plus one knot chosen to maximise agreement leaves at most 47% in the same place.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/order/threats.py",
+        "results/paper_figures/fig5/audit_2026-12-21/order/truncation.py",
+        "results/paper_figures/fig5/audit_2026-12-21/order/worst_null.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-149"
+        }
+      ]
+    },
+    {
+      "id": "F-151",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "audit",
+        "corrections"
+      ],
+      "title": "Human-mouse audit 2026-12-21: which earlier entries hold, and the wording that is safe",
+      "summary": "HOLDS: human PT gradients about half as large overall (ratio .55 over 3,943 orthologs, .42-.63); 52 of 190 twofold mouse genes change <1.3-fold in both human sections (ALPL; SMCT2 is nearly flat, not one of the 52; drop CYP24A1); SGLT2-SGLT1 switch about .35 mouse, .69 human; 12 of 13 amino acid transporters keep their S1-S3 trend (say trend, not shape); 18 reversals pass every check (MIOX, DCXR, UGT3A1, SLC10A2, SLC16A9, SLC17A3, VNN1, APOC3, REEP6 and others) with no shared function; cortical CNT intercalated cells AE1-leaning in human, pendrin-leaning in mouse; Spp1 along DCT1; Clu along CNT in cortex only. NARROWED: F-143/F-144 late handover is part of a general lag of early genes (warp from other genes predicts .55), not a transporter block; F-145 rising pairs use 17 not 23 genes (33 of 136); F-131 whole-nephron transport advantage does not hold distal-only; F-071 two thirds of human-invented genes are undetected in mouse; F-069 15/15 shape-locked is false; F-038 apical-move basolateral-anchored fails; F-052 Umod/Egf reversal and F-055 Ckb and CNT-CCD shifts fail (mouse medulla mixed in); F-130 re-proportioning stays untestable as F-134 says. F-136/F-138: PCK1 peaks in S2 in mouse, not with SGLT2; the PCK1 direction change is real but the gene is acutely regulated.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/results.json",
+        "results/paper_figures/fig5/audit_2026-12-21/reversal/REPORT.md",
+        "results/paper_figures/fig5/audit_2026-12-21/glucose/REPORT.md",
+        "results/paper_figures/fig5/audit_2026-12-21/transmet/REPORT.md",
+        "results/paper_figures/fig5/audit_2026-12-21/distal/REPORT.md",
+        "results/paper_figures/fig5/audit_2026-12-21/foundation/REPORT.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-136"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-138"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-130"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-131"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-132"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-142"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-143"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-144"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-145"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-146"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-148"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-122"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-126"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-134"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-038"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-052"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-055"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-060"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-069"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-071"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-027"
+        },
+        {
+          "rel": "reviews",
+          "target": "X-018"
+        }
+      ]
+    },
+    {
+      "id": "F-152",
+      "kind": "retracted",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "draft2",
+        "retraction"
+      ],
+      "title": "RETRACTED: four statements in the Draft 2 Fig. 5 text (organic anion switch, fatty-acid metabolism, bile acid exclusion, inositol score inside S2)",
+      "summary": "Draft 2 says the OAT3-OAT2 switch moved earlier in human, Hallmark fatty-acid metabolism is laid out differently, bile acid was excluded for too few measured genes, and a three-gene inositol score reverses inside S2.",
+      "trust": "retracted",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/paper/results_fig5_draft2_complete.md",
+        "results/paper_figures/fig5/audit_2026-12-21/results.json"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-151"
+        }
+      ],
+      "why_wrong": "OAT3-OAT2 does not move (-.07 to +.01 across definitions); OAT2 rises earlier in human on the log scale only. The fatty-acid difference rests on Vnn1 and Hpgd. Bile acid meets the Methods coverage rule (13 of 20). The S2 inositol score averages MIOX in mouse with DCXR in human; inside S2 only MME and PCK1 reverse gene by gene. Also 452 should be 448, 182 undecided genes are unreported, and 51 of 452 does not support its sentence. Manuscript text not yet changed.",
+      "superseded_by": "F-151"
+    },
+    {
+      "id": "F-153",
+      "kind": "retracted",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "so_what",
+        "retraction"
+      ],
+      "title": "RETRACTED: So What figure (b6c9cc5) panel g as a human claim; panel f overstated",
+      "summary": "Panel f says intracellular modules re-pair across a locked transport backbone; panel g says mouse injury losses map onto the human PT layout.",
+      "trust": "retracted",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig5_sowhat_story.py",
+        "results/paper_figures/fig5/audit_2026-12-21/order/sowhat.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-149"
+        }
+      ],
+      "why_wrong": "Panel g: injury change follows the mouse gradient (r -.34; -.31 given human) and says nothing about human layout (r -.14; .00 given mouse), n 473. Panel f used hand-picked modules: by class, 17% of SLC, 37% of metabolic and 23% of other genes flip against SGLT2, so transport is not locked and the contrast is modest.",
+      "superseded_by": "F-149"
+    },
+    {
+      "id": "X-033",
+      "kind": "dead_end",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "labels",
+        "continuous_axis"
+      ],
+      "title": "No surviving human-mouse PT result requires a continuous axis: S1/S2/S3 labels show every one of them",
+      "summary": "Every audit block checked segment means beside COAST position. Gradient flattening, flat genes, the SGLT switch, reversals and the transfer table are all visible with labels; COAST gives one shared scale and finer placement, not detection.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/results.json"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-149"
+        }
+      ],
+      "reopen_if": "a result inside one segment label that replicates in both sections of each species and at gene level"
+    },
+    {
+      "id": "L-037",
+      "kind": "literature_review",
+      "area": "literature",
+      "topic": [
+        "novelty",
+        "zonation",
+        "species",
+        "fig5"
+      ],
+      "title": "Cheval 2012 (read in full) and the 2026 Nature human liver atlas (species-comparison Results only): species divergence of nephron and lobule layout is known; PT place transfer against a replicate baseline is not found",
+      "summary": "Cheval 2012 PLoS ONE e46876 (read in full): pooled SAGE of glomerulus and 7 segments incl. S1 and S3, no S2. >40% of 3,823 orthologs have negative r between species, <10% r>0.7; conserved genes are enriched for transport; its only within-species check was one extra pair of outer medullary collecting duct libraries (higher intraspecies than interspecies reproducibility), and it states 'we could not conclude on the reproducibility of gene profiling'; ends 'much caution should be taken when extrapolating results from mouse kidney to human kidney'. So divergence, the caution and transport enrichment are prior art. Liver atlas 2026 Nature s41586-026-10377-y (Results through the species comparison read; Discussion, Methods and supplement NOT read): portal bias mouse vs human Spearman R = 0.15, with named genes switching side incl. VNN1. Whether it reports a within-species baseline was not checked. Our addition: position inside the PT, a mouse-mouse and human-human baseline for gene position, and the split into same, moved, flat, reversed. Web searches 2026-12-21 found no paper doing this; three searches only, so say 'to our knowledge'.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/order/transfer.csv"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-149"
+        },
+        {
+          "rel": "supports",
+          "target": "L-028"
+        }
+      ]
+    },
+    {
+      "id": "Q-018",
+      "kind": "open_question",
+      "area": "cross_species",
+      "topic": [
+        "truncation",
+        "S3",
+        "human"
+      ],
+      "title": "How deep into S3 do the two human cortical sections reach on the mouse scale?",
+      "summary": "The human S1-to-S3 change matches mouse .05 to anywhere between .4 and .9 almost equally (r .44-.47), so the end point is not determined by our data. This sets how much of the flat class is sampling. A human section with outer stripe would answer it.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/order/truncation.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-150"
+        }
+      ]
+    },
+    {
+      "id": "F-154",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "audit"
+      ],
+      "title": "Second-reader audit of S1-block split candidate: split survives clean tubules, no-S1-neighbour tubules, PT single cells, and S1/S2/S3 labels (r=0.95-0.99), but 8 of 12 kept genes fail mouse-end or non-PT background checks",
+      "summary": "Completed all 5 open checks in s1_block_split/NOTES.md on the 24 mouse S1-block genes (12 kept, 9 off, 3 between). Across all 24 genes, human log2 share kept correlates r=0.991 in cleanest half of units, r=0.973 in late tubules with <=10% S1 neighbours, r=0.948 in Visium HD PT-assigned single cells, and r=0.991 in discrete PT-S3/PT-S1 labels (12/12 kept, 8/9 off), confirming X-033. The 9 off genes (Slc5a2, Slc7a8, Slc7a7, Slc34a3, Slc3a2, Prodh2, Npl, Nox4, Slc22a23) are robust across every check (8/9 in PT cells, Npl absent from cell table). However, 8 of the 12 kept genes fail strict scrutiny: (1) split.py reach<=0.42 without checking mouse S3 end admitted Akr1c18 (mouse S3/S1=39x/205x, actually S3-rising) and Mthfr (mouse S3/S1=0.55/0.35); (2) 6 kept genes have heavy non-PT background (nonPT/latePT=46-97%: Gldc 97% and falls in PT cells 0.13/0.35, Epb41l3 65%, Abcd4 62%, Cfap69 60%, Asl 49%, Mthfr 46%); (3) Cyp24a1 drops to 0.47 in clean-half H1 (already flagged in F-151). Only 4 kept genes pass every check cleanly (nonPT<=12% of late-PT): Slc5a12 (SMCT2, 1462 CPM, PT cells 0.76/0.75 vs mouse 0.01/0.01; note Gopal 2007 reported mouse SMCT2 protein across S1-S3), Gatm (3904 CPM, PT cells 0.54/0.49 vs mouse 0.01/0.00), Alpl (265 CPM, S3/S1 1.01/0.93; absent from PT cell table), and Chrna4 (45 CPM, rises ~2x in human). Own data only; one human donor.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/s1_block_split/attack_audit.py",
+        "results/paper_figures/fig5/audit_2026-12-21/s1_block_split/attack_audit.csv"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-149"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-151"
+        },
+        {
+          "rel": "supports",
+          "target": "X-033"
+        }
+      ]
     }
   ]
 }
