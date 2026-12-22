@@ -34,7 +34,7 @@ We next examined the relative expression of enzymes acting at the quinolinate br
 
 ## Expanded legend (e–g)
 
-**e,** Tryptophan catabolism at the quinolinate branch. 3-HAA, 3-hydroxyanthranilate. ACMS, aminocarboxymuconate semialdehyde. AMS, aminomuconate semialdehyde. 2-AM, 2-aminomuconate. NaMN, nicotinic acid mononucleotide. The starred ASPDH reaction is a recent human biochemical assignment from a preprint. **f,** SLC6A19, QPRT and ALDH8A1 expression profiles. **g,** HAAO, ACMSD and ASPDH expression profiles. All curves show smoothed pooled CPM in twenty bins across the PT interval 0.1–0.9, divided by each gene's peak in each section. Profile correlations are medians over five gene-withheld refits using Pearson r on log₂(CPM + 2) profiles. Blue, two control mouse kidneys. Red, two healthy cortex sections from one human donor. Comparisons are descriptive.
+**e,** Tryptophan catabolism at the quinolinate branch. 3-HAA, 3-hydroxyanthranilate. ACMS, aminocarboxymuconate semialdehyde. AMS, aminomuconate semialdehyde. 2-AM, 2-aminomuconate. NaMN, nicotinic acid mononucleotide. The ASPDH reaction follows the human biochemical assignment reported by Sassi et al. (2026, preprint). **f,** SLC6A19, QPRT and ALDH8A1 expression profiles. **g,** HAAO, ACMSD and ASPDH expression profiles. All curves show smoothed pooled CPM in twenty bins across the PT interval 0.1–0.9, divided by each gene's peak in each section. Profile correlations are medians over five gene-withheld refits using Pearson r on log₂(CPM + 2) profiles. Blue, two control mouse kidneys. Red, two healthy cortex sections from one human donor. Comparisons are descriptive.
 
 ## Novelty and limits
 

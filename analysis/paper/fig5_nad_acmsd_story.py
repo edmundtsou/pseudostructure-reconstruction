@@ -94,9 +94,8 @@ def _draw_schematic(ax: plt.Axes, *, expanded: bool = False) -> None:
         ax.text(81, 49, "ALDH8A1", va="center", fontsize=5.1, color=ACMSD_COL)
         box(59, 34, 38, 9, "2-AM", "#FDEDEC", ACMSD_COL)
         arrow(78, 34, 78, 22, ACMSD_COL)
-        ax.text(81, 28, "ASPDH*", va="center", fontsize=5.3, color=ACMSD_COL, fontweight="bold")
+        ax.text(81, 28, "ASPDH", va="center", fontsize=5.3, color=ACMSD_COL, fontweight="bold")
         box(59, 13, 38, 9, "Reduced product", "#FDEDEC", ACMSD_COL)
-        ax.text(3, 5, "*Human enzyme assignment in a 2026 preprint", fontsize=5.0, va="center")
         return
 
     box(59, 34, 38, 9, "Other catabolites", "#FDEDEC", ACMSD_COL)
