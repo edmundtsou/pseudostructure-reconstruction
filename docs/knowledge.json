@@ -9604,6 +9604,39 @@
           "target": "D-021"
         }
       ]
+    },
+    {
+      "id": "F-164",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "fig4",
+        "E2F",
+        "smoothing",
+        "peak"
+      ],
+      "title": "E2F bucket downturn is kidney-specific; pooling supports broad late-PT induction",
+      "summary": "Current v4fix COAST ref-axis PT, raw per-tubule mean log2-normalized expression of 188 measured mouse orthologs of Hallmark E2F (same set definition as Fig4e), position-matched subtraction of equal-weight control bucket means. With 12/18/24/36 equal-width bins from .05 to .95, first AKI mouse IR2A2 peaks at .762/.725/.706/.712, second IR2A4 at .838/.875/.856/.862. Equal-weight mean peak .838/.825/.856/.837 and final bin is 95/95/95/91% of that peak. In broad regions .70-.80 vs .85-.95, raw AKI-minus-control changes (late minus early) are -.0841 and +.0705 log2-normalized gene-score units. 3,000 within-kidney 500um tile bootstrap draws (resampling tiles containing either region, using summed expression and counts per region; independent draws for each kidney, seed 18) give descriptive 95% intervals [-.1213,-.0426] and [.0352,.1040], equal-weight mean -.0068 [-.0320,.0219]. Cached encoding-review smoothed E2F traces peak at .80 and right edge .94; the first downturn is attenuated, the second rises more gradually. The older cached trace provenance/estimand was not verified against this bucket score, so this comparison is qualitative. Evidence favors retaining kidney traces and reporting late induction with heterogeneous peak location; there is no consistently replicated distal fall. This is a four-kidney descriptive diagnostic, with post hoc region choice.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/fig4_draft2_assembly.py"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-162"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-061"
+        }
+      ]
     }
   ]
 }
