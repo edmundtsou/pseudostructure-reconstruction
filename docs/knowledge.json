@@ -9667,7 +9667,8 @@
           "rel": "builds_on",
           "target": "D-021"
         }
-      ]
+      ],
+      "superseded_by": "D-024"
     },
     {
       "id": "F-165",
@@ -9733,6 +9734,37 @@
         {
           "rel": "builds_on",
           "target": "F-165"
+        }
+      ]
+    },
+    {
+      "id": "D-024",
+      "kind": "decision",
+      "area": "reconstruction",
+      "topic": [
+        "draft2",
+        "manuscript",
+        "reference_axis",
+        "injury_robustness"
+      ],
+      "title": "Retain the original 3,778-gene exclusion robustness as the sole reconstruction sensitivity check",
+      "summary": "User clarified D-022: retain the original Robustness of the axis to injury Methods paragraph and Supplementary Fig.6b (3,778 injury-responsive genes excluded; control and AKI correlations reported in Draft 2). This is the only extra reconstruction robustness check requested for this paper. Keep the original two joint coordinates for all biological results including Fig.4e-h, Fig.5e-g and supplements; omit additional injury-blind, gene-half and targeted gene-withheld results. Testis remains omitted. Ordering-method and unit-of-analysis benchmarks are methodological evaluations.",
+      "trust": "human_confirmed",
+      "under": {
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [
+        "docs/paper/draft2_figure_map.md"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "supersedes",
+          "target": "D-022"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-021"
         }
       ]
     }
