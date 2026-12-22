@@ -9766,6 +9766,37 @@
           "rel": "builds_on",
           "target": "D-021"
         }
+      ],
+      "superseded_by": "D-025"
+    },
+    {
+      "id": "D-025",
+      "kind": "decision",
+      "area": "reconstruction",
+      "topic": [
+        "draft2",
+        "reference_axis",
+        "injury_robustness"
+      ],
+      "title": "Preserve Draft 2 original robustness; omit only later alternative coordinates for final biological rows",
+      "summary": "User clarified that the original robustness analyses are good, including Supplementary Fig.4 separate-condition fits and Supplementary Fig.6b original 3,778-gene injury sensitivity. Retain original Results, Methods and supplement robustness evidence. Omit the later injury-free/injury-blind and gene-half/target-withheld fit analyses used for final Fig.4e-h and Fig.5e-g and their controls. All biological findings in the new rows use the original joint reference coordinates and original labels. Testis remains omitted.",
+      "trust": "human_confirmed",
+      "under": {
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [
+        "docs/paper/draft2_figure_map.md"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "supersedes",
+          "target": "D-024"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-021"
+        }
       ]
     }
   ]
