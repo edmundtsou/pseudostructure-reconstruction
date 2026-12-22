@@ -9299,6 +9299,50 @@
           "target": "F-158"
         }
       ]
+    },
+    {
+      "id": "F-159",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "NAD",
+        "ACMSD",
+        "HAAO",
+        "ASPDH",
+        "ALDH8A1",
+        "tryptophan"
+      ],
+      "title": "Downstream ASPDH expression extends the HAAO–ACMSD Fig. 5 candidate",
+      "summary": "Current v4fix COAST own data: mouse ASPDH broadly expressed, shallow early-to-late decline (log2 CPM contrast -0.18/-0.24), human late-weighted (+0.78/+0.60). Signs survive clean tubules, neighborhood restriction and PT-cell RNA in every section across five gene-withheld axes; median PT-cell contrast -0.29/-0.22 vs +0.39/+0.48. Human curve-shape reproducibility varies; segment-level differences explain much of signal and label-adjusted held-out gain is weak. ALDH8A1 broadly expressed. 2018 human ALDH8A1 enzyme paper and 2026 Sassi bioRxiv preprint (doi:10.64898/2026.06.05.730449) place ASPDH downstream of ALDH8A1 in tryptophan catabolism; ASPDH assignment provisional. No explicit joint continuous human–mouse PT study located in focused follow-up; ACMSD remains primary reversal. Own mouse AKI PT-S3 ASPDH 102/100 to 7/12 CPM, HAAO 537/581 to 78/109; prior IRI decreases known. Two mice per condition and one human donor. Expanded candidate uses six ordinary fraction-of-peak CPM curves; no functional flux inference.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/paper/results_fig5_nad_acmsd_expanded.md",
+        "analysis/paper/fig5_nad_branch_audit.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-018"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-019"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-157"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-038"
+        }
+      ]
     }
   ]
 }

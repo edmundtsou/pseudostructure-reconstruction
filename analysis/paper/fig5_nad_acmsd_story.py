@@ -4,6 +4,7 @@
 Own COAST data (D-017), with prior-art audit in L-038. Panel e depicts the
 biochemical branch; f shows pathway context and g shows HAAO and ACMSD
 expression along the PT. All curves use the same fraction-of-peak scale.
+The expanded candidate also displays ALDH8A1 and ASPDH.
 """
 from __future__ import annotations
 
@@ -55,7 +56,7 @@ def _compute_profiles(results: Path) -> tuple[np.ndarray, np.ndarray, pd.Index]:
     return t_grid, V, gg
 
 
-def _draw_schematic(ax: plt.Axes) -> None:
+def _draw_schematic(ax: plt.Axes, *, expanded: bool = False) -> None:
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.axis("off")
@@ -85,6 +86,15 @@ def _draw_schematic(ax: plt.Axes) -> None:
     ax.text(25, 49, "QPRT, via NaMN", va="center", fontsize=5.1, color="#31776E")
     arrow(78, 55, 78, 43, ACMSD_COL)
     box(3, 34, 38, 9, "NAD⁺", "#E8F8F5", "#31776E")
+    if expanded:
+        ax.text(81, 49, "ALDH8A1", va="center", fontsize=5.1, color=ACMSD_COL)
+        box(59, 34, 38, 9, "2-AM", "#FDEDEC", ACMSD_COL)
+        arrow(78, 34, 78, 22, ACMSD_COL)
+        ax.text(81, 28, "ASPDH*", va="center", fontsize=5.3, color=ACMSD_COL, fontweight="bold")
+        box(59, 13, 38, 9, "Reduced product", "#FDEDEC", ACMSD_COL)
+        ax.text(3, 5, "*Human enzyme assignment in a 2026 preprint", fontsize=5.0, va="center")
+        return
+
     box(59, 34, 38, 9, "Other catabolites", "#FDEDEC", ACMSD_COL)
 
     ax.plot([3, 97], [30, 30], color="#DDDDDD", lw=0.6)
@@ -98,7 +108,7 @@ def _draw_schematic(ax: plt.Axes) -> None:
     arrow(46, 7, 58, 7)
 
 
-def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
+def render(results: Path, out: Path, *, audit_layout: bool = False, expanded: bool = False) -> None:
     t_grid, V, gg = _compute_profiles(results)
 
     plt.rcParams.update({
@@ -118,8 +128,8 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
     # =========================================================================
     # PANEL e: Biochemical-spatial schematic
     # =========================================================================
-    ax_e = mm(fig, 5, 9, 57, 75)
-    _draw_schematic(ax_e)
+    ax_e = mm(fig, 5, 9, 54 if expanded else 57, 75)
+    _draw_schematic(ax_e, expanded=expanded)
 
     # =========================================================================
     # PANELS f and g: Standard normalized gene-expression profiles
@@ -127,22 +137,34 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
     metrics = pd.read_csv(results / "paper_figures/fig5/theme_audit/axis_metrics.csv.gz",
                           usecols=["gene", "axis", "r_log"])
     withheld_r = metrics.loc[~metrics.axis.isin(["reference", "nonmito"])].groupby("gene").r_log.median()
-    panel_genes = [
-        ("Slc6a19", "SLC6A19 (Trp uptake)", (68, 46, 114, 70), False),
-        ("Qprt", "QPRT", (68, 14, 114, 38), True),
-        ("Haao", "HAAO", (132, 46, 178, 70), False),
-        ("Acmsd", "ACMSD", (132, 14, 178, 38), True),
-    ]
+    if expanded:
+        panel_genes = [
+            ("Slc6a19", "SLC6A19 (Trp uptake)", (64, 49, 96, 70), False),
+            ("Qprt", "QPRT", (105, 49, 137, 70), False),
+            ("Aldh8a1", "ALDH8A1", (146, 49, 178, 70), False),
+            ("Haao", "HAAO", (64, 14, 96, 35), True),
+            ("Acmsd", "ACMSD", (105, 14, 137, 35), True),
+            ("Aspdh", "ASPDH", (146, 14, 178, 35), True),
+        ]
+        letters = [(1.5, 84.5, "e"), (56.5, 84.5, "f"), (56.5, 44.5, "g")]
+        headings = [(121, 79.5, "Pathway context"), (121, 44.0, "Branch-point and downstream profiles")]
+    else:
+        panel_genes = [
+            ("Slc6a19", "SLC6A19 (Trp uptake)", (68, 46, 114, 70), False),
+            ("Qprt", "QPRT", (68, 14, 114, 38), True),
+            ("Haao", "HAAO", (132, 46, 178, 70), False),
+            ("Acmsd", "ACMSD", (132, 14, 178, 38), True),
+        ]
+        letters = [(1.5, 84.5, "e"), (60.0, 84.5, "f"), (119.0, 84.5, "g")]
+        headings = [(91, 79.5, "Pathway context"), (155, 79.5, "HAAO and ACMSD profiles")]
     profile_axes = []
-    fig.text(91 / W, 79.5 / H, "Pathway context", ha="center", va="bottom",
-             fontsize=6.4, fontweight="bold")
-    fig.text(155 / W, 79.5 / H, "HAAO and ACMSD profiles", ha="center", va="bottom",
-             fontsize=6.4, fontweight="bold")
+    for x_mm, y_mm, title in headings:
+        fig.text(x_mm / W, y_mm / H, title, ha="center", va="bottom", fontsize=6.4, fontweight="bold")
 
     for gene, title, coords, is_bottom in panel_genes:
         ax = mm(fig, *coords)
         profile_axes.append(ax)
-        stat_txt = f"Withheld r = {withheld_r.loc[gene]:+.2f}" if gene != "Qprt" else "Pan-PT RNA"
+        stat_txt = f"Withheld r = {withheld_r.loc[gene]:+.2f}" if gene not in {"Qprt", "Aldh8a1"} else "Broad PT RNA"
         gi = gg.get_loc(gene)
         for s in range(4):
             prof = V[s, gi]
@@ -155,7 +177,7 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
         ax.set_xticks([0.1, 0.5, 0.9])
         ax.set_xticklabels(["0.1", "0.5", "0.9"] if is_bottom else [])
         ax.set_yticks([0.0, 0.5, 1.0])
-        ax.set_yticklabels(["0", "0.5", "1"])
+        ax.set_yticklabels(["0", "0.5", "1"] if not expanded or coords[0] == 64 else [])
         ax.tick_params(labelsize=5.0, length=2.0)
         t_col = ACMSD_COL if gene == "Acmsd" else "#111111"
         ax.set_title(title, fontsize=5.4, fontweight="bold", color=t_col, pad=2.5)
@@ -167,7 +189,8 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
                 fontsize=5.0, fontweight="bold" if gene == "Acmsd" else "normal",
                 color=ACMSD_COL if gene == "Acmsd" else "#444444",
                 bbox=dict(fc="white", ec="none", alpha=0.75, pad=0.4))
-        ax.set_ylabel("Fraction of peak", fontsize=5.3, labelpad=1.5)
+        if not expanded or coords[0] == 64:
+            ax.set_ylabel("Fraction of peak", fontsize=5.3, labelpad=1.5)
         if is_bottom:
             ax.set_xlabel("PT pseudospace", fontsize=5.1, labelpad=1.5)
 
@@ -200,16 +223,17 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
     pd.DataFrame(source_rows).to_csv(out / "profiles.csv", index=False)
 
     # Panel letters
-    for x_mm, y_mm, ch in [(1.5, 84.5, "e"), (60.0, 84.5, "f"), (119.0, 84.5, "g")]:
+    for x_mm, y_mm, ch in letters:
         fig.text(x_mm / W, y_mm / H, ch, fontsize=9, fontweight="bold", va="top")
 
     if audit_layout:
         from audit_panel_alignment import require_matplotlib_panel_alignment
-        ids = dict(zip(profile_axes, ["f1", "f2", "g1", "g2"]))
+        rows = [["f1", "f2", "f3"], ["g1", "g2", "g3"]] if expanded else [["f1", "g1"], ["f2", "g2"]]
+        columns = [list(pair) for pair in zip(*rows)]
+        ids = dict(zip(profile_axes, ["f1", "f2", "f3", "g1", "g2", "g3"] if expanded else ["f1", "f2", "g1", "g2"]))
         require_matplotlib_panel_alignment(
             fig, axes=list(ids), panel_ids=ids,
-            row_groups=[["f1", "g1"], ["f2", "g2"]],
-            column_groups=[["f1", "f2"], ["g1", "g2"]],
+            row_groups=rows, column_groups=columns,
             json_out=out / "fig5_nad_row.alignment.json", strict=True,
         )
 
@@ -226,11 +250,12 @@ def main() -> None:
     parser.add_argument("--results-root", default=None)
     parser.add_argument("--draft-figures", type=Path, default=None, help="Assemble full Fig. 5 with Draft 2 a-d")
     parser.add_argument("--audit-layout", action="store_true", help="Run Nature figure alignment audit")
+    parser.add_argument("--expanded", action="store_true", help="Include the downstream catabolic branch candidate")
     args = parser.parse_args()
     results = _resolve_results_root(args.results_root)
-    out = results / "paper_figures/fig5/nad_acmsd_story"
+    out = results / "paper_figures/fig5" / ("nad_acmsd_expansion" if args.expanded else "nad_acmsd_story")
     out.mkdir(parents=True, exist_ok=True)
-    render(results, out, audit_layout=args.audit_layout)
+    render(results, out, audit_layout=args.audit_layout, expanded=args.expanded)
     if args.draft_figures is not None:
         assemble_figure(args.draft_figures, out, row_stem="fig5_nad_row", full_stem="fig5_nad_complete")
         print(f"Saved {out / 'fig5_nad_complete.png'}")
