@@ -9115,6 +9115,77 @@
           "target": "F-149"
         }
       ]
+    },
+    {
+      "id": "L-038",
+      "kind": "literature_review",
+      "area": "literature_review",
+      "topic": [
+        "haao",
+        "acmsd",
+        "nad_biosynthesis",
+        "novelty"
+      ],
+      "title": "HAAO–ACMSD novelty audit: ACMSD endpoint reversal has a 2012 direct precedent; continuous relative expression geography is the narrower opportunity",
+      "summary": "21 Dec 2026 audit of Europe PMC (313 deduplicated candidate records), PubMed, OpenAlex, publisher full-text extracts, preprints and public kidney tables. Original Cheval 2012 Table S1 verified in publisher XLS: ACMSD S1/S3 human 0.23/0.44, mouse 2.03/1.33 SAGE tags per 10k; HAAO human 0.69/0.87, mouse 7.99/4.51, sparse pooled libraries. Thus ACMSD directional contrast is prior data, while old HAAO differs and old ACMSD/HAAO ratios rise in both species. Modern Chen male/female microdissection shows strong early Acmsd and late Haao, rat KTEA protein shows S2-high Acmsd and progressively rising Haao. Wang 2023 CKJ demonstrated both proteins in human PT; Yang 2024 demonstrated mouse PT HAAO/QPRT; Ikeda 1965, Pucci 2007, Katsyuba 2018 and Palzer 2018 establish branch regulation, tissue activity and species variation. 2026 Gong sex study and Saade QA-injury study qualify functional extrapolation. No explicit continuous human–mouse comparison of relative HAAO–ACMSD RNA geography was found in examined material. Cite prior endpoint data; claim incremental continuous localization only, with one human donor, label-adjusted gain, no functional flux inference.",
+      "trust": "measured",
+      "under": {},
+      "sources": [
+        "docs/results/haao-acmsd-novelty-audit.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-132"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-155"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-037"
+        }
+      ]
+    },
+    {
+      "id": "F-157",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "haao",
+        "acmsd",
+        "nad_biosynthesis",
+        "fig5",
+        "audit"
+      ],
+      "title": "Independent HAAO–ACMSD audit: endpoint-eligible Lake donors 11/13 positive ACMSD; co-detection difference dominated by marginal ACMSD abundance",
+      "summary": "Current v4fix COAST validation. Re-extracted Lake normal cortex, raw non-MT CPM, >=30 nuclei per endpoint: ACMSD S3/S1 positive 11/13 (6/6 women, 5/7 men), median log2 +0.373; HAAO 13/13 (+0.805); QPRT 7/13 (+0.014). Earlier 10/10 ACMSD holds when >=30 nuclei in all three labels. Independent 100-replicate binomial thinning to expected 3000 counts per tubule confirms P(ACMSD>0|HAAO>=2) 0.193/0.204 mouse vs 0.768/0.782 human; marginal P(ACMSD>0) 0.216/0.225 vs 0.749/0.742, conditional/marginal 0.894/0.906 vs 1.026/1.055. CPM Spearman at >=3000 counts -0.101/-0.116 vs +0.052/+0.064: weak association sign change, large abundance shift. ACMSD is direction-reversed by S3-vs-S1 labels; modest label-adjusted continuous held-out prediction gain .0067-.0213 in all sections/fits, identical-S2 criterion fails. Figure should label RNA ratio and conditional detection baseline, soften brake-OFF wording. The main expression reversal survives but preferential co-expression is weak and metabolic flux unmeasured.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "docs/results/haao-acmsd-novelty-audit.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "F-155"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-132"
+        },
+        {
+          "rel": "builds_on",
+          "target": "L-038"
+        }
+      ]
     }
   ]
 }
