@@ -9829,6 +9829,67 @@
           "target": "F-165"
         }
       ]
+    },
+    {
+      "id": "D-027",
+      "kind": "decision",
+      "area": "aki_injury",
+      "topic": [
+        "draft2",
+        "fig4",
+        "nb_gam"
+      ],
+      "title": "Use COAST NB-GAM curves for the Figure 4e stacked profiles",
+      "summary": "User identified fig4_profiles_full as the desired figure and asked for GAM-based panel e. The six program profiles use the original COAST PT coordinate, with individual kidney fits from the COAST count GAM applied to constituent genes and position-matched control subtraction. This replaces the binned profiles from F-165 for panel e; retained panels f-h are on the original reference coordinate.",
+      "trust": "human_confirmed",
+      "under": {
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [
+        "analysis/paper/fig4_draft2_assembly.py"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-025"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-023"
+        }
+      ]
+    },
+    {
+      "id": "F-166",
+      "kind": "finding",
+      "area": "aki_injury",
+      "topic": [
+        "fig4",
+        "nb_gam",
+        "injury_programs"
+      ],
+      "title": "Fig.4e GAM profiles retain early fibrinogen/Spp1 versus late injury programs",
+      "summary": "Applied COAST fit_curves to individual constituent genes (10 knots, shared smoothing/dispersion across four kidneys, raw counts and full library offset) on original COAST PT coordinate, 201 points from .0519 to .95; mean log2(fitted CP10k+1) across constant program membership, subtract mean of both controls at each position, scale by mean AKI peak. All member fits complete: Fibrinogen 3/3, Spp1 1/1, KIM1 1/1, dediff 4/4, STC 4/4, Hallmark E2F 188/188. Mean AKI peaks fibrinogen .3258, Spp1 .3707, E2F .8377, KIM1 .8422, dediff .8916, STC .9500 (right edge). Individual E2F peaks .775 and .950: characterize as late induction, not a replicated distal downturn. The 753-gene panel h and individual gene stats reproduce F-165. Local results/paper_figures/fig4/encoding_review/fig4_profiles_full.png is refreshed from reference GAM data; fig4e_gam_source_data.csv and fig4e_gam_summary.json record the values. Alignment, 5pt vector text and PDF collision audits passed. Descriptive two mice per condition.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast"
+      },
+      "sources": [
+        "analysis/paper/fig4_draft2_assembly.py"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-027"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-165"
+        }
+      ]
     }
   ]
 }

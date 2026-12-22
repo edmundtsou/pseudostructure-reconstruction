@@ -174,6 +174,53 @@ def plot_source_ad(fig, rgb: np.ndarray) -> float:
     return top
 
 
+def injury_program_curves(pt_df, counts, genes, hallmark_e2f):
+    """Fit the six panel-e programs on the original COAST PT coordinate."""
+    import coast
+
+    programs = {p: PROG_DEFS[p] for p in ('Fibrinogen', 'Spp1', 'KIM1', 'Dediff')}
+    programs.update(Buse_STC=BUSE_STC, E2F=hallmark_e2f)
+    selected = sorted(set().union(*map(set, programs.values())))
+    indices = pd.Index(genes).get_indexer(selected)
+    if (indices < 0).any():
+        raise ValueError('A required injury-program gene is absent from the counts')
+    obs = pt_df[['sample', 't_ref']].copy()
+    obs['library'] = np.asarray(counts.sum(1)).ravel()
+    a = ad.AnnData(counts[:, indices].astype(np.float32), obs=obs,
+                   var=pd.DataFrame(index=selected))
+    a.layers['counts'] = a.X
+    limits = np.percentile(obs['t_ref'], [5, 95])
+    section_ranges = obs.groupby('sample', observed=True)['t_ref'].agg(['min', 'max'])
+    lo = max(.05, limits[0], section_ranges['min'].max())
+    hi = min(.95, limits[1], section_ranges['max'].min())
+    fitted = coast.tl.fit_curves(a, selected, x='t_ref', sample_key='sample',
+                                 library='library', limits=(lo, hi), n_points=201,
+                                 n_jobs=6)
+    # fit_curves returns log2 fitted counts per 10,000. Keep the same +1
+    # transform as the per-tubule log-normalized scores used in panels f–h.
+    fitted = np.logaddexp(0, fitted * np.log(2)) / np.log(2)
+    grid = fitted.columns.to_numpy(float)
+    curves = {}
+    for program, members in programs.items():
+        profiles = np.stack([fitted.loc[s].loc[members].to_numpy(float) for s in ALL_SEC])
+        complete = np.isfinite(profiles).all(axis=(0, 2))
+        if not complete.any():
+            raise ValueError(f'No complete GAM profiles for {program}')
+        if not complete.all():
+            dropped = np.asarray(members)[~complete]
+            print(f'[Fig 4e] {program}: incomplete GAMs for {", ".join(dropped)}')
+        profiles = profiles[:, complete].mean(1)
+        reference = profiles[:2].mean(0)
+        induction = profiles - reference
+        peak = float(induction[2:].mean(0).max())
+        if peak <= 0:
+            raise ValueError(f'No positive mean induction for {program}')
+        curves[program] = {'ctrl': induction[:2] / peak, 'aki': induction[2:] / peak}
+        position = float(grid[np.argmax(induction[2:].mean(0))])
+        print(f'[Fig 4e] {program}: {int(complete.sum())}/{len(members)} genes, mean AKI peak {position:.4f}')
+    return grid, curves
+
+
 def compute_row_data(results_root: Path, axis_path: Path | None = None):
     """Compute all data for panels e, f, g, h from current pinned v4fix COAST + bin2cell PT_cell_only."""
     ps_all = pd.read_parquet(results_root / 'coast_runs/aki/04_pseudospace/pseudospace.parquet')
@@ -211,41 +258,13 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
     _orth = pd.read_csv(results_root / 'package_pseudospace/runs/hvm/00_ortholog_space/shared_orthologs.csv')
     hallmark_e2f = sorted(set(_orth.loc[_orth['human_symbol'].isin(_hm[_e2f_key]), 'mouse_symbol']) & set(var_names))
 
-    all_pg = sorted({g for gs in PROG_DEFS.values() for g in gs} | set(BUSE_STC) | set(hallmark_e2f))
+    all_pg = sorted({g for gs in PROG_DEFS.values() for g in gs})
     pg_idx = [np.where(var_names == g)[0][0] for g in all_pg]
     expr_pg = pd.DataFrame(X_pt_log[:, pg_idx].toarray() / np.log(2.0), index=pt_df.index, columns=all_pg)
     prog_df = pd.DataFrame({k: expr_pg[gs].mean(1) for k, gs in PROG_DEFS.items()}, index=pt_df.index)
-    prog_df['Buse_STC'] = expr_pg[BUSE_STC].mean(1)
-    prog_df['E2F_hallmark'] = expr_pg[hallmark_e2f].mean(1)
-
-    # Panel e curves: reference COAST PT axis + position-matched AKI - Control (matching Fig. 4a-d), scaled 0-1 to peak
-    b_s12 = float(0.5 * (pt_df.loc[pt_df['segment_class'].eq('PT-S1'), 't_ref'].quantile(0.90) +
-                         pt_df.loc[pt_df['segment_class'].eq('PT-S2'), 't_ref'].quantile(0.10)))
-    b_s23 = float(0.5 * (pt_df.loc[pt_df['segment_class'].eq('PT-S2'), 't_ref'].quantile(0.90) +
-                         pt_df.loc[pt_df['segment_class'].eq('PT-S3'), 't_ref'].quantile(0.10)))
-    bins = np.linspace(0.05, 0.95, 19)
-    bin_c = 0.5 * (bins[:-1] + bins[1:])
-    e_progs = ['Fibrinogen', 'Spp1', 'KIM1', 'Dediff', 'Buse_STC', 'E2F']
-    e_curves = {p: {} for p in e_progs}
-    for p in e_progs:
-        col_p = 'E2F_hallmark' if p == 'E2F' else p
-        raw_aki, raw_ctrl = [], []
-        for secs, lst in [(AKI, raw_aki), (CTRL, raw_ctrl)]:
-            for sec in secs:
-                ms = pt_df['sample'].eq(sec).to_numpy()
-                ts = pt_df.loc[ms, 't_ref'].to_numpy(float)
-                vs = prog_df[col_p].iloc[ms].to_numpy(float)
-                lst.append([np.nanmean(vs[(ts >= bins[i]) & (ts < bins[i + 1])]) for i in range(len(bin_c))])
-        ctrl_arr = np.array(raw_ctrl)
-        ctrl_bin_mean = np.nanmean(ctrl_arr, axis=0)
-        aki_diff = np.array(raw_aki) - ctrl_bin_mean[None, :]
-        ctrl_diff = ctrl_arr - ctrl_bin_mean[None, :]
-        peak = max(float(np.nanmax(np.nanmean(aki_diff, axis=0))), 1e-6)
-        e_curves[p]['aki'] = aki_diff / peak
-        e_curves[p]['ctrl'] = ctrl_diff / peak
-        if p == 'E2F':
-            pk_pos = float(bin_c[int(np.nanargmax(np.nanmean(aki_diff, axis=0)))])
-            print(f'[Fig 4e] Hallmark E2F ({len(hallmark_e2f)} genes) ref-axis AKI-Ctrl peak at t={pk_pos:.2f}')
+    # Match the control-referenced segment boundaries of panels a–d.
+    b_s12, b_s23 = 0.331, 0.664
+    bin_c, e_curves = injury_program_curves(pt_df, X_pt_cnt, var_names, hallmark_e2f)
 
     # Panel f pan-PT PC1 loadings in strict PT_cell_only
     ct = pd.read_parquet(B2C_DIR / 'cell_to_tubule.parquet')
@@ -428,7 +447,8 @@ def draw_programs(fig, plot_top, plot_h, b_s12, b_s23, bin_c, e_curves):
                 ax.plot(bin_c, curve, c=col, ls=ls, lw=.8)
         k = int(np.nanargmax(mean[p]))
         peaks.append((bin_c[k], mean[p][k]))
-        ax.plot(*peaks[-1], marker='o', ms=3.1, mfc='white', mec='#222222', mew=.65, ls='none', zorder=6)
+        ax.plot(*peaks[-1], marker='o', ms=3.1, mfc='white', mec='#222222', mew=.65,
+                ls='none', zorder=6, clip_on=False)
         ax.set(xlim=(.05, .95), ylim=ylim, yticks=[0, 1], xticks=[.2, .5, .8])
         ax.tick_params(labelsize=5, length=1.3)
         ax.tick_params(axis='y', pad=1)
