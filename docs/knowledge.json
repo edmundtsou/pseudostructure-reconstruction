@@ -9798,6 +9798,37 @@
           "target": "D-021"
         }
       ]
+    },
+    {
+      "id": "D-026",
+      "kind": "decision",
+      "area": "aki_injury",
+      "topic": [
+        "draft2",
+        "fig4",
+        "supp_fig8",
+        "spatial_cv"
+      ],
+      "title": "Omit spatially held-out prediction from Draft 2",
+      "summary": "User removed the spatially held-out prediction portion because it is insufficiently important for this paper. Omit the AKI S2 predictive-gain Results sentence, corresponding Methods, and prediction-gain panel in Supp.Fig.8. Retain the original-coordinate injury-program profiles, PT-cell residual PCA, per-kidney residual spatial correlations and gene-level spatial clustering. D-025 remains in force.",
+      "trust": "human_confirmed",
+      "under": {
+        "paper_story": "draft2_2026-12-19"
+      },
+      "sources": [
+        "docs/paper/draft2_figure_map.md"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-025"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-165"
+        }
+      ]
     }
   ]
 }
