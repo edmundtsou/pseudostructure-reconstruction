@@ -9268,6 +9268,37 @@
           "target": "D-018"
         }
       ]
+    },
+    {
+      "id": "D-019",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "fig5",
+        "haao",
+        "acmsd",
+        "figure_design"
+      ],
+      "title": "User requested only standard logged counts or fraction profiles for the selected HAAO–ACMSD Figure 5 row",
+      "summary": "User 2026-12-21: 'why are you doing all this ratio and detection percentage. just stick with the standard logged counts or fraction'. This supersedes the display choices in F-158. Selected Fig.5e–g retains schematic, panel f SLC6A19/QPRT RNA profiles and panel g HAAO/ACMSD RNA profiles, all on the standard per-section fraction-of-peak CPM scale. Drop ratio and conditional/marginal detection plots and their Results/legend text. Audit findings in F-157 are prior checks, not the main display. Own cohort per D-017.",
+      "trust": "human_confirmed",
+      "under": {
+        "method": "coast"
+      },
+      "sources": [
+        "docs/paper/results_fig5_nad_acmsd.md"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-018"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-158"
+        }
+      ]
     }
   ]
 }

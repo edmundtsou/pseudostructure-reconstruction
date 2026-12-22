@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Figure 5e-g: relative axial RNA deployment of HAAO and ACMSD.
 
-Own COAST data (D-017), with prior-art and co-detection audit in L-038/F-157.
-Panel e depicts the biochemical branch and observed RNA weighting; f shows
-section-normalized profiles; g shows the RNA ratio and depth-matched detection
-with its marginal baseline.
+Own COAST data (D-017), with prior-art audit in L-038. Panel e depicts the
+biochemical branch; f shows pathway context and g shows HAAO and ACMSD
+expression along the PT. All curves use the same fraction-of-peak scale.
 """
 from __future__ import annotations
 
@@ -35,7 +34,7 @@ def mm(fig, x0, y0, x1, y1):
     return fig.add_axes([x0 / width, y0 / height, (x1 - x0) / width, (y1 - y0) / height])
 
 
-def _compute_profiles(results: Path) -> tuple[np.ndarray, np.ndarray, pd.Index, pd.DataFrame]:
+def _compute_profiles(results: Path) -> tuple[np.ndarray, np.ndarray, pd.Index]:
     ps, _, x, gg = load_run(results, "hvm", counts=True)
     gg = pd.Index(gg)
     lib = np.asarray(x.sum(1)).ravel()
@@ -53,29 +52,7 @@ def _compute_profiles(results: Path) -> tuple[np.ndarray, np.ndarray, pd.Index, 
     k = np.array([0.25, 0.5, 0.25])
     V = np.apply_along_axis(lambda z: np.convolve(np.pad(z, 1, "edge"), k, "valid"), -1, P)
 
-    # Compare conditional detection against the marginal baseline at matched expected depth.
-    rng = np.random.default_rng(42)
-    D = 3000
-    i_ac, i_ha = gg.get_loc("Acmsd"), gg.get_loc("Haao")
-    detection = []
-    for s in range(4):
-        m3 = np.flatnonzero((sid == s) & isp & (lib >= D))
-        f = D / lib[m3]
-        ac_raw = np.asarray(x[m3, i_ac].todense()).ravel().astype(int)
-        ha_raw = np.asarray(x[m3, i_ha].todense()).ravel().astype(int)
-        vals = []
-        for _ in range(100):
-            ac_detected = rng.binomial(ac_raw, f) > 0
-            ha_high = rng.binomial(ha_raw, f) >= 2
-            if ha_high.any():
-                vals.append((ac_detected.mean(), ha_high.mean(), ac_detected[ha_high].mean()))
-        marginal, high, conditional = np.mean(vals, axis=0)
-        detection.append({
-            "sample": SA[s], "n_tubules": len(m3), "acmsd_marginal": marginal,
-            "haao_high": high, "acmsd_given_haao_high": conditional,
-        })
-
-    return t_grid, V, gg, pd.DataFrame(detection)
+    return t_grid, V, gg
 
 
 def _draw_schematic(ax: plt.Axes) -> None:
@@ -122,8 +99,7 @@ def _draw_schematic(ax: plt.Axes) -> None:
 
 
 def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
-    t_grid, V, gg, detection = _compute_profiles(results)
-    detection.to_csv(out / "detection.csv", index=False)
+    t_grid, V, gg = _compute_profiles(results)
 
     plt.rcParams.update({
         "font.family": "sans-serif",
@@ -146,20 +122,22 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
     _draw_schematic(ax_e)
 
     # =========================================================================
-    # PANEL f: 2x2 Continuous COAST profiles (SLC6A19, HAAO, QPRT, ACMSD)
+    # PANELS f and g: Standard normalized gene-expression profiles
     # =========================================================================
     metrics = pd.read_csv(results / "paper_figures/fig5/theme_audit/axis_metrics.csv.gz",
                           usecols=["gene", "axis", "r_log"])
     withheld_r = metrics.loc[~metrics.axis.isin(["reference", "nonmito"])].groupby("gene").r_log.median()
     panel_genes = [
-        ("Slc6a19", "SLC6A19 (Trp uptake)", (68, 46, 95, 70), False),
-        ("Haao", "HAAO", (103, 46, 130, 70), False),
-        ("Qprt", "QPRT", (68, 14, 95, 38), True),
-        ("Acmsd", "ACMSD", (103, 14, 130, 38), True),
+        ("Slc6a19", "SLC6A19 (Trp uptake)", (68, 46, 114, 70), False),
+        ("Qprt", "QPRT", (68, 14, 114, 38), True),
+        ("Haao", "HAAO", (132, 46, 178, 70), False),
+        ("Acmsd", "ACMSD", (132, 14, 178, 38), True),
     ]
     profile_axes = []
-    fig.text(99 / W, 79.5 / H, "Continuous profiles along COAST", ha="center", va="bottom",
-             fontsize=6.4, fontweight="bold", color="#111111")
+    fig.text(91 / W, 79.5 / H, "Pathway context", ha="center", va="bottom",
+             fontsize=6.4, fontweight="bold")
+    fig.text(155 / W, 79.5 / H, "HAAO and ACMSD profiles", ha="center", va="bottom",
+             fontsize=6.4, fontweight="bold")
 
     for gene, title, coords, is_bottom in panel_genes:
         ax = mm(fig, *coords)
@@ -177,7 +155,7 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
         ax.set_xticks([0.1, 0.5, 0.9])
         ax.set_xticklabels(["0.1", "0.5", "0.9"] if is_bottom else [])
         ax.set_yticks([0.0, 0.5, 1.0])
-        ax.set_yticklabels(["0", "0.5", "1"] if coords[0] == 68 else [])
+        ax.set_yticklabels(["0", "0.5", "1"])
         ax.tick_params(labelsize=5.0, length=2.0)
         t_col = ACMSD_COL if gene == "Acmsd" else "#111111"
         ax.set_title(title, fontsize=5.4, fontweight="bold", color=t_col, pad=2.5)
@@ -189,8 +167,7 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
                 fontsize=5.0, fontweight="bold" if gene == "Acmsd" else "normal",
                 color=ACMSD_COL if gene == "Acmsd" else "#444444",
                 bbox=dict(fc="white", ec="none", alpha=0.75, pad=0.4))
-        if coords[0] == 68:
-            ax.set_ylabel("Fraction of peak", fontsize=5.1, labelpad=1.5)
+        ax.set_ylabel("Fraction of peak", fontsize=5.3, labelpad=1.5)
         if is_bottom:
             ax.set_xlabel("PT pseudospace", fontsize=5.1, labelpad=1.5)
 
@@ -203,7 +180,7 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
             Line2D([], [], color=HUMAN, ls="--", lw=1.2, label="Human 2"),
         ],
         loc="lower center",
-        bbox_to_anchor=(99 / W, 0.005),
+        bbox_to_anchor=(123 / W, 0.005),
         ncol=4,
         frameon=False,
         fontsize=5.0,
@@ -211,66 +188,28 @@ def render(results: Path, out: Path, *, audit_layout: bool = False) -> None:
         columnspacing=0.9,
     )
 
-    # =========================================================================
-    # PANEL g (Top): Continuous RNA ratio normalized to the first five bins.
-    # =========================================================================
-    ax_g1 = mm(fig, 142, 46, 180, 70)
-    i_ac, i_ha = gg.get_loc("Acmsd"), gg.get_loc("Haao")
-    ratios = []
-    for s in range(4):
-        rat = (V[s, i_ac] + 1.0) / (V[s, i_ha] + 1.0)
-        rel = rat / rat[:5].mean()
-        ratios.append(rel)
-        col = MOUSE if s < 2 else HUMAN
-        ls = "-" if s in (0, 2) else "--"
-        ax_g1.plot(t_grid, rel, color=col, ls=ls, lw=1.25)
-    ax_g1.axhline(1.0, color="#999999", lw=0.6, ls=":")
-    ax_g1.set_xlim(0.10, 0.90)
-    ax_g1.set_ylim(-0.05, max(1.55, np.max(ratios) * 1.1))
-    ax_g1.set_xticks([0.1, 0.5, 0.9])
-    ax_g1.set_yticks([0.0, 0.5, 1.0, 1.5])
-    ax_g1.tick_params(labelsize=5.0, length=2.0)
-    ax_g1.set_ylabel("ACMSD/HAAO RNA ratio\n(relative to early mean)", fontsize=5.1, labelpad=1.5)
-    ax_g1.set_title("Relative transcript abundance", fontsize=5.6, fontweight="bold", pad=3.5)
     source_rows = []
-    for s, rel in enumerate(ratios):
+    for s, sample in enumerate(SA):
         for j, t in enumerate(t_grid):
-            row = {"sample": SA[s], "position": t, "relative_acmsd_haao_ratio": rel[j]}
+            row = {"sample": sample, "position": t}
             for gene, *_ in panel_genes:
-                row[f"{gene}_cpm"] = V[s, gg.get_loc(gene), j]
+                profile = V[s, gg.get_loc(gene)]
+                row[f"{gene}_cpm"] = profile[j]
+                row[f"{gene}_fraction_peak"] = profile[j] / max(profile.max(), 1e-6)
             source_rows.append(row)
     pd.DataFrame(source_rows).to_csv(out / "profiles.csv", index=False)
 
-    # Marginal and conditional detection calculated from the same thinning draws.
-    ax_g2 = mm(fig, 142, 14, 180, 38)
-    vals = detection.acmsd_given_haao_high.to_numpy() * 100
-    baseline = detection.acmsd_marginal.to_numpy() * 100
-    cols = [MOUSE, MOUSE, HUMAN, HUMAN]
-    x_pos = np.array([0, 0.85, 2.0, 2.85])
-    ax_g2.bar(x_pos, vals, width=0.68, color=cols, edgecolor="none", alpha=0.80)
-    ax_g2.scatter(x_pos, baseline, s=12, facecolors="white", edgecolors="#222222", linewidths=0.7, zorder=4)
-    ax_g2.set_xticks(x_pos)
-    ax_g2.set_xticklabels(["M1", "M2", "H1", "H2"], fontsize=5.0)
-    ax_g2.set_ylim(0, 105)
-    ax_g2.set_yticks([0, 50, 100])
-    ax_g2.tick_params(labelsize=5.0, length=2.0)
-    ax_g2.set_ylabel("ACMSD detected (%)", fontsize=5.1, labelpad=1.5)
-    ax_g2.set_title("Depth-matched detection", fontsize=5.6, fontweight="bold", pad=3)
-    ax_g2.text(0.02, 0.97, "Bars: HAAO ≥2 counts\nDots: all PT", transform=ax_g2.transAxes,
-               fontsize=5.0, va="top", color="#333333")
-
     # Panel letters
-    for x_mm, y_mm, ch in [(1.5, 84.5, "e"), (60.0, 84.5, "f"), (133.5, 84.5, "g")]:
+    for x_mm, y_mm, ch in [(1.5, 84.5, "e"), (60.0, 84.5, "f"), (119.0, 84.5, "g")]:
         fig.text(x_mm / W, y_mm / H, ch, fontsize=9, fontweight="bold", va="top")
 
     if audit_layout:
         from audit_panel_alignment import require_matplotlib_panel_alignment
-        ids = {ax: f"f{i+1}" for i, ax in enumerate(profile_axes)}
-        ids.update({ax_g1: "g1", ax_g2: "g2"})
+        ids = dict(zip(profile_axes, ["f1", "f2", "g1", "g2"]))
         require_matplotlib_panel_alignment(
             fig, axes=list(ids), panel_ids=ids,
-            row_groups=[["f1", "f2"], ["f3", "f4"]],
-            column_groups=[["f1", "f3"], ["f2", "f4"], ["g1", "g2"]],
+            row_groups=[["f1", "g1"], ["f2", "g2"]],
+            column_groups=[["f1", "f2"], ["g1", "g2"]],
             json_out=out / "fig5_nad_row.alignment.json", strict=True,
         )
 
