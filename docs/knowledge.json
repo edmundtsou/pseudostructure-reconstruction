@@ -9408,6 +9408,39 @@
           "target": "L-039"
         }
       ]
+    },
+    {
+      "id": "D-021",
+      "kind": "decision",
+      "area": "cross_species",
+      "topic": [
+        "figure_design",
+        "methods",
+        "NAD"
+      ],
+      "title": "Use standard reference-axis RNA profile correlations in Fig. 5",
+      "summary": "User requested the new Methods without describing additional integration-feature withholding. To keep the figure and manuscript consistent, the displayed Pearson profile correlations now use the existing reference COAST coordinate (unsmoothed log2(CPM+2) species-mean profiles, common bins). SLC6A19 +0.87, HAAO +0.64, ACMSD -0.86, ASPDH -0.53. All three figure variants regenerated; rendered alignment, collision and 5-pt text checks pass. Historical sensitivity evidence in F-159 remains available; figure Results and legends use reference-axis statistics.",
+      "trust": "human_confirmed",
+      "under": {},
+      "sources": [
+        "analysis/paper/fig5_nad_acmsd_story.py",
+        "docs/paper/results_fig5_nad_acmsd_expanded.md"
+      ],
+      "date": "2026-12-22",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "D-019"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-159"
+        },
+        {
+          "rel": "builds_on",
+          "target": "D-020"
+        }
+      ]
     }
   ]
 }

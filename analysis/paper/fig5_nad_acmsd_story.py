@@ -199,7 +199,7 @@ def render(results: Path, out: Path, *, audit_layout: bool = False, expanded: bo
     # =========================================================================
     metrics = pd.read_csv(results / "paper_figures/fig5/theme_audit/axis_metrics.csv.gz",
                           usecols=["gene", "axis", "r_log"])
-    withheld_r = metrics.loc[~metrics.axis.isin(["reference", "nonmito"])].groupby("gene").r_log.median()
+    reference_r = metrics.loc[metrics.axis.eq("reference")].set_index("gene").r_log
     if expanded:
         panel_genes = [
             ("Slc6a19", "SLC6A19 (Trp uptake)", (64, 49, 96, 70), False),
@@ -227,7 +227,7 @@ def render(results: Path, out: Path, *, audit_layout: bool = False, expanded: bo
     for gene, title, coords, is_bottom in panel_genes:
         ax = mm(fig, *coords)
         profile_axes.append(ax)
-        stat_txt = f"Withheld r = {withheld_r.loc[gene]:+.2f}" if gene not in {"Qprt", "Aldh8a1"} else "Broad PT RNA"
+        stat_txt = f"r = {reference_r.loc[gene]:+.2f}" if gene not in {"Qprt", "Aldh8a1"} else "Broad PT RNA"
         gi = gg.get_loc(gene)
         for s in range(4):
             prof = V[s, gi]
