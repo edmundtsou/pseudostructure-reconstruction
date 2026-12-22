@@ -9048,6 +9048,42 @@
           "target": "X-033"
         }
       ]
+    },
+    {
+      "id": "F-155",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "audit"
+      ],
+      "title": "Deep audit of 3 Fig. 5 story candidates: HNF1A/B regulon signal is circular with SLCs (collapses when SLCs removed), H&E area tapering is likely sectioning geometry, while de novo NAD+ spatial re-compartmentalization (ACMSD inversion vs conserved HAAO/QPRT/Trp-transport) passes every check",
+      "summary": "Audited 3 deep Fig. 5 candidates on own data only: (1) KILLED as independent regulon rule: CollecTRI HNF1A median r (0.296) collapses to 0.029 once its 8 SLC targets (25%) are removed, and disjoint HNF1A/B vs PPARA loses significance without SLCs (MW p=0.665 all, p=0.244 steep); individual TF curves Ppara/Ppargc1a/Esrra flattening in human vs Hnf1b/Pax8/Tfcp2l1/Rxra conservation remain real. (2) CAVEATED: human PT area tapers 2-fold along COAST (4232->1740 and 3946->2052 um2, rho=-0.36/-0.30) while mouse is flat (ratio 0.94/1.05), likely confounded by coiled-S1 vs straight-S3 sectioning geometry. (3) SURVIVES EVERY CHECK: Tryptophan->de novo NAD+ pathway (strictly PT-enriched in both species: non-PT 6-16%). Trp transporters (Slc6a19 r_wh=+0.88, Slc7a8 +0.91, Slc16a10 +0.66), Ido2 (S3 in both), Kmo (+0.83), Haao (S3 in both: r_wh=+0.60, PT cells +0.60, mouse +0.75, human +0.79), and Qprt (pan-PT 160-200 CPM) stay conserved, while the rate-limiting NAD+ brake Acmsd (non-PT 11%, human 576 CPM) inverts from >15x S1-early in mouse (137-197->0-8 CPM, lfc=-3.06/-3.87, PT cells -4.31) to S3-late in human (400->712-897 CPM, lfc=+0.69/+0.95, r_hh=0.98, r_ref=-0.88, r_clean=-0.87, r_wh=-0.75, PT cells r=-0.82). Truncation-proof: max possible mouse log2(late/early) across ALL sub-windows is -0.13. Axis-free tubule co-expression flips sign: rho(ACMSD,SGLT2) +0.32/+0.39 mouse -> -0.11/-0.17 human; rho(ACMSD,OAT2) -0.35/-0.44 -> +0.12/+0.12; depth-matched P(ACMSD>0|HAAO>=2) 0.19/0.21 mouse -> 0.77/0.79 human. No-S1-neighbour late human tubules still rise (+0.67/+1.20 Acmsd, +1.16/+1.34 Haao). Not an injury state: in own mouse AKI, Haao drops 5.8x in S3 (561->97) while Acmsd stays S1-early (147 vs 12.5). One human donor; RNA not flux.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/deep_story_audit.py",
+        "results/paper_figures/fig5/audit_2026-12-21/deep_story_audit/audit_regulons.py",
+        "results/paper_figures/fig5/audit_2026-12-21/deep_story_audit/audit_nad.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "builds_on",
+          "target": "F-132"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-115"
+        },
+        {
+          "rel": "reviews",
+          "target": "F-131"
+        }
+      ]
     }
   ]
 }
