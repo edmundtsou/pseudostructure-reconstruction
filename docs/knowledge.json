@@ -9084,6 +9084,37 @@
           "target": "F-131"
         }
       ]
+    },
+    {
+      "id": "F-156",
+      "kind": "finding",
+      "area": "cross_species",
+      "topic": [
+        "labels"
+      ],
+      "title": "Where COAST is strictly required beyond S1/S2/S3 labels in human-mouse PT: discrete labels miss half of human axial variance (49-51% vs 19% in mouse) and miss continuous within-S3 transitions and reversals",
+      "summary": "Systematic scan of label-blind (strictly within-segment) human-mouse PT signals across 1,003 PT-enriched orthologs (own data only). (1) Discrete S1/S2/S3 labels partition mouse evenly (32-35% each) and capture ~80% of axial variance (19.5%/19.4% within labels), whereas in human discrete labels collapse 68-71% of PT tubules into PT-S1 (IQR t=0.23-0.37) and leave 48.9%/51.2% of axial variance strictly WITHIN labels. Inside human PT-S1 alone, COAST recovers 167 reproducible gradients (hh Spearman 0.812 vs mm 0.742, mh 0.178), including 54 conserved within-S1 gradients (Slc5a10, Slc6a18, Slc22a12, Slc7a8) and 5 within-S1 reversals (Slc22a8/OAT3 +0.48/+0.89 mouse vs -0.58/-0.76 human; Ugt3a1, Proc, Chrna4, Kif12). (2) Even inside matched-t PT-S3 (t=0.70-0.97 in both species), COAST resolves 23 conserved within-S3 gradients (Pah, Slc22a6, Slc22a8, Slc4a4, Slc6a6), human-specific ongoing S3 ramps where mouse has plateaued (Slc7a13 +2.52/+1.12 vs -0.19/-0.17; Slc5a8 +2.08/+1.00 vs -0.18/-0.08), and 6 within-S3 reversals on equal-tercile partition (Pck1, Amacr, Sardh, Slc5a11, Depdc7, Ssx2ip). (3) Caveat: on equal-tercile partition, human Tercile 1 has only 3 graded genes solely because human tubules are dense in a narrow early t-span (0.18-0.28), not a biological absence of early gradients. One human donor; needs gene-withheld refit check before final claims.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "results/paper_figures/fig5/audit_2026-12-21/coast_only_scan.py",
+        "results/paper_figures/fig5/audit_2026-12-21/coast_only_scan/audit_coast_only.py"
+      ],
+      "date": "2026-12-21",
+      "links": [
+        {
+          "rel": "reviews",
+          "target": "X-033"
+        },
+        {
+          "rel": "builds_on",
+          "target": "F-149"
+        }
+      ]
     }
   ]
 }
