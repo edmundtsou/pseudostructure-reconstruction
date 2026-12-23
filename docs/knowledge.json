@@ -9890,6 +9890,29 @@
           "target": "F-165"
         }
       ]
+    },
+    {
+      "id": "Q-019",
+      "kind": "open_question",
+      "area": "reconstruction",
+      "topic": [
+        "manuscript",
+        "provenance",
+        "reproducibility"
+      ],
+      "title": "Draft 2 mixes two COAST fits: 33,414 / 25,459 cross-sections (Fig. 2, Supp. Figs. 2-4, Fig. 5a-d) versus the current runs, 31,859 / 25,306 (added panels)",
+      "summary": "Draft 2's counts are correct for the fits it reports, which were made with the COAST several-starts copy (commit 031ad87, v0.2.0 plus seven starts, free ends) in the shared server run res4_full_20261216, paper_revision. Control + AKI: 14_cnt_clustering/fits/full, first-pass Leiden resolution 4, 33,414 units. Mouse + human: 02_fig2_7starts/fits/hvm, resolution 2, 25,459 units. results/coast_runs uses public COAST 0.3.0, resolution 2 in both fits and splitting of mixed clusters. The cohort and segmentation are the same. On shared units the coordinates agree: Spearman 0.987 (31,720 units) and 0.988 (25,165). Labels differ more: in the human sections 85-88% of shared PT units keep the same PT label, and about half of the draft's S2 units are S1 in the current run; mouse sections 93-95%. This is the likely reason human PT-only rho is .85/.81 in the draft and .74/.72 now, because within human PT the two coordinates still correlate at 0.96. The seven example tubules of the redrawn Fig. 1 keep their order in the draft fit (largest shift 0.03; the CD example is labelled CNT there). Orthologs screened 3,943 vs 3,912; genes beyond segment levels in both kidneys 1,965 vs 1,954. The several-starts copy stores the energies of all seven starts, as Methods says; public COAST 0.3.0 does not. Do not swap the counts alone: choose one fit and take every number and panel from it.",
+      "trust": "measured",
+      "under": {
+        "segmentation": "v4fix",
+        "method": "coast",
+        "cohort": "2v2_mouse_1_human_donor"
+      },
+      "sources": [
+        "analysis/paper/coast_fit.py",
+        "analysis/paper/fig5_draft2_assembly.py"
+      ],
+      "date": "2026-12-23"
     }
   ]
 }
