@@ -154,11 +154,30 @@ def drop_aki_only_rows(rgb: np.ndarray) -> np.ndarray:
     return out
 
 
+AD_ROWS, AD_LEGEND_ROWS, AD_COLS = 2250, 74, 2881   # rows of panels a–d and of the legend kept from the 2881-px-wide raster
+
+
+def ad_height_mm() -> float:
+    """Height of the a–d block that plot_source_ad places (its two images and the 0.6 mm pad, from top = 1 mm)."""
+    return 1.0 + WIDTH_MM * AD_ROWS / AD_COLS + .6 + WIDTH_MM * AD_LEGEND_ROWS / AD_COLS
+
+
+def plot_previous_ad(fig, png: Path) -> float:
+    """Reuse panels a–d exactly as a previous run of this script placed them: the full-width strip above the e–h headings."""
+    rgb = np.asarray(Image.open(png).convert('RGB'))
+    if abs(rgb.shape[0] / rgb.shape[1] - HEIGHT_MM / WIDTH_MM) > 1e-3:
+        raise ValueError(f'{png} is not a {WIDTH_MM:.0f} x {HEIGHT_MM:.0f} mm assembly of this script')
+    top = ad_height_mm(); rows = int(round(top / HEIGHT_MM * rgb.shape[0]))
+    ax = axes_at(fig, 0.0, 0.0, WIDTH_MM, rows / rgb.shape[0] * HEIGHT_MM)
+    ax.imshow(rgb[:rows], interpolation='nearest', aspect='auto'); ax.set_axis_off()
+    return top
+
+
 def plot_source_ad(fig, rgb: np.ndarray) -> float:
     """Place panels a–d and a tightly cropped shared legend from the draft raster."""
     rgb = drop_aki_only_rows(rgb)
     top = 1.0
-    for sl, pad in ((slice(40, 2290), 0.6), (slice(2750, 2824), 0.0)):
+    for sl, pad in ((slice(40, 40 + AD_ROWS), 0.6), (slice(2750, 2750 + AD_LEGEND_ROWS), 0.0)):
         data = rgb[sl]
         h = WIDTH_MM * data.shape[0] / data.shape[1]
         ax = axes_at(fig, 0.0, top, WIDTH_MM, h)
@@ -405,9 +424,9 @@ def compute_row_data(results_root: Path, axis_path: Path | None = None):
 # Distinct hue families for the two injury programmes; blue/red in a–d denote condition.
 SECRETORY, CYCLING = '#167C78', '#76479B'
 PROG_STYLES = {
-    'Fibrinogen': (SECRETORY, '-', 'Fibrinogen'),
+    'Fibrinogen': (SECRETORY, '-', 'Fga/b/g (fibrinogen)'),
     'Spp1': ('#48A09A', '--', 'Spp1'),
-    'KIM1': (CYCLING, '-', 'KIM-1'),
+    'KIM1': (CYCLING, '-', 'Havcr1 (KIM-1)'),
     'Dediff': ('#4D2E75', '--', 'Dediff.'),
     'Buse_STC': ('#B17DBA', '-.', 'STC markers'),
     'E2F': ('#A084C6', ':', 'E2F'),
@@ -456,9 +475,9 @@ def draw_programs(fig, plot_top, plot_h, b_s12, b_s23, bin_c, e_curves):
             ax.tick_params(axis='x', labelbottom=False, bottom=False)
         else:
             ax.set_xlabel('PT position')
-        lab = {'E2F': 'E2F targets'}.get(p, PROG_STYLES[p][2])
+        lab = {'E2F': 'E2F targets', 'KIM1': 'Havcr1\n(KIM-1)', 'Fibrinogen': 'Fga/b/g\n(fibrinogen)'}.get(p, PROG_STYLES[p][2])
         fig.text((x - 3.1) / WIDTH_MM, 1 - (plot_top + i * (strip + gap) + strip / 2) / HEIGHT_MM, lab,
-                 fontsize=5.4, ha='right', va='center', color=SECRETORY if p in ('Fibrinogen', 'Spp1') else CYCLING)
+                 fontsize=5.4, ha='right', va='center', linespacing=1.0, color=SECRETORY if p in ('Fibrinogen', 'Spp1') else CYCLING)
         axes.append(ax)
     link = dict(color='#777777', ls=':', lw=.65)
     for up, low, pa, pb in zip(axes[:-1], axes[1:], peaks[:-1], peaks[1:]):
@@ -494,7 +513,8 @@ def draw_row_eh(fig, row_top: float, data):
         for vals in f_loads[seg][:, order]:
             ax_f.scatter(vals, ypos + (i - 1) * .22, s=10, marker=markers[i],
                          c=[SECRETORY if v < 0 else CYCLING for v in vals], edgecolor='white', lw=.25, zorder=3)
-    pretty = {'Acute_phase': 'Acute phase', 'KIM1': 'KIM-1', 'E2F': 'E2F targets', 'Dediff': 'Dediff.'}
+    pretty = {'Acute_phase': 'Acute phase', 'KIM1': 'Havcr1 (KIM-1)', 'E2F': 'E2F targets', 'Dediff': 'Dediff.',
+              'Fibrinogen': 'Fga/b/g (fibrinogen)', 'Arrest': 'Cdkn1a (p21)'}
     ax_f.set_yticks(ypos, [pretty.get(pnames[i], pnames[i]) for i in order], fontsize=5.4)
     ax_f.set(xlim=(-bound, bound), ylim=(-.65, 8.65), xticks=[-.4, 0, .4], xlabel='Injury-axis loading (PC1)')
     ax_f.legend(handles=[Line2D([0], [0], marker=m, color='#555555', lw=0, ms=3, label=seg.replace('PT-', ''))
@@ -544,7 +564,8 @@ def draw_row_eh(fig, row_top: float, data):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--draft-figures', default=str(REPO / 'pseudonephron_supplementary_draft2 2.pdf'))
+    p.add_argument('--draft-figures', default=str(REPO / 'pseudonephron_supplementary_draft2 2.pdf'),
+                   help='Draft 2 figure PDF with the original Fig. 4 raster, or a previous assembly PNG of this script whose a–d are reused')
     p.add_argument('--results-root', default=os.environ.get('PSEUDOSPACE_RESULTS_ROOT', str(REPO / 'results')))
     p.add_argument('--axis-path', type=Path, help='Explicit coordinate file for the original manuscript comparison')
     p.add_argument('--output-stem', default='fig4_aki_complete')
@@ -556,12 +577,13 @@ def main():
 
     style()
     print('[1] Extracting Draft 2 Fig. 4 panels a–d...')
-    rgb = source_image_fig4(Path(args.draft_figures))
+    src = Path(args.draft_figures)
+    rgb = None if src.suffix.lower() == '.png' else source_image_fig4(src)
     print('[2] Computing audited e–h panels from current COAST v4fix + bin2cell PT_cell_only...')
     data = compute_row_data(results_root, args.axis_path)
 
     fig = plt.figure(figsize=(WIDTH_MM / 25.4, HEIGHT_MM / 25.4), dpi=300, facecolor='white')
-    row_top = plot_source_ad(fig, rgb)
+    row_top = plot_previous_ad(fig, src) if rgb is None else plot_source_ad(fig, rgb)
     print(f'[3] Drawing e–h row at top={row_top:.1f} mm on {WIDTH_MM:.0f}x{HEIGHT_MM:.0f} mm page...')
     draw_row_eh(fig, row_top + 1.5, data)
     out_png = out_dir / f'{args.output_stem}.png'
