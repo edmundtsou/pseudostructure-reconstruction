@@ -165,16 +165,16 @@ def row_specs(D):
                               ref=va[:2], peak=peak(a[:2] - a[:2].mean(-1, keepdims=True), D['x']), ci=D['ci_ctrl'][k],
                               right=[(f'{change:+.1f} log$_2$'.replace('-', '−'), '.25')], borders=BORDERS['aki']))
         h = D['human'][k]; vh = scaled(h['prof'], [0, 1]); nc = not h['comparable']
-        right = ([('not compared', '.45'), (f"{h['n']} of {h['n_all']} genes measured", '.55')] if nc else
+        right = ([('not compared', '.45'), (f"{h['n']} of {h['n_all']} measured", '.55')] if nc else
                  [(f"{h['size']:.0f} %    {h['r']:.2f}", '.25'), (f"random {h['null'][0]:.0f} to {h['null'][1]:.0f}".replace('-', '−'), '.55')])
-        out['5d'].append(dict(key=k, label=label, sub=f"{', '.join(D['lead'][k])} · {h['n']} of {h['n_all']} genes", x=D['x5'],
+        out['5d'].append(dict(key=k, label=label, sub=f"{', '.join(D['lead'][k])} · {h['n']}/{h['n_all']} genes", x=D['x5'],
                               curves=[(vh[0], BLUE, '-'), (vh[1], BLUE, '--'), (vh[2], RED, '-'), (vh[3], RED, '--')], ref=vh[:2], grey=nc,
                               peak=peak(h['prof'][:2], D['x5']), ci=h['ci'], right=right, borders=BORDERS['hvm']))
     h = D['human']['fa']; vh = scaled(h['prof'], [0, 1])
-    out['5d'].append(dict(key='fa', label='Fatty-acid metabolism', sub=f"Hallmark · {h['n']} of {h['n_all']} genes", x=D['x5'], extra=True,
+    out['5d'].append(dict(key='fa', label='Fatty-acid metabolism', sub=f"Hallmark · {h['n']}/{h['n_all']} genes", x=D['x5'], extra=True,
                           curves=[(vh[0], BLUE, '-'), (vh[1], BLUE, '--'), (vh[2], RED, '-'), (vh[3], RED, '--')], ref=vh[:2],
                           peak=peak(h['prof'][:2], D['x5']), ci=None, borders=BORDERS['hvm'],  # 36 % of members resampled: no interval
-                          right=[(f"human sections r {h['r_h']:.2f}", '.25'), (f"shape r vs mouse {h['r']:.2f}".replace('-', '−'), '.55')]))
+                          right=[(f"human r {h['r_h']:.2f}", '.25'), (f"vs mouse r {h['r']:.2f}".replace('-', '−'), '.55')]))
     for rows in out.values():
         for r in rows:
             lo = min(BASE[0], min(c.min() for c, *_ in r['curves']) - .08)
@@ -183,13 +183,13 @@ def row_specs(D):
 
 
 HEAD = {'3e': ('Programs along the healthy PT', 'range'), '4d': ('Programs in AKI', 'mean change,\nAKI − control'),
-        '5d': ('Programs in mouse and human', 'human size, % of mouse\nand shape r')}
+        '5d': ('Programs in mouse and human', 'human size (% of\nmouse), shape r')}
 LEGEND = {'3e': [(BLUE, '-', 'Control kidney 1'), (BLUE, '--', 'Control kidney 2')],
           '4d': [(BLUE, '-', 'Control kidney 1'), (BLUE, '--', 'Control kidney 2'), (RED, '-', 'AKI kidney 1'), (RED, '--', 'AKI kidney 2')],
           '5d': [(BLUE, '-', 'Mouse kidney 1'), (BLUE, '--', 'Mouse kidney 2'), (RED, '-', 'Human section 1'), (RED, '--', 'Human section 2')]}
 
 
-def draw(fig, panel, rows, x0, top, pitch, plot_w=40, label_w=44):
+def draw(fig, panel, rows, x0, top, pitch, plot_w=40, label_w=44, title=True, legend=True, unit=UNIT):
     """Rows of one panel; x0 / top in mm from the figure's left / top; pitch[i] = mm reserved for row i (shared across panels)."""
     W, H = fig.get_size_inches() / MM
     axes, peaks, y = [], [], top
@@ -198,7 +198,7 @@ def draw(fig, panel, rows, x0, top, pitch, plot_w=40, label_w=44):
             y += 3.5
             fig.add_artist(Line2D([(x0) / W, (x0 + label_w + plot_w + 24) / W], [1 - (y - 1.2) / H] * 2, color='.6', lw=.5))
             fig.text((x0) / W, 1 - (y - 1.6) / H, 'human-specific', fontsize=5.2, color='.35', fontweight='bold', va='bottom')
-        h = UNIT * (r['ylim'][1] - r['ylim'][0])
+        h = unit * (r['ylim'][1] - r['ylim'][0])
         ax = fig.add_axes([(x0 + label_w) / W, 1 - (y + h) / H, plot_w / W, h / H]); axes.append(ax)
         for (a, b), c in zip(((XLIM[0], r['borders'][0]), r['borders'], (r['borders'][1], XLIM[1])), SEG_COLORS):
             ax.axvspan(a, b, color=c, alpha=.13, lw=0, zorder=0)
@@ -227,21 +227,71 @@ def draw(fig, panel, rows, x0, top, pitch, plot_w=40, label_w=44):
         a0.text((lo + hi) / 2, 1.2, name, transform=tr, ha='center', va='bottom', fontsize=6, color=col, fontweight='bold')
     a0.text(-.06, 1.2, 'scaled level\n(0–1 = healthy mouse range)', transform=tr, ha='right', va='bottom', fontsize=5, color='.45', linespacing=1.05)
     a0.text(1.04, 1.2, HEAD[panel][1], transform=tr, ha='left', va='bottom', fontsize=5, color='.45', linespacing=1.05)
-    fig.text(x0 / W, 1 - (top - 9.5) / H, HEAD[panel][0], fontsize=7.5, fontweight='bold', va='bottom')
+    if title:
+        fig.text(x0 / W, 1 - (top - 9.5) / H, HEAD[panel][0], fontsize=7.5, fontweight='bold', va='bottom')
     axes[-1].set_xlabel('PT position', fontsize=6, labelpad=1.5)
+    if not legend:
+        return y
     hs = [Line2D([], [], color=c, ls=ls, lw=.9) for c, ls, _ in LEGEND[panel]] + [Line2D([], [], color='k', lw=1.1, marker='o', ms=3, mfc='white', mec='k', mew=.6)]
     lb = [t for *_, t in LEGEND[panel]] + ['healthy peak, 95 % interval']
     fig.legend(hs, lb, loc='upper left', bbox_to_anchor=((x0 + 6) / W, 1 - (y + 6) / H), ncol=3, fontsize=5.2, handlelength=2, frameon=False, columnspacing=1)
     return y
 
 
+# Program-panel boxes in the Draft 2 figure rasters (pixels: left, top, right, bottom), below each panel heading and above the shared
+# legend; the box is cleared and the matched panel drawn into it at the raster's own scale (all figures are 183 mm wide).
+INSERT = {'3e': ('fig3', 1040, 900, 2161, 1985), '4d': ('fig4', 1040, 775, 2161, 1685), '5d': ('fig5', 1370, 1025, 2882, 2160)}
+FIG_PAGES = {'fig3': 'Figure 3. COAST resolves continuous', 'fig5': 'Figure 5. COAST compares the proximal tubule between mouse'}
+KEEP = {'5d': (1370, 1025, 1470, 1140)}   # strip where panel c's column headers run into the box: keep both (darker pixel wins)
+INSET_UNIT = 4.6      # mm per scaled unit in the inserted panels (the largest that fits Fig. 4d)
+
+
+def figure_rasters(pdf, fig4_png):
+    import io
+    import pymupdf
+    from PIL import Image
+    out = {'fig4': np.asarray(Image.open(fig4_png).convert('RGB'))}
+    with pymupdf.open(pdf) as doc:
+        for key, text in FIG_PAGES.items():
+            page = [p for p in doc if text in p.get_text()]
+            assert len(page) == 1, (key, len(page))
+            (im,) = page[0].get_images(full=True)
+            out[key] = np.asarray(Image.open(io.BytesIO(doc.extract_image(im[0])['image'])).convert('RGB'))
+    return out
+
+
+def insert_panels(R, pdf, fig4_png, out):
+    from PIL import Image
+    rasters = figure_rasters(pdf, fig4_png)
+    for panel, (key, x0, y0, x1, y1) in INSERT.items():
+        base = rasters[key].copy(); px_mm = base.shape[1] / 183.0
+        w_mm, h_mm = (x1 - x0) / px_mm, (y1 - y0) / px_mm
+        rows = R[panel]; hs = [INSET_UNIT * (r['ylim'][1] - r['ylim'][0]) for r in rows]
+        head, foot = 8.5, 7.5                                                  # S1/S2/S3 header above, x-axis label below
+        extra = 3.5 * sum(bool(r.get('extra')) for r in rows)
+        gap = (h_mm - head - foot - sum(hs) - extra) / (len(rows) - 1); assert gap > 1.5, (panel, gap)
+        fig = plt.figure(figsize=(w_mm * MM, h_mm * MM), facecolor='white')
+        draw(fig, panel, rows, 0, head, [h + gap for h in hs], plot_w=w_mm - 37 - 21, label_w=37, title=False, legend=False, unit=INSET_UNIT)
+        tmp = out / f'_inset_{panel}.png'; fig.savefig(tmp, dpi=px_mm * 25.4, facecolor='white'); plt.close(fig)
+        ins = np.asarray(Image.open(tmp).convert('RGB').resize((x1 - x0, y1 - y0), Image.LANCZOS)); tmp.unlink()
+        base[y0:y1, x0:x1] = ins
+        if panel in KEEP:
+            a, b, c, d = KEEP[panel]
+            base[b:d, a:c] = np.minimum(base[b:d, a:c], rasters[key][b:d, a:c])
+        Image.fromarray(base).save(out / f'{key}_full.png', dpi=(px_mm * 25.4,) * 2)
+        print(panel, '->', out / f'{key}_full.png', f'box {w_mm:.1f} x {h_mm:.1f} mm, row gap {gap:.1f} mm')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--revision-root', required=True, type=Path, help='paper_revision/15_res4_figs3to5 of the resolution-4 run')
     ap.add_argument('--results-root', type=Path, default=Path(os.environ.get('PSEUDOSPACE_RESULTS_ROOT', 'results')))
+    ap.add_argument('--figure-pdf', type=Path, help='Draft 2 figure PDF; with --fig4-png, insert the panels into Figs. 3, 4 and 5')
+    ap.add_argument('--fig4-png', type=Path, help='assembled Fig. 4 (fig4_draft2_assembly.py output)')
     a = ap.parse_args()
     out = a.results_root / 'paper_figures/programs_matched'; out.mkdir(parents=True, exist_ok=True)
-    mpl.rcParams.update({'font.size': 6.5, 'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Helvetica', 'DejaVu Sans'],
+    mpl.rcParams.update({'font.size': 6.5, 'font.family': 'sans-serif', 'font.sans-serif': ['Arial', 'Liberation Sans', 'DejaVu Sans'],
+                         'mathtext.fontset': 'custom', 'mathtext.rm': 'Liberation Sans', 'mathtext.it': 'Liberation Sans:italic',
                          'axes.linewidth': .56, 'axes.spines.top': False, 'axes.spines.right': False,
                          'xtick.major.width': .55, 'ytick.major.width': .55, 'svg.fonttype': 'none', 'pdf.fonttype': 42})
     D = load(a.revision_root); R = row_specs(D)
@@ -266,6 +316,8 @@ def main():
         for r in rows:
             tab.append(dict(panel=p, program=r['label'], peak=r['peak'], ci_lo=None if r['ci'] is None else r['ci'][0], ci_hi=None if r['ci'] is None else r['ci'][1], genes=r['sub'], right=' | '.join(s for s, _ in r['right'])))
     pd.DataFrame(tab).to_csv(out / 'programs_matched.csv', index=False)
+    if a.figure_pdf and a.fig4_png:
+        (out / 'full').mkdir(exist_ok=True); insert_panels(R, a.figure_pdf, a.fig4_png, out / 'full')
     print(pd.DataFrame(tab).round(3).to_string(), '\ninterval gene coverage, 3e/4d', D['ci_cover'], '5d', {k: round(v['boot_coverage'], 2) for k, v in D['human'].items()}, '\n->', out)
 
 
