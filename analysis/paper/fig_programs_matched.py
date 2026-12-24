@@ -104,7 +104,7 @@ def load(rev):
     lead = {}
     for k, g in mem.items():
         c = centred(stack(z3, G3, g, CTRL, xr)); p = c.mean(1)
-        score = (centred(c) * centred(p)[:, None]).sum(-1).mean(0); lead[k] = [g[i] for i in np.argsort(-score)[:3]]
+        score = (centred(c) * centred(p)[:, None]).sum(-1).mean(0); lead[k] = [g[i] for i in np.argsort(-score)]   # full ranking; panels show the first three they use
 
     # ---- Fig. 4d: four-kidney GAM, AKI after the typical gene (07_literature_programmes/03_aki.py profile_stats)
     z5 = np.load(rev / '05_fig5_v020/cache/curves.npz', allow_pickle=True); G5 = pd.Index(z5['genes'].astype(str))
@@ -141,7 +141,7 @@ def load(rev):
         bi = hg.get_indexer(m); ok = bi >= 0
         pk = [peak(np.nanmean(centred(BH[b, :2][:, bi[ok]]), 1), x5) for b in range(BH.shape[0])]
         n_all = len(g) if k == 'fa' else len(mem[k])
-        human[k] = dict(prof=pr, n=len(m), n_all=n_all, comparable=k not in NOT_COMPARED, size=100 * size.mean(),
+        human[k] = dict(prof=pr, n=len(m), n_all=n_all, comparable=k not in NOT_COMPARED, measured=m, size=100 * size.mean(),
                         r=np.corrcoef(mm, hh)[0, 1], r_h=np.corrcoef(pr[2], pr[3])[0, 1], null=100 * np.percentile(rk, [2.5, 97.5]),
                         ci=np.percentile(pk, [2.5, 97.5]), boot_coverage=float(ok.mean()))
     return dict(x=x, x5=x5, mem=mem, lead=lead, healthy=healthy, aki=aki, ci_ctrl=ci_ctrl, ci_cover=ci_cover, human=human)
@@ -156,7 +156,7 @@ def row_specs(D):
     """Per panel and program: x, curves (with colors / styles), y-limits, peak, interval and right-hand text."""
     out = {'3e': [], '4d': [], '5d': []}
     for k, label, _ in PROGRAMS:
-        n = len(D['mem'][k]); sub = f"{', '.join(D['lead'][k])} · {n} genes"
+        n = len(D['mem'][k]); sub = f"{', '.join(D['lead'][k][:3])} · {n} genes"
         p = D['healthy'][k]; v = scaled(p, [0, 1])
         out['3e'].append(dict(key=k, label=label, sub=sub, x=D['x'], curves=[(v[0], BLUE, '-'), (v[1], BLUE, '--')], ref=v,
                               peak=peak(p, D['x']), ci=D['ci_ctrl'][k], right=[(f'{np.ptp(p, axis=-1).mean():.1f} log$_2$', '.25')], borders=BORDERS['aki']))
@@ -166,8 +166,8 @@ def row_specs(D):
                               right=[(f'{change:+.1f} log$_2$'.replace('-', '−'), '.25')], borders=BORDERS['aki']))
         h = D['human'][k]; vh = scaled(h['prof'], [0, 1]); nc = not h['comparable']
         right = ([('not compared', '.45'), (f"{h['n']} of {h['n_all']} measured", '.55')] if nc else
-                 [(f"{h['size']:.0f} %    {h['r']:.2f}", '.25'), (f"random {h['null'][0]:.0f} to {h['null'][1]:.0f}".replace('-', '−'), '.55')])
-        out['5d'].append(dict(key=k, label=label, sub=f"{', '.join(D['lead'][k])} · {h['n']}/{h['n_all']} genes", x=D['x5'],
+                 [(f"{h['size']:.0f} %    {h['r']:.2f}".replace('-', '−'), '.25'), (f"random {h['null'][0]:.0f} to {h['null'][1]:.0f}".replace('-', '−'), '.55')])
+        out['5d'].append(dict(key=k, label=label, sub=f"{', '.join([g for g in D['lead'][k] if g in h['measured']][:3])} · {h['n']}/{h['n_all']} genes", x=D['x5'],
                               curves=[(vh[0], BLUE, '-'), (vh[1], BLUE, '--'), (vh[2], RED, '-'), (vh[3], RED, '--')], ref=vh[:2], grey=nc,
                               peak=peak(h['prof'][:2], D['x5']), ci=h['ci'], right=right, borders=BORDERS['hvm']))
     h = D['human']['fa']; vh = scaled(h['prof'], [0, 1])
@@ -260,7 +260,7 @@ def figure_rasters(pdf, fig4_png):
     return out
 
 
-def insert_panels(R, pdf, fig4_png, out):
+def insert_panels(R, pdf, fig4_png, out, tag=''):
     from PIL import Image
     rasters = figure_rasters(pdf, fig4_png)
     for panel, (key, x0, y0, x1, y1) in INSERT.items():
@@ -278,8 +278,9 @@ def insert_panels(R, pdf, fig4_png, out):
         if panel in KEEP:
             a, b, c, d = KEEP[panel]
             base[b:d, a:c] = np.minimum(base[b:d, a:c], rasters[key][b:d, a:c])
-        Image.fromarray(base).save(out / f'{key}_full.png', dpi=(px_mm * 25.4,) * 2)
-        print(panel, '->', out / f'{key}_full.png', f'box {w_mm:.1f} x {h_mm:.1f} mm, row gap {gap:.1f} mm')
+        name = f'{key}_full{tag if key == "fig5" else ""}.png'
+        Image.fromarray(base).save(out / name, dpi=(px_mm * 25.4,) * 2)
+        print(panel, '->', out / name, f'box {w_mm:.1f} x {h_mm:.1f} mm, row gap {gap:.1f} mm')
 
 
 def main():
@@ -287,6 +288,7 @@ def main():
     ap.add_argument('--revision-root', required=True, type=Path, help='paper_revision/15_res4_figs3to5 of the resolution-4 run')
     ap.add_argument('--results-root', type=Path, default=Path(os.environ.get('PSEUDOSPACE_RESULTS_ROOT', 'results')))
     ap.add_argument('--figure-pdf', type=Path, help='Draft 2 figure PDF; with --fig4-png, insert the panels into Figs. 3, 4 and 5')
+    ap.add_argument('--compare-all', action='store_true', help='Fig. 5d: compare every program (no "not compared" rows); outputs get _all')
     ap.add_argument('--fig4-png', type=Path, help='assembled Fig. 4 (fig4_draft2_assembly.py output)')
     a = ap.parse_args()
     out = a.results_root / 'paper_figures/programs_matched'; out.mkdir(parents=True, exist_ok=True)
@@ -294,6 +296,10 @@ def main():
                          'mathtext.fontset': 'custom', 'mathtext.rm': 'Liberation Sans', 'mathtext.it': 'Liberation Sans:italic',
                          'axes.linewidth': .56, 'axes.spines.top': False, 'axes.spines.right': False,
                          'xtick.major.width': .55, 'ytick.major.width': .55, 'svg.fonttype': 'none', 'pdf.fonttype': 42})
+    global NOT_COMPARED
+    tag = '_all' if a.compare_all else ''
+    if a.compare_all:
+        NOT_COMPARED = set()
     D = load(a.revision_root); R = row_specs(D)
     n = max(len(r) for r in R.values())
     pitch = [max(UNIT * (R[p][i]['ylim'][1] - R[p][i]['ylim'][0]) for p in R if i < len(R[p])) + GAP for i in range(n)]
@@ -303,21 +309,21 @@ def main():
         own = [UNIT * (r['ylim'][1] - r['ylim'][0]) + GAP for r in R[p]]
         fig = plt.figure(figsize=(118 * MM, (14 + sum(own) + 22) * MM), facecolor='white'); draw(fig, p, R[p], 2, 14, own)
         for e in ('png', 'pdf', 'svg'):
-            fig.savefig(out / f'fig{p}_programs.{e}', dpi=300)
+            fig.savefig(out / f'fig{p}_programs{tag if p == "5d" else ""}.{e}', dpi=300)
         plt.close(fig)
     fig = plt.figure(figsize=(3 * 118 * MM, height * MM), facecolor='white')
     for i, p in enumerate(R):
         draw(fig, p, R[p], 2 + 118 * i, 14, pitch)
     for e in ('png', 'pdf'):
-        fig.savefig(out / f'programs_3e_4d_5d.{e}', dpi=300)
+        fig.savefig(out / f'programs_3e_4d_5d{tag}.{e}', dpi=300)
     plt.close(fig)
     tab = []
     for p, rows in R.items():
         for r in rows:
             tab.append(dict(panel=p, program=r['label'], peak=r['peak'], ci_lo=None if r['ci'] is None else r['ci'][0], ci_hi=None if r['ci'] is None else r['ci'][1], genes=r['sub'], right=' | '.join(s for s, _ in r['right'])))
-    pd.DataFrame(tab).to_csv(out / 'programs_matched.csv', index=False)
+    pd.DataFrame(tab).to_csv(out / f'programs_matched{tag}.csv', index=False)
     if a.figure_pdf and a.fig4_png:
-        (out / 'full').mkdir(exist_ok=True); insert_panels(R, a.figure_pdf, a.fig4_png, out / 'full')
+        (out / 'full').mkdir(exist_ok=True); insert_panels(R, a.figure_pdf, a.fig4_png, out / 'full', tag)
     print(pd.DataFrame(tab).round(3).to_string(), '\ninterval gene coverage, 3e/4d', D['ci_cover'], '5d', {k: round(v['boot_coverage'], 2) for k, v in D['human'].items()}, '\n->', out)
 
 
